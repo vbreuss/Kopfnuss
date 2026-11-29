@@ -77,11 +77,11 @@ test("island-hopper: a hint removes a wrong bridge first and explains it", async
 		"kopfnuss.island-hopper.settings": { difficulty: "easy", seenRules: true },
 		"kopfnuss.island-hopper.game": { level: "easy", options: {}, elapsed: 0, savedAt: Date.now(), state: { puzzle, values, history: [], hints: 0 } },
 	});
-	await expect(page.locator(".bridges line")).toHaveCount(1);
+	await expect(page.locator(".bridges .bridge")).toHaveCount(1);
 
 	await page.locator(".tools .tool", { hasText: "Tipp" }).click();
 
-	await expect(page.locator(".bridges line"), "the wrong bridge must go before anything is built").toHaveCount(0);
+	await expect(page.locator(".bridges .bridge"), "the wrong bridge must go before anything is built").toHaveCount(0);
 	await expect(page.locator(".tip")).toContainText("falsch");
 	await expect(page.locator(".island.hinted"), "both ends of the removed bridge must be marked").toHaveCount(2);
 });
