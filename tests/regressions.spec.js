@@ -200,6 +200,26 @@ test.describe("pointer and timing", () => {
 		await expect(page.locator(".level-line .status")).toContainText("3 / 25");
 	});
 
+	test("zigzag: crossing the line keeps it, dragging back or a double tap shortens it", async ({ page }) => {
+		const snake = [0, 1, 2, 3, 4, 9, 8, 7, 6, 5, 10, 11, 12, 13, 14, 19, 18, 17, 16, 15, 20, 21, 22, 23, 24];
+		await open(page, "/games/zigzag/index.html", "de", {
+			"kopfnuss.zigzag.settings": settings("easy"),
+			"kopfnuss.zigzag.game": savedGame("easy", {}, { puzzle: { size: 5, path: snake, checkpoints: { 0: 1, 24: 2 }, count: 2 }, path: [0, 1, 2, 3, 4, 9, 8, 7] }),
+		});
+		const cells = page.locator("[data-zone=board] .cell");
+		const status = page.locator(".level-line .status");
+
+		await drag(page, cells.nth(7), cells.nth(2));
+		await cells.nth(1).click();
+		await expect(status).toContainText("8 / 25");
+
+		await drag(page, cells.nth(7), cells.nth(9));
+		await expect(status).toContainText("6 / 25");
+
+		await cells.nth(2).dblclick();
+		await expect(status).toContainText("3 / 25");
+	});
+
 	test("pipes: reset turns pipes the short way and is off when the pipes look like the start", async ({ page }) => {
 		await open(page, "/games/pipes/index.html", "de", { "kopfnuss.pipes.settings": settings("easy") });
 		const reset = page.getByRole("button", { name: "Von vorne", exact: true });
