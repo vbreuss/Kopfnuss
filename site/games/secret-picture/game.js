@@ -390,7 +390,10 @@
 		if (zoom > 1) {
 			cellElements[index].scrollIntoView({ block: "nearest", inline: "nearest" });
 		}
-		frame.pulse(element ? [cellElements[index], element] : [cellElements[index]]);
+		if (element) {
+			frame.pulse([element]);
+		}
+		frame.hint([cellElements[index]]);
 	}
 
 	function renderMode() {

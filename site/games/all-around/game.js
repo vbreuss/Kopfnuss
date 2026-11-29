@@ -225,7 +225,7 @@
 		hints++;
 		save();
 		update();
-		frame.pulse([cellElements[index]]);
+		frame.hint([cellElements[index]]);
 	}
 
 	function renderMode() {

@@ -173,7 +173,7 @@
 		hints++;
 		save();
 		update();
-		frame.pulse([cellElements[index]]);
+		frame.hint([cellElements[index]]);
 	}
 
 	boardElement.addEventListener("click", (event) => {

@@ -279,11 +279,12 @@
 			return;
 		}
 		const chain = missing[Math.floor(Math.random() * missing.length)];
+		const removed = strings.filter((string) => string.some((cell) => chain.includes(cell))).flat();
 		commit([...strings.filter((string) => !string.some((cell) => chain.includes(cell))), [...chain]]);
 		hints++;
 		save();
 		update();
-		frame.pulse(chain.map((cell) => cellElements[cell]));
+		frame.hint([...new Set([...removed, ...chain])].map((cell) => cellElements[cell]));
 	}
 
 	function cellAt(x, y) {

@@ -542,6 +542,67 @@ test("lights-off: following only the hints switches every light off", async ({ i
 	}
 });
 
+test("kingdoms: following only the hints solves the puzzle without a wrong step", async ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const kingdoms = evaluate("games/kingdoms/generator.js", "({ generateKingdoms, kingdomsHint })", { Math });
+	for (const size of [8, 10, 12, 14]) {
+		for (let game = 0; game < 10; game++) {
+			const { regions, crowns } = kingdoms.generateKingdoms(size);
+			const cells = new Array(size * size).fill(0);
+			while (cells.filter((state) => state === 2).length < size) {
+				const hint = kingdoms.kingdomsHint(size, regions, cells);
+				expect(hint, `${size}×${size} must always find a next step`).not.toBeNull();
+				const isCrown = crowns[Math.floor(hint.index / size)] === hint.index % size;
+				expect(isCrown, `${hint.reason} must match the solution`).toBe(hint.crown);
+				cells[hint.index] = hint.crown ? 2 : 1;
+			}
+		}
+	}
+});
+
+async function openKingdomsWithWrongCrown(page) {
+	const kingdoms = evaluate("games/kingdoms/generator.js", "({ generateKingdoms })", { Math });
+	const puzzle = kingdoms.generateKingdoms(8);
+	const wrong = puzzle.crowns[0] === 0 ? 1 : 0;
+	const cells = new Array(64).fill(0);
+	cells[wrong] = 2;
+	await open(page, "/games/kingdoms/index.html", "de", {
+		"kopfnuss.kingdoms.settings": settings("easy"),
+		"kopfnuss.kingdoms.game": savedGame("easy", { autoMarks: false }, { puzzle, colors: [], cells, auto: cells.map(() => false), history: [], hints: 0 }),
+	});
+	return page.locator("[data-zone=board] .cell").nth(wrong);
+}
+
+test("kingdoms: a hint clears a wrong crown first and the tip stays until the next move", async ({ page }) => {
+	const wrongCell = await openKingdomsWithWrongCrown(page);
+	await page.locator(".tools .tool", { hasText: "Tipp" }).click();
+
+	await expect(wrongCell.locator(".crown"), "the wrong crown must be cleared first").toHaveCount(0);
+	await expect(wrongCell, "the cleared cell must stay marked").toHaveClass(/hinted/);
+	await expect(page.locator(".tip")).toContainText("falsch");
+	const tipBox = await page.locator(".tip").boundingBox();
+	const cellBox = await wrongCell.boundingBox();
+	expect(tipBox.y >= cellBox.y + cellBox.height || tipBox.y + tipBox.height <= cellBox.y, "the tip must not cover the cell it explains").toBe(true);
+	await page.waitForTimeout(3000);
+	await expect(page.locator(".tip"), "the tip must stay so it can be read again").toBeVisible();
+
+	await page.locator("[data-zone=board] .cell").nth(36).click();
+
+	await expect(page.locator(".tip"), "the next move must close the tip").toBeHidden();
+	await expect(page.locator(".hinted"), "the next move must clear the marks").toHaveCount(0);
+});
+
+test("hints: the tip closes with its × button", async ({ page }) => {
+	await openKingdomsWithWrongCrown(page);
+	await page.locator(".tools .tool", { hasText: "Tipp" }).click();
+	await expect(page.locator(".tip")).toBeVisible();
+
+	await page.getByRole("button", { name: "Tipp schließen" }).click();
+
+	await expect(page.locator(".tip")).toBeHidden();
+	await expect(page.locator(".hinted"), "closing the tip keeps the marks until the next move").not.toHaveCount(0);
+});
+
 test.describe("390 × 640 phone", () => {
 	test.skip(({ isMobile }) => !isMobile, "phone layout");
 	test.use({ viewport: { width: 390, height: 640 } });

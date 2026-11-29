@@ -205,3 +205,122 @@ function findSolutions(size, regions, limit) {
 	place(0);
 	return solutions;
 }
+
+function blocks(size, regions, crown, index) {
+	const rowDiff = Math.abs(Math.floor(crown / size) - Math.floor(index / size));
+	const colDiff = Math.abs(crown % size - index % size);
+	return rowDiff === 0 || colDiff === 0 || regions[crown] === regions[index] || (rowDiff <= 1 && colDiff <= 1);
+}
+
+/**
+ * Finds the simplest next step that follows from the board, where cells is 0 for empty, 1 for × and 2 for a crown.
+ * Cells a placed crown already rules out count as known, so no step is ever just one of those.
+ */
+function kingdomsHint(size, regions, cells) {
+	const units = [];
+	for (let i = 0; i < size; i++) {
+		units.push({ kind: "Row", cells: [] }, { kind: "Column", cells: [] }, { kind: "Kingdom", cells: [] });
+	}
+	regions.forEach((region, index) => {
+		units[3 * Math.floor(index / size)].cells.push(index);
+		units[3 * (index % size) + 1].cells.push(index);
+		units[3 * region + 2].cells.push(index);
+	});
+	function analyze(crowns) {
+		const free = cells.map((state, index) => state === 0 && !crowns.some((crown) => crown === index || blocks(size, regions, crown, index)));
+		const open = units
+			.filter((unit) => !unit.cells.some((index) => crowns.includes(index)))
+			.map((unit) => ({ ...unit, free: unit.cells.filter((index) => free[index]) }));
+		return { free, open };
+	}
+	function failsAfterTrying(index) {
+		const tried = [...crowns, index];
+		for (;;) {
+			const { open } = analyze(tried);
+			if (open.some((unit) => unit.free.length === 0)) {
+				return true;
+			}
+			const forced = open.find((unit) => unit.free.length === 1);
+			if (!forced) {
+				return false;
+			}
+			tried.push(forced.free[0]);
+		}
+	}
+	const crowns = [];
+	cells.forEach((state, index) => {
+		if (state === 2) {
+			crowns.push(index);
+		}
+	});
+	const { free, open } = analyze(crowns);
+
+	for (const unit of open) {
+		if (unit.free.length === 1) {
+			return { index: unit.free[0], crown: true, reason: "last" + unit.kind, cells: unit.cells };
+		}
+	}
+
+	const keyOf = {
+		Row: (index) => Math.floor(index / size),
+		Column: (index) => index % size,
+		Kingdom: (index) => regions[index],
+	};
+	function confined(count) {
+		for (const [kind, other] of [["Kingdom", "Row"], ["Kingdom", "Column"], ["Row", "Kingdom"], ["Column", "Kingdom"]]) {
+			const hint = pickUnits(open.filter((unit) => unit.kind === kind), count, (chosen) => {
+				const inside = chosen.flatMap((unit) => unit.free);
+				const keys = new Set(inside.map(keyOf[other]));
+				if (keys.size !== count) {
+					return null;
+				}
+				const outside = free.findIndex((isFree, index) => isFree && keys.has(keyOf[other](index)) && !chosen.some((unit) => unit.cells.includes(index)));
+				return outside < 0 ? null : { index: outside, crown: false, reason: kind.toLowerCase() + "In" + other, count, cells: inside };
+			});
+			if (hint) {
+				return hint;
+			}
+		}
+		return null;
+	}
+
+	const single = confined(1);
+	if (single) {
+		return single;
+	}
+
+	for (let index = 0; index < cells.length; index++) {
+		if (!free[index]) {
+			continue;
+		}
+		const emptied = open.find((unit) => !unit.cells.includes(index) && unit.free.every((other) => blocks(size, regions, index, other)));
+		if (emptied) {
+			return { index, crown: false, reason: "block" + emptied.kind, cells: emptied.free };
+		}
+	}
+
+	for (let count = 2; count <= open.length / 6; count++) {
+		const hint = confined(count);
+		if (hint) {
+			return hint;
+		}
+	}
+
+	const tried = free.findIndex((isFree, index) => isFree && failsAfterTrying(index));
+	return tried < 0 ? null : { index: tried, crown: false, reason: "tryOut", cells: [tried] };
+}
+
+function pickUnits(units, count, check, start = 0, chosen = []) {
+	if (chosen.length === count) {
+		return check(chosen);
+	}
+	for (let i = start; i <= units.length - (count - chosen.length); i++) {
+		chosen.push(units[i]);
+		const result = pickUnits(units, count, check, i + 1, chosen);
+		chosen.pop();
+		if (result) {
+			return result;
+		}
+	}
+	return null;
+}

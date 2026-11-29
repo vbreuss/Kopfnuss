@@ -99,6 +99,7 @@
 			notes: "Notizen",
 			reset: "Von vorne",
 			hint: "Tipp",
+			closeTip: "Tipp schließen",
 			giveUp: "Aufgeben",
 			confirmGiveUp: "Aufgeben und die Lösung sehen?",
 		},
@@ -159,6 +160,7 @@
 			notes: "Notes",
 			reset: "Start over",
 			hint: "Hint",
+			closeTip: "Close tip",
 			giveUp: "Give up",
 			confirmGiveUp: "Give up and see the solution?",
 		},
@@ -521,6 +523,9 @@
 		const timerElement = el("span");
 		const toolsElement = el("div", "tools");
 		const toast = el("p", "toast");
+		const tip = el("p", "tip");
+		const tipText = el("span");
+		const tipClose = button("tip-close", "×", () => tip.hidden = true);
 		const rulesDialog = el("dialog");
 		const settingsDialog = el("dialog");
 		const endDialog = el("dialog", "end-card");
@@ -536,6 +541,7 @@
 		let confirming = false;
 		let pendingLevel = null;
 		let endTimeouts = [];
+		let hinted = [];
 
 		setGameColor(document.body, gameInfo);
 		document.body.prepend(bar);
@@ -544,7 +550,10 @@
 		toolsElement.hidden = tools.length === 0;
 		toast.setAttribute("role", "status");
 		toast.hidden = true;
-		play.append(toast);
+		tip.setAttribute("role", "status");
+		tip.hidden = true;
+		tip.append(tipText, tipClose);
+		play.append(toast, tip);
 		play.classList.toggle("with-side", Boolean(play.querySelector("[data-zone=side]")));
 		document.body.append(rulesDialog, settingsDialog, endDialog);
 
@@ -611,6 +620,7 @@
 			}
 			board.style.scale = "";
 			board.classList.remove("won-lift");
+			clearHint();
 			clearTimeout(hintPause);
 			hintPause = null;
 			for (const name in toolButtons) {
@@ -737,6 +747,10 @@
 					if (name === "giveUp") {
 						confirming = "giveUp";
 						renderBar();
+						return;
+					}
+					if (name === "hint" && !tip.hidden) {
+						wave(hinted);
 						return;
 					}
 					if (name === "hint") {
@@ -874,6 +888,38 @@
 			const actions = el("div", "dialog-actions");
 			actions.append(done);
 			settingsDialog.append(el("h3", "", t("general")), languageRow, themeRow, soundRow, actions);
+		}
+
+		function showHint(cells, text) {
+			clearHint();
+			if (current.over) {
+				wave(cells.filter(Boolean));
+				return;
+			}
+			hinted = cells.filter(Boolean);
+			hinted.forEach((cell) => cell.classList.add("hinted"));
+			if (text) {
+				toast.hidden = true;
+				tipText.textContent = text;
+				tipClose.setAttribute("aria-label", t("closeTip"));
+				tip.style.top = "";
+				tip.hidden = false;
+				const box = tip.getBoundingClientRect();
+				const covers = hinted.some((cell) => {
+					const rect = cell.getBoundingClientRect();
+					return rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right;
+				});
+				if (covers) {
+					tip.style.top = board.offsetTop + board.offsetHeight - tip.offsetHeight - 8 + "px";
+				}
+			}
+			wave(hinted);
+		}
+
+		function clearHint() {
+			hinted.forEach((cell) => cell.classList.remove("hinted"));
+			hinted = [];
+			tip.hidden = true;
 		}
 
 		function wave(cells, columns) {
@@ -1132,6 +1178,7 @@
 					return;
 				}
 				current.started = true;
+				clearHint();
 				write(keys.game, { level: current.level, options: current.options, elapsed: elapsed(), hints: current.hints, savedAt: Date.now(), state });
 				const stats = read(keys.stats) || {};
 				stats.lastPlayed = Date.now();
@@ -1148,6 +1195,7 @@
 				}
 			},
 			message(text) {
+				tip.hidden = true;
 				clearTimeout(toastTimeout);
 				toast.textContent = text;
 				toast.hidden = false;
@@ -1156,10 +1204,14 @@
 			pulse(cells) {
 				wave(cells);
 			},
+			hint(cells, text) {
+				showHint(cells, text);
+			},
 			finish(result) {
 				if (current.over) {
 					return;
 				}
+				clearHint();
 				pauseTimer();
 				current.over = true;
 				renderTimer();
@@ -1238,6 +1290,7 @@
 
 		frame = {
 			refresh() {
+				tip.hidden = true;
 				renderBar();
 				renderLevelLine();
 				renderTools();

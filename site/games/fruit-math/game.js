@@ -249,7 +249,7 @@
 		save();
 		update();
 		if (!solved) {
-			frame.pulse([answerElements[index]]);
+			frame.hint([answerElements[index]]);
 		}
 	}
 
