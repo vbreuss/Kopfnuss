@@ -9,7 +9,7 @@ From top to bottom, always in this order. A game may leave out the optional zone
 1. **Game bar** (frame): back to the start page, game name, then always the same three icon buttons: rules, settings, new game.
 2. **Level and progress** (frame): Leicht, Mittel, Schwer as a switch, then the progress text from the game and the timer.
 3. **Board** (game): `data-zone="board"`. Short messages appear as a toast at its top edge.
-4. **Tools** (frame, optional): buttons in the fixed order undo, notes, reset, hint. A game declares which ones it uses.
+4. **Tools** (frame, optional): buttons in the fixed order undo, notes, reset, hint. A game declares which ones it uses. After a hint, the frame pauses the hint button for 2, 3 or 5 seconds depending on the level, while its bulb fills with the game color.
 5. **Input** (game, optional): `data-zone="input"`, for example a letter keyboard or a number pad, always at the bottom.
 6. **Side panel** (game, optional): `data-zone="side"`, for example a word list. Right of the board from 900 px, below it on phones.
 

@@ -3,6 +3,7 @@
 	const THEMES = ["light", "dark", "auto"];
 	const LEVELS = ["easy", "medium", "hard"];
 	const CATEGORIES = ["words", "numbers", "logic"];
+	const HINT_PAUSE = { easy: 2000, medium: 3000, hard: 5000 };
 	const TOOLS = {
 		undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
 		notes: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
@@ -518,6 +519,8 @@
 		const levelHint = el("span", "level-hint");
 		levelHint.setAttribute("aria-live", "polite");
 		const toolButtons = {};
+		const toolEnabled = {};
+		let hintPause = null;
 		let levelHintTimeout = null;
 		let current = null;
 		let runningSince = null;
@@ -600,8 +603,11 @@
 			}
 			board.style.scale = "";
 			board.classList.remove("won-lift");
+			clearTimeout(hintPause);
+			hintPause = null;
 			for (const name in toolButtons) {
 				toolButtons[name].disabled = false;
+				toolButtons[name].classList.remove("pausing");
 			}
 			renderBar();
 			renderLevelLine();
@@ -710,6 +716,9 @@
 						current.hints += 1;
 					}
 					definition.onTool(name);
+					if (name === "hint") {
+						pauseHint();
+					}
 				});
 				tool.append(strokeIcon(TOOLS[name]), t(name));
 				tool.disabled = toolButtons[name] ? toolButtons[name].disabled : false;
@@ -719,6 +728,22 @@
 				toolButtons[name] = tool;
 				toolsElement.append(tool);
 			}
+		}
+
+		function pauseHint() {
+			const hint = toolButtons.hint;
+			const pause = HINT_PAUSE[current.level];
+			clearTimeout(hintPause);
+			hint.disabled = true;
+			hint.style.setProperty("--pause", pause + "ms");
+			hint.classList.remove("pausing");
+			void hint.offsetWidth;
+			hint.classList.add("pausing");
+			hintPause = setTimeout(() => {
+				hintPause = null;
+				toolButtons.hint.classList.remove("pausing");
+				toolButtons.hint.disabled = toolEnabled.hint === false || current.over;
+			}, pause);
 		}
 
 		function openRules() {
@@ -1089,7 +1114,8 @@
 				progressElement.textContent = text;
 			},
 			tool(name, enabled, pressed) {
-				toolButtons[name].disabled = !enabled || current.over;
+				toolEnabled[name] = enabled;
+				toolButtons[name].disabled = !enabled || current.over || (name === "hint" && hintPause !== null);
 				if (pressed !== undefined) {
 					toolButtons[name].setAttribute("aria-pressed", String(pressed));
 				}
