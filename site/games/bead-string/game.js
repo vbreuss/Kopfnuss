@@ -1,5 +1,5 @@
 (function () {
-	const MAX_LENGTHS = { easy: 3, medium: 4, hard: 5 };
+	const MAX_LENGTHS = { easy: 8, medium: 10, hard: 12 };
 	const RECENT_KEY = "kopfnuss.bead-string.recent";
 	const SVG = "http://www.w3.org/2000/svg";
 	const STRINGS = {
@@ -25,6 +25,7 @@
 				"Eine Schnur verbindet zwei gleiche Zahlen in derselben Farbe.",
 				"Die Zahl sagt, wie viele Felder die Schnur lang ist, beide Zahlen mitgezählt.",
 				"Schnüre laufen waagrecht und senkrecht und kreuzen sich nicht.",
+				"Felder mit Punkt gehören nicht zum Bild, dort läuft keine Schnur durch.",
 				"Eine 1 ist eine einzelne Perle.",
 				"Jedes Rätsel hat genau eine Lösung.",
 			],
@@ -40,6 +41,7 @@
 				"A string connects two equal numbers of the same color.",
 				"The number tells how many cells long the string is, both numbers included.",
 				"Strings run across and down and never cross.",
+				"Cells with a dot are not part of the picture, and no string runs through them.",
 				"A 1 is a single bead.",
 				"Every puzzle has exactly one solution.",
 			],
@@ -58,6 +60,7 @@
 	let colors = [];
 	let clues = [];
 	let solution = [];
+	let walls = [];
 	let strings = [];
 	let history = [];
 	let hints = 0;
@@ -91,22 +94,20 @@
 		return p.rows.join("").split("").map((c) => c === "." ? null : c);
 	}
 
+	function singlePixels(p) {
+		const cells = colorsOf(p);
+		return cells.filter((color, index) => color && chainNeighbors(p.rows.length, index).every((n) => cells[n] !== color)).length;
+	}
+
 	function newPuzzle() {
 		const recent = readRecent();
-		let pool = PICTURES[frame.level].filter((p) => !recent.includes(p.id));
+		const fitting = PICTURES[frame.level].filter((p) => singlePixels(p) <= 1);
+		let pool = fitting.filter((p) => !recent.includes(p.id));
 		if (pool.length === 0) {
-			pool = [...PICTURES[frame.level]];
+			pool = fitting;
 		}
-		while (pool.length > 0) {
-			const candidate = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-			const generated = generateChains(candidate.rows.length, colorsOf(candidate), MAX_LENGTHS[frame.level], 30);
-			if (generated) {
-				picture = candidate;
-				clues = generated.clues;
-				solution = generated.chains;
-				return;
-			}
-		}
+		picture = pool[Math.floor(Math.random() * pool.length)];
+		({ clues, chains: solution, walls } = generateChains(picture.rows.length, colorsOf(picture), MAX_LENGTHS[frame.level], 1000));
 	}
 
 	function start(saved) {
@@ -115,7 +116,7 @@
 			if (!picture) {
 				return false;
 			}
-			({ clues, solution, strings, history, hints } = saved);
+			({ clues, solution, walls = [], strings, history, hints } = saved);
 		} else {
 			newPuzzle();
 			remember(picture.id);
@@ -133,7 +134,7 @@
 	}
 
 	function save() {
-		frame.save({ pictureId: picture.id, clues, solution, strings, history, hints });
+		frame.save({ pictureId: picture.id, clues, solution, walls, strings, history, hints });
 	}
 
 	function textColor(hex) {
@@ -148,7 +149,7 @@
 		boardElement.innerHTML = "";
 		cellElements = colors.map((_, index) => {
 			const cell = document.createElement("div");
-			cell.className = "cell";
+			cell.className = walls.includes(index) ? "cell wall" : "cell";
 			cell.dataset.index = index;
 			if (clueAt.has(index)) {
 				const clue = clues[clueAt.get(index)];
@@ -230,7 +231,7 @@
 	function canExtend(cell) {
 		const start = clues[clueAt.get(draft[0])];
 		const last = draft[draft.length - 1];
-		if (draft.length >= start.value || (draft.length > 1 && clueAt.has(last)) || !adjacent(last, cell) || draft.includes(cell) || stringAt(cell) >= 0) {
+		if (draft.length >= start.value || (draft.length > 1 && clueAt.has(last)) || !adjacent(last, cell) || draft.includes(cell) || stringAt(cell) >= 0 || walls.includes(cell)) {
 			return false;
 		}
 		if (!clueAt.has(cell)) {
@@ -345,9 +346,9 @@
 
 	const frame = Kopfnuss.registerGame({
 		levels: {
-			easy: { de: "8×8, Schnüre bis 3 Perlen", en: "8×8, strings up to 3 beads" },
-			medium: { de: "10×10, Schnüre bis 4 Perlen", en: "10×10, strings up to 4 beads" },
-			hard: { de: "12×12, Schnüre bis 5 Perlen", en: "12×12, strings up to 5 beads" },
+			easy: { de: "8×8, Schnüre bis 8 Perlen", en: "8×8, strings up to 8 beads" },
+			medium: { de: "10×10, Schnüre bis 10 Perlen", en: "10×10, strings up to 10 beads" },
+			hard: { de: "12×12, Schnüre bis 12 Perlen", en: "12×12, strings up to 12 beads" },
 		},
 		tools: ["undo", "reset", "hint"],
 		rules: RULES,

@@ -505,19 +505,28 @@ test("word-grid: every hard game has all ten words", async ({ page }) => {
 
 test("bead-string: every picture of every level gets a puzzle with exactly one solution", async ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
+	test.setTimeout(120000);
 	const chains = {};
 	const generateChains = evaluate("games/bead-string/generator.js", "generateChains", chains);
-	const maxLengths = { easy: 3, medium: 4, hard: 5 };
+	const maxLengths = { easy: 8, medium: 10, hard: 12 };
 	for (const [level, maxLength] of Object.entries(maxLengths)) {
+		let beads = 0;
+		let strings = 0;
 		for (const picture of PICTURES[level]) {
 			const size = picture.rows.length;
 			const colors = picture.rows.join("").split("").map((c) => c === "." ? null : c);
-			const puzzle = generateChains(size, colors, maxLength, 30);
-			expect(puzzle, `${level} ${picture.id} must get a puzzle`).not.toBeNull();
-			expect(chains.solveChains(size, puzzle.clues, 2, 20000).count, `${level} ${picture.id} must have one solution`).toBe(1);
+			if (colors.filter((color, index) => color && chains.chainNeighbors(size, index).every((n) => colors[n] !== color)).length > 1) {
+				continue;
+			}
+			const puzzle = generateChains(size, colors, maxLength, 200);
+			expect(chains.solveChains(size, puzzle.clues, puzzle.walls, 2, 100000).count, `${level} ${picture.id} must have one solution`).toBe(1);
 			expect(puzzle.chains.flat().sort((a, b) => a - b), `${level} ${picture.id} must cover the picture`).toEqual(colors.flatMap((color, index) => color ? [index] : []));
+			expect(puzzle.walls.every((cell) => !colors[cell]), `${level} ${picture.id} must only mark background cells`).toBe(true);
 			expect(Math.max(...puzzle.chains.map((chain) => chain.length))).toBeLessThanOrEqual(maxLength);
+			beads += puzzle.chains.flat().length;
+			strings += puzzle.chains.length;
 		}
+		expect(beads / strings, `${level} strings must be long enough to be a challenge`).toBeGreaterThanOrEqual(4.5);
 	}
 });
 
