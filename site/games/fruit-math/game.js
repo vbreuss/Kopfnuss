@@ -1,0 +1,293 @@
+(function () {
+	const LEVELS = {
+		easy: { count: 2, maxValue: 10, operators: ["+"] },
+		medium: { count: 3, maxValue: 12, operators: ["+", "-"] },
+		hard: { count: 4, maxValue: 12, operators: ["+", "-", "×"] },
+	};
+	const STRINGS = {
+		de: {
+			fruits: "Früchte",
+			tries: "Versuche",
+			hints: "Tipps",
+			fillAll: "Trag erst für jede Frucht eine Zahl ein.",
+			check: "Prüfen",
+			erase: "Löschen",
+		},
+		en: {
+			fruits: "fruits",
+			tries: "Tries",
+			hints: "Hints",
+			fillAll: "Enter a number for every fruit first.",
+			check: "Check",
+			erase: "Delete",
+		},
+	};
+	const RULES = {
+		de: {
+			goal: "Finde heraus, wie viel jede Frucht wert ist.",
+			steps: [
+				"Gleiche Früchte haben überall denselben Wert.",
+				"Fang oben an: In jeder Zeile kommt genau eine neue Frucht dazu.",
+				"Trag für jede Frucht eine Zahl ein und tippe auf ✓.",
+				"Bei Mal gilt Punkt vor Strich: erst malnehmen, dann plus und minus.",
+				"Richtige Zahlen werden grün und bleiben stehen, falsche werden rot.",
+			],
+			controls: [
+				"Tippe auf das Feld einer Frucht und dann auf die Zahlen.",
+				"Mit der Tastatur: Ziffern, Rücktaste, Pfeiltasten und Eingabe zum Prüfen.",
+				"Tipp verrät den Wert einer Frucht.",
+			],
+		},
+		en: {
+			goal: "Find out how much each fruit is worth.",
+			steps: [
+				"The same fruit has the same value everywhere.",
+				"Start at the top: each line adds exactly one new fruit.",
+				"Enter a number for every fruit and tap ✓.",
+				"With times, multiply first, then add and subtract.",
+				"Right numbers turn green and stay, wrong ones turn red.",
+			],
+			controls: [
+				"Tap a fruit's box, then the numbers.",
+				"With a keyboard: digits, Backspace, arrow keys and Enter to check.",
+				"Hint reveals the value of one fruit.",
+			],
+		},
+	};
+
+	const equationsElement = document.getElementById("equations");
+	const answersElement = document.getElementById("answers");
+	const padElement = document.getElementById("pad");
+
+	let puzzle = null;
+	let answers = [];
+	let correct = [];
+	let wrong = [];
+	let selected = 0;
+	let tries = 0;
+	let hints = 0;
+	let solved = false;
+	let answerElements = [];
+
+	function text(key) {
+		return STRINGS[Kopfnuss.language][key];
+	}
+
+	function start(saved) {
+		if (saved) {
+			({ puzzle, answers, correct, wrong, tries, hints } = saved);
+		} else {
+			const { count, maxValue, operators } = LEVELS[frame.level];
+			puzzle = generateFruitMath(count, maxValue, operators);
+			answers = puzzle.fruits.map(() => "");
+			correct = puzzle.fruits.map(() => false);
+			wrong = puzzle.fruits.map(() => false);
+			tries = 0;
+			hints = 0;
+		}
+		selected = Math.max(0, correct.indexOf(false));
+		solved = false;
+		renderEquations();
+		renderAnswers();
+		renderPad();
+		update();
+	}
+
+	function save() {
+		frame.save({ puzzle, answers, correct, wrong, tries, hints });
+	}
+
+	function span(className, content) {
+		const element = document.createElement("span");
+		element.className = className;
+		element.textContent = content;
+		return element;
+	}
+
+	function renderEquations() {
+		equationsElement.innerHTML = "";
+		for (const equation of puzzle.equations) {
+			const row = document.createElement("div");
+			row.className = "equation";
+			for (const token of equation.tokens) {
+				row.append("fruit" in token ? span("fruit", puzzle.fruits[token.fruit]) : span("operator", token.op === "-" ? "−" : token.op));
+			}
+			row.append(span("operator", "="), span("result", equation.result));
+			equationsElement.append(row);
+		}
+	}
+
+	function renderAnswers() {
+		answersElement.innerHTML = "";
+		answerElements = puzzle.fruits.map((fruit, index) => {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "answer";
+			button.append(span("fruit", fruit), span("operator", "="), span("value", ""));
+			button.addEventListener("click", () => {
+				if (!solved && !correct[index]) {
+					selected = index;
+					update();
+				}
+			});
+			answersElement.append(button);
+			return button;
+		});
+	}
+
+	function renderPad() {
+		padElement.innerHTML = "";
+		const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "⌫", "✓"];
+		for (const key of keys) {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.textContent = key;
+			button.dataset.key = key;
+			if (key === "⌫") {
+				button.setAttribute("aria-label", text("erase"));
+			} else if (key === "✓") {
+				button.className = "check";
+				button.setAttribute("aria-label", text("check"));
+			}
+			button.addEventListener("click", () => press(key));
+			padElement.append(button);
+		}
+	}
+
+	function update() {
+		answerElements.forEach((button, index) => {
+			button.querySelector(".value").textContent = correct[index] ? puzzle.values[index] : answers[index];
+			button.classList.toggle("selected", !solved && index === selected && !correct[index]);
+			button.classList.toggle("correct", correct[index]);
+			button.classList.toggle("wrong", wrong[index]);
+		});
+		const done = correct.filter(Boolean).length;
+		const wasSolved = solved;
+		solved = done === puzzle.fruits.length;
+		frame.progress(done + " / " + puzzle.fruits.length + " " + text("fruits"));
+		frame.tool("hint", !solved);
+		if (solved && !wasSolved) {
+			frame.finish({ won: true, cells: answerElements, stats: [[text("tries"), tries], [text("hints"), hints]] });
+		}
+	}
+
+	function nextOpen(from, step) {
+		for (let i = 1; i <= puzzle.fruits.length; i++) {
+			const index = (from + step * i + puzzle.fruits.length * i) % puzzle.fruits.length;
+			if (!correct[index]) {
+				return index;
+			}
+		}
+		return from;
+	}
+
+	function check() {
+		if (answers.some((answer, index) => !correct[index] && answer === "")) {
+			frame.message(text("fillAll"));
+			return;
+		}
+		tries++;
+		const newlyCorrect = [];
+		answers.forEach((answer, index) => {
+			if (correct[index]) {
+				return;
+			}
+			if (Number(answer) === puzzle.values[index]) {
+				correct[index] = true;
+				wrong[index] = false;
+				newlyCorrect.push(answerElements[index]);
+			} else {
+				wrong[index] = true;
+			}
+		});
+		if (!correct[selected]) {
+			selected = correct.indexOf(false) < 0 ? selected : (wrong.indexOf(true) >= 0 ? wrong.indexOf(true) : correct.indexOf(false));
+		} else {
+			selected = nextOpen(selected, 1);
+		}
+		save();
+		update();
+		if (!solved && newlyCorrect.length > 0) {
+			frame.pulse(newlyCorrect);
+		}
+	}
+
+	function press(key) {
+		if (solved) {
+			return;
+		}
+		if (key === "✓") {
+			check();
+			return;
+		}
+		if (correct[selected]) {
+			return;
+		}
+		if (key === "⌫") {
+			answers[selected] = answers[selected].slice(0, -1);
+		} else if (answers[selected].length < 2) {
+			answers[selected] = (answers[selected] + key).replace(/^0(\d)/, "$1");
+		}
+		wrong[selected] = false;
+		save();
+		update();
+	}
+
+	function giveHint() {
+		const open = correct.map((value, index) => value ? -1 : index).filter((index) => index >= 0);
+		if (open.length === 0) {
+			return;
+		}
+		const index = open[Math.floor(Math.random() * open.length)];
+		correct[index] = true;
+		wrong[index] = false;
+		answers[index] = String(puzzle.values[index]);
+		hints++;
+		if (selected === index) {
+			selected = nextOpen(index, 1);
+		}
+		save();
+		update();
+		if (!solved) {
+			frame.pulse([answerElements[index]]);
+		}
+	}
+
+	document.addEventListener("keydown", (event) => {
+		if (solved || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest("input, select")) {
+			return;
+		}
+		if (/^\d$/.test(event.key)) {
+			press(event.key);
+		} else if (event.key === "Backspace" || event.key === "Delete") {
+			press("⌫");
+		} else if (event.key === "Enter") {
+			press("✓");
+		} else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+			selected = nextOpen(selected, 1);
+			update();
+		} else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+			selected = nextOpen(selected, -1);
+			update();
+		} else {
+			return;
+		}
+		event.preventDefault();
+	});
+
+	const frame = Kopfnuss.registerGame({
+		levels: {
+			easy: { de: "2 Früchte, nur Plus", en: "2 fruits, plus only" },
+			medium: { de: "3 Früchte, Plus und Minus", en: "3 fruits, plus and minus" },
+			hard: { de: "4 Früchte, auch Mal", en: "4 fruits, also times" },
+		},
+		tools: ["hint"],
+		rules: RULES,
+		start,
+		onTool: giveHint,
+		onLanguage() {
+			renderPad();
+			update();
+		},
+	});
+})();
