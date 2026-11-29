@@ -187,3 +187,102 @@ function generateLueckenlos(size, density, givensTarget) {
 		return { size, black, clues, givens, solution };
 	}
 }
+
+function lueckenlosOptions(size, black, clues, values, sections, cellSections) {
+	const numbers = [...Array(size).keys()].map((k) => k + 1);
+	const lineOf = (index) => {
+		const row = Math.floor(index / size);
+		const col = index % size;
+		return numbers.map((k) => row * size + k - 1).concat(numbers.map((k) => (k - 1) * size + col)).filter((cell) => cell !== index);
+	};
+	const shown = (cell) => black[cell] ? clues[cell] : values[cell];
+	const base = values.map((value, index) => black[index] || value !== 0 ? [] : numbers.filter((n) => !lineOf(index).some((cell) => shown(cell) === n)));
+	const options = base.map((list) => [...list]);
+	let runs = [];
+	let sure = [];
+	for (let changed = true; changed;) {
+		changed = false;
+		runs = sections.map((section) => {
+			const known = section.map((cell) => values[cell]).filter(Boolean);
+			const empty = section.filter((cell) => values[cell] === 0);
+			const result = [];
+			for (let start = 1; start + section.length - 1 <= size; start++) {
+				const run = numbers.slice(start - 1, start - 1 + section.length);
+				const missing = run.filter((n) => !known.includes(n));
+				if (known.every((n) => run.includes(n)) && missing.every((n) => empty.some((cell) => options[cell].includes(n))) && empty.every((cell) => options[cell].some((n) => missing.includes(n)))) {
+					result.push(run);
+				}
+			}
+			return result;
+		});
+		sure = runs.map((list) => list.length === 0 ? [] : list[0].filter((n) => list.every((run) => run.includes(n))));
+		const keep = (index, n) => cellSections[index].every((s) => runs[s].some((run) => run.includes(n)))
+			&& !sections.some((section, s) => !section.includes(index) && sure[s].includes(n) && (section.every((cell) => Math.floor(cell / size) === Math.floor(index / size)) || section.every((cell) => cell % size === index % size)));
+		options.forEach((list, index) => {
+			const kept = list.filter((n) => keep(index, n));
+			if (kept.length < list.length) {
+				options[index] = kept;
+				changed = true;
+			}
+		});
+	}
+	const contradiction = runs.some((list) => list.length === 0) || options.some((list, index) => !black[index] && values[index] === 0 && list.length === 0);
+	return { base, options, runs, sure, lineOf, shown, contradiction };
+}
+
+/**
+ * Finds the simplest next step from the filled values (0 for empty): a cell where row and column leave one number,
+ * a number a section surely needs that fits only one of its cells, a cell with one number left, or a cell where
+ * every other number leads to a contradiction after a few forced steps.
+ */
+function lueckenlosHint(size, black, clues, values) {
+	const { sections, cellSections } = lueckenlosSections(size, black);
+	const analyze = (state) => lueckenlosOptions(size, black, clues, state, sections, cellSections);
+	const { base, options, sure, lineOf, shown } = analyze(values);
+
+	for (let index = 0; index < values.length; index++) {
+		if (base[index].length === 1) {
+			return { index, value: base[index][0], reason: "single", cells: lineOf(index).filter((cell) => shown(cell)) };
+		}
+	}
+	for (let s = 0; s < sections.length; s++) {
+		for (const n of sure[s].filter((n) => !sections[s].some((cell) => values[cell] === n))) {
+			const places = sections[s].filter((cell) => options[cell].includes(n));
+			if (places.length === 1) {
+				return { index: places[0], value: n, reason: "sure", cells: sections[s] };
+			}
+		}
+	}
+	for (let index = 0; index < values.length; index++) {
+		if (options[index].length === 1) {
+			return { index, value: options[index][0], reason: "run", cells: cellSections[index].flatMap((s) => sections[s]) };
+		}
+	}
+	const fails = (index, n) => {
+		const state = [...values];
+		state[index] = n;
+		for (;;) {
+			const result = analyze(state);
+			if (result.contradiction) {
+				return true;
+			}
+			const forced = result.options.findIndex((list) => list.length === 1);
+			if (forced < 0) {
+				return false;
+			}
+			state[forced] = result.options[forced][0];
+		}
+	};
+	return tryOut(options, fails);
+}
+
+function tryOut(options, fails) {
+	const order = options.map((list, index) => index).filter((index) => options[index].length > 1).sort((a, b) => options[a].length - options[b].length);
+	for (const index of order) {
+		const left = options[index].filter((n) => !fails(index, n));
+		if (left.length === 1) {
+			return { index, value: left[0], reason: "tryOut", cells: [index] };
+		}
+	}
+	return null;
+}

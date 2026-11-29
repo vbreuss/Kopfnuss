@@ -6,11 +6,23 @@
 			islands: "Inseln",
 			hints: "Tipps",
 			crossing: "Brücken dürfen sich nicht kreuzen",
+			wrong: "Diese Brücken waren falsch und sind jetzt weg.",
+			wrongOne: "Diese Brücke war falsch und ist jetzt weg.",
+			onlyOne: "Diese Insel kann nur noch in eine Richtung Brücken bauen. Also kommt dort eine hin.",
+			needs: "Diese Insel braucht noch {0} Brücken. Die anderen Richtungen schaffen zusammen nicht so viele, also muss hier eine hin.",
+			cut: "Brücken in die anderen Richtungen würden ein paar Inseln vom Rest abschneiden. Also muss hier eine hin.",
+			reveal: "Diese Brücke gehört zur Lösung.",
 		},
 		en: {
 			islands: "islands",
 			hints: "Hints",
 			crossing: "Bridges must not cross",
+			wrong: "These bridges were wrong and are gone now.",
+			wrongOne: "This bridge was wrong and is gone now.",
+			onlyOne: "This island can only build bridges in one direction now, so one goes there.",
+			needs: "This island still needs {0} bridges. The other directions can't take that many together, so one must go here.",
+			cut: "Bridges in the other directions would cut a few islands off from the rest. So one must go here.",
+			reveal: "This bridge is part of the solution.",
 		},
 	};
 	const RULES = {
@@ -25,7 +37,7 @@
 			controls: [
 				"Zieh von einer Insel in eine Richtung, um dort eine Brücke zu bauen. Noch einmal ziehen baut eine zweite, ein drittes Mal entfernt beide.",
 				"Oder tippe zwei Inseln nacheinander an. Eine angetippte Insel zeigt ihre möglichen Brücken gestrichelt.",
-				"Tipp baut eine Brücke richtig.",
+				"Tipp entfernt falsche Brücken oder baut eine Brücke, die du schon herausfinden kannst, und erklärt warum.",
 			],
 		},
 		en: {
@@ -39,7 +51,7 @@
 			controls: [
 				"Drag from an island in a direction to build a bridge there. Drag again for a second one, a third time removes both.",
 				"Or tap two islands one after the other. A tapped island shows its possible bridges as dashed lines.",
-				"Hint builds one bridge correctly.",
+				"Hint removes wrong bridges or builds a bridge you can already work out, and explains why.",
 			],
 		},
 	};
@@ -58,8 +70,8 @@
 	let optionLayer = null;
 	let islandElements = [];
 
-	function text(key) {
-		return STRINGS[Kopfnuss.language][key];
+	function text(key, value) {
+		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
 	}
 
 	function element(tag, attributes) {
@@ -197,24 +209,24 @@
 	}
 
 	function giveHint() {
-		const wrong = values.map((value, index) => value !== puzzle.solution[index] ? index : -1).filter((index) => index >= 0);
-		if (wrong.length === 0) {
-			return;
-		}
-		const index = wrong[Math.floor(Math.random() * wrong.length)];
 		const before = [...values];
-		history.push(before);
-		values[index] = puzzle.solution[index];
-		for (const other of crossings[index]) {
-			if (puzzle.solution[index] > 0) {
-				values[other] = 0;
-			}
+		const wrong = values.map((value, index) => value > puzzle.solution[index] ? index : -1).filter((index) => index >= 0);
+		let message;
+		if (wrong.length > 0) {
+			wrong.forEach((index) => values[index] = 0);
+			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
+		} else {
+			const hint = islandsHint(puzzle.islands, puzzle.clues, puzzle.edges, crossings, values)
+				|| { edge: values.findIndex((value, index) => value < puzzle.solution[index]), reason: "reveal" };
+			values[hint.edge]++;
+			message = text(hint.reason, hint.count);
 		}
+		history.push(before);
 		hints++;
 		save();
 		update();
 		const islands = values.flatMap((value, edge) => value !== before[edge] ? [puzzle.edges[edge].a, puzzle.edges[edge].b] : []);
-		frame.hint([...new Set(islands)].map((island) => islandElements[island]));
+		frame.hint([...new Set(islands)].map((island) => islandElements[island]), message);
 	}
 
 	function islandAt(event) {

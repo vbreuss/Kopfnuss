@@ -12,6 +12,9 @@
 			fillAll: "Trag erst für jede Frucht eine Zahl ein.",
 			check: "Prüfen",
 			erase: "Löschen",
+			wrong: "Diese Zahlen stimmen nicht und sind jetzt gelöscht.",
+			wrongOne: "Diese Zahl stimmt nicht und ist jetzt gelöscht.",
+			solve: "Hier ist nur noch {0} unbekannt: {1}. Also ist {0} = {2}.",
 		},
 		en: {
 			fruits: "fruits",
@@ -20,6 +23,9 @@
 			fillAll: "Enter a number for every fruit first.",
 			check: "Check",
 			erase: "Delete",
+			wrong: "These numbers are wrong and have been deleted.",
+			wrongOne: "This number is wrong and has been deleted.",
+			solve: "Only {0} is still unknown here: {1}. So {0} = {2}.",
 		},
 	};
 	const RULES = {
@@ -35,7 +41,7 @@
 			controls: [
 				"Tippe auf das Feld einer Frucht und dann auf die Zahlen.",
 				"Mit der Tastatur: Ziffern, Rücktaste, Pfeiltasten und Eingabe zum Prüfen.",
-				"Tipp verrät den Wert einer Frucht.",
+				"Tipp löscht falsche Zahlen oder rechnet dir eine Frucht aus einer Zeile vor, in der nur sie noch unbekannt ist.",
 			],
 		},
 		en: {
@@ -50,7 +56,7 @@
 			controls: [
 				"Tap a fruit's box, then the numbers.",
 				"With a keyboard: digits, Backspace, arrow keys and Enter to check.",
-				"Hint reveals the value of one fruit.",
+				"Hint deletes wrong numbers or works out a fruit from a line where only it is still unknown.",
 			],
 		},
 	};
@@ -69,8 +75,8 @@
 	let solved = false;
 	let answerElements = [];
 
-	function text(key) {
-		return STRINGS[Kopfnuss.language][key];
+	function text(key, ...values) {
+		return values.reduce((result, value, i) => result.replaceAll("{" + i + "}", value), STRINGS[Kopfnuss.language][key]);
 	}
 
 	function start(saved) {
@@ -234,23 +240,31 @@
 	}
 
 	function giveHint() {
-		const open = correct.map((value, index) => value ? -1 : index).filter((index) => index >= 0);
-		if (open.length === 0) {
+		const mistakes = answers.map((answer, index) => !correct[index] && answer !== "" && Number(answer) !== puzzle.values[index] ? index : -1).filter((index) => index >= 0);
+		hints++;
+		if (mistakes.length > 0) {
+			for (const index of mistakes) {
+				answers[index] = "";
+				wrong[index] = false;
+			}
+			save();
+			update();
+			frame.hint(mistakes.map((index) => answerElements[index]), text(mistakes.length === 1 ? "wrongOne" : "wrong"));
 			return;
 		}
-		const index = open[Math.floor(Math.random() * open.length)];
-		correct[index] = true;
-		wrong[index] = false;
-		answers[index] = String(puzzle.values[index]);
-		hints++;
-		if (selected === index) {
-			selected = nextOpen(index, 1);
+		const { equation, fruit } = fruitHint(puzzle, correct);
+		correct[fruit] = true;
+		wrong[fruit] = false;
+		answers[fruit] = String(puzzle.values[fruit]);
+		if (selected === fruit) {
+			selected = nextOpen(fruit, 1);
 		}
 		save();
 		update();
-		if (!solved) {
-			frame.hint([answerElements[index]]);
-		}
+		const shown = puzzle.equations[equation].tokens
+			.map((token) => "fruit" in token ? (token.fruit === fruit ? puzzle.fruits[fruit] : puzzle.values[token.fruit]) : token.op === "-" ? "−" : token.op)
+			.join(" ") + " = " + puzzle.equations[equation].result;
+		frame.hint([answerElements[fruit]], text("solve", puzzle.fruits[fruit], shown, puzzle.values[fruit]), [equationsElement.children[equation]]);
 	}
 
 	document.addEventListener("keydown", (event) => {

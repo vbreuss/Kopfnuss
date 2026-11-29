@@ -1885,3 +1885,85 @@ const NONOGRAMS = {
 		},
 	],
 };
+
+function nonogramRuns(line) {
+	const result = [];
+	let run = 0;
+	for (const filled of line) {
+		if (filled) {
+			run++;
+		} else if (run > 0) {
+			result.push(run);
+			run = 0;
+		}
+	}
+	if (run > 0) {
+		result.push(run);
+	}
+	return result;
+}
+
+function nonogramLineOptions(clue, known) {
+	const length = known.length;
+	const canFill = new Array(length).fill(false);
+	const canEmpty = new Array(length).fill(false);
+	const line = new Array(length).fill(false);
+	function place(block, start) {
+		if (block === clue.length) {
+			if (known.slice(start).includes(true)) {
+				return;
+			}
+			line.forEach((filled, i) => filled ? canFill[i] = true : canEmpty[i] = true);
+			return;
+		}
+		const run = clue[block];
+		for (let at = start; at + run <= length; at++) {
+			if (at > start && known[at - 1] === true) {
+				break;
+			}
+			if (known.slice(at, at + run).includes(false) || known[at + run] === true) {
+				continue;
+			}
+			line.fill(true, at, at + run);
+			place(block + 1, at + run + 1);
+			line.fill(false, at, at + run);
+		}
+	}
+	place(0, 0);
+	return { canFill, canEmpty };
+}
+
+/**
+ * Finds one cell that follows from a single row or column, where known is true for filled, false for crossed and null for open.
+ * Simple reasons come first: a 0, a line whose blocks are all there, then cells every placement of the blocks fills or leaves empty.
+ */
+function nonogramHint(size, solution, known) {
+	const found = { zero: [], done: [], overlapFill: [], overlapEmpty: [] };
+	for (const kind of ["Row", "Column"]) {
+		for (let line = 0; line < size; line++) {
+			const indexes = [...Array(size).keys()].map((i) => kind === "Row" ? line * size + i : i * size + line);
+			const open = indexes.filter((index) => known[index] === null);
+			if (open.length === 0) {
+				continue;
+			}
+			const clue = nonogramRuns(indexes.map((index) => solution[index]));
+			const step = (reason, index, fill) => found[reason].push({ index, fill, reason, kind, line });
+			if (clue.length === 0) {
+				open.forEach((index) => step("zero", index, false));
+			} else if (nonogramRuns(indexes.map((index) => known[index] === true)).join() === clue.join()) {
+				open.forEach((index) => step("done", index, false));
+			} else {
+				const { canFill, canEmpty } = nonogramLineOptions(clue, indexes.map((index) => known[index]));
+				indexes.forEach((index, i) => {
+					if (known[index] === null && !canEmpty[i]) {
+						step("overlapFill", index, true);
+					} else if (known[index] === null && !canFill[i]) {
+						step("overlapEmpty", index, false);
+					}
+				});
+			}
+		}
+	}
+	const best = Object.values(found).find((steps) => steps.length > 0);
+	return best ? best[Math.floor(Math.random() * best.length)] : null;
+}

@@ -153,10 +153,7 @@
 		hints++;
 		save();
 		update();
-		if (!solved) {
-			frame.pulse(reasonCells.map((index) => cellElements[index]));
-			frame.hint(cells.map((state, index) => state !== before.cells[index] ? cellElements[index] : null), message);
-		}
+		frame.hint(cells.map((state, index) => state !== before.cells[index] ? cellElements[index] : null), message, reasonCells.map((index) => cellElements[index]));
 	}
 
 	function revealCrown() {

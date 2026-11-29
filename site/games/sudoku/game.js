@@ -9,10 +9,32 @@
 		de: {
 			hints: "Tipps",
 			erase: "Löschen",
+			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
+			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
+			lastBox: "In diesem Kasten ist nur noch dieses Feld frei. Hier fehlt noch {0}.",
+			lastRow: "In dieser Zeile ist nur noch dieses Feld frei. Hier fehlt noch {0}.",
+			lastColumn: "In dieser Spalte ist nur noch dieses Feld frei. Hier fehlt noch {0}.",
+			onlyBox: "In diesem Kasten passt {0} nur hierher. In den anderen freien Feldern steht {0} schon in der Zeile oder Spalte.",
+			onlyRow: "In dieser Zeile passt {0} nur hierher. In den anderen freien Feldern steht {0} schon in der Spalte oder im Kasten.",
+			onlyColumn: "In dieser Spalte passt {0} nur hierher. In den anderen freien Feldern steht {0} schon in der Zeile oder im Kasten.",
+			single: "Hier passt nur noch {0}. Alle anderen Zeichen stehen schon in dieser Zeile, Spalte oder diesem Kasten.",
+			tryOut: "Probier es aus: Jedes andere Zeichen führt hier nach ein paar sicheren Zügen zu einem Widerspruch. Also gehört {0} hierher.",
+			reveal: "Hier gehört {0} hin.",
 		},
 		en: {
 			hints: "Hints",
 			erase: "Erase",
+			wrong: "These cells were wrong and are empty again.",
+			wrongOne: "This cell was wrong and is empty again.",
+			lastBox: "This is the only free cell left in this box. {0} is still missing here.",
+			lastRow: "This is the only free cell left in this row. {0} is still missing here.",
+			lastColumn: "This is the only free cell left in this column. {0} is still missing here.",
+			onlyBox: "In this box, {0} only fits here. In the other free cells, {0} is already in the row or column.",
+			onlyRow: "In this row, {0} only fits here. In the other free cells, {0} is already in the column or box.",
+			onlyColumn: "In this column, {0} only fits here. In the other free cells, {0} is already in the row or box.",
+			single: "Only {0} fits here. All other symbols are already in this row, column or box.",
+			tryOut: "Try it: every other symbol here leads to a contradiction after a few sure steps. So {0} goes here.",
+			reveal: "{0} goes here.",
 		},
 	};
 	const RULES = {
@@ -28,7 +50,7 @@
 				"Tippe auf ein Feld und dann auf ein Zeichen unter dem Gitter.",
 				"Mit Notizen merkst du dir mehrere Möglichkeiten in einem Feld.",
 				"Mit der Tastatur: Ziffern, Pfeiltasten, Rücktaste zum Löschen und N für Notizen.",
-				"Tipp füllt das gewählte oder ein zufälliges Feld richtig aus.",
+				"Tipp macht falsche Felder leer oder füllt ein Feld, das du schon herausfinden kannst, und erklärt warum.",
 			],
 		},
 		en: {
@@ -43,7 +65,7 @@
 				"Tap a cell, then a symbol below the grid.",
 				"Use notes to remember several options in one cell.",
 				"With a keyboard: digits, arrow keys, Backspace to erase and N for notes.",
-				"Hint fills the selected cell or a random one correctly.",
+				"Hint clears wrong cells or fills in a cell you can already work out, and explains why.",
 			],
 		},
 	};
@@ -63,8 +85,8 @@
 	let cellElements = [];
 	let padButtons = [];
 
-	function text(key) {
-		return STRINGS[Kopfnuss.language][key];
+	function text(key, value) {
+		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
 	}
 
 	function symbol(value) {
@@ -218,22 +240,26 @@
 	}
 
 	function giveHint() {
-		const wrong = (index) => values[index] !== puzzle.solution[index];
-		let target = selected !== null && wrong(selected) ? selected : null;
-		if (target === null) {
-			const candidates = values.map((_, index) => index).filter(wrong);
-			if (candidates.length === 0) {
-				return;
-			}
-			target = candidates[Math.floor(Math.random() * candidates.length)];
+		const before = snapshot();
+		const wrong = values.map((value, index) => value !== 0 && value !== puzzle.solution[index] ? index : -1).filter((index) => index >= 0);
+		let message;
+		let reasonCells = [];
+		if (wrong.length > 0) {
+			wrong.forEach((index) => place(index, 0));
+			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
+		} else {
+			const empty = values.findIndex((value) => value === 0);
+			const hint = sudokuHint(puzzle.size, values, peers) || { index: empty, value: puzzle.solution[empty], reason: "reveal", cells: [empty] };
+			place(hint.index, hint.value);
+			selected = hint.index;
+			message = text(hint.reason, symbol(hint.value));
+			reasonCells = hint.cells;
 		}
-		history.push(snapshot());
-		place(target, puzzle.solution[target]);
+		history.push(before);
 		hints++;
-		selected = target;
 		save();
 		update();
-		frame.hint([cellElements[target]]);
+		frame.hint(values.map((value, index) => value !== before.values[index] ? cellElements[index] : null), message, reasonCells.map((index) => cellElements[index]));
 	}
 
 	function select(index) {

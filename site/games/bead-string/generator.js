@@ -147,6 +147,63 @@ function chainUnique(size, chains, colors, walls) {
 	return solveChains(size, chainClues(chains, colors), walls, 2, 3000).count === 1;
 }
 
+/**
+ * Finds a string that must be placed next, given the strings placed so far contain no mistakes.
+ * A number with too many paths to list counts as able to fit anywhere, so it never rules out another string.
+ */
+function chainsHint(size, clues, walls, strings) {
+	const used = new Set(strings.flat());
+	const blocked = new Set([...walls, ...used, ...clues.map((clue) => clue.cell)]);
+	const open = clues.map((_, i) => i).filter((i) => !used.has(clues[i].cell));
+	const options = new Map(open.map((i) => [i, []]));
+	for (const i of open) {
+		const clue = clues[i];
+		if (clue.value === 1) {
+			options.get(i).push({ partner: i, path: [clue.cell] });
+			continue;
+		}
+		for (const j of open) {
+			const other = clues[j];
+			if (j <= i || other.value !== clue.value || other.color !== clue.color) {
+				continue;
+			}
+			const paths = chainPaths(size, clue.cell, other.cell, clue.value, blocked, 200);
+			if (!paths || (paths.length > 0 && (!options.get(i) || !options.get(j)))) {
+				options.set(i, null);
+				options.set(j, null);
+				continue;
+			}
+			for (const path of paths) {
+				options.get(i).push({ partner: j, path });
+				options.get(j).push({ partner: i, path });
+			}
+		}
+	}
+	const longer = open.filter((i) => clues[i].value > 1 && options.get(i));
+	const only = longer.find((i) => options.get(i).length === 1);
+	if (only !== undefined) {
+		return { path: options.get(only)[0].path, reason: "onlyPath", value: clues[only].value };
+	}
+	for (const i of longer) {
+		const fitting = options.get(i).filter((option) => {
+			const cells = new Set(option.path);
+			return open.every((k) => k === i || k === option.partner || !options.get(k)
+				|| options.get(k).some((other) => other.partner !== i && other.partner !== option.partner && other.path.every((cell) => !cells.has(cell))));
+		});
+		if (fitting.length === 1) {
+			return { path: fitting[0].path, reason: "blocks", value: clues[i].value };
+		}
+	}
+	const single = open.find((i) => clues[i].value === 1);
+	return single === undefined ? null : { path: [clues[single].cell], reason: "single", value: 1 };
+}
+
+function chainKey(chain) {
+	const forward = chain.join(",");
+	const backward = [...chain].reverse().join(",");
+	return forward < backward ? forward : backward;
+}
+
 function chainScore(chains) {
 	return chains.reduce((sum, chain) => sum + ([0, 12, 6, 2][chain.length] || 1), 0);
 }

@@ -47,6 +47,111 @@ function pipeFlow(size, masks, source) {
 	return { reached, solved: reached.size === masks.length && openEnds === 0 };
 }
 
+/**
+ * The masks each cell can still take in any solution, from the board edge and from matching neighbors,
+ * with the round in which a cell was left with one mask (0 means the edge alone settles it). Null if fixed masks can't fit.
+ */
+function pipeDomains(size, solution, fixed) {
+	const ends = solution.map((mask) => PIPE_DIRECTIONS.filter((direction) => mask & direction.bit).length);
+	let domains = solution.map((mask, index) => {
+		if (fixed.has(index)) {
+			return [fixed.get(index)];
+		}
+		const options = [...new Set([0, 1, 2, 3].map((turn) => pipeRotate(mask, turn)))];
+		return options.filter((option) => PIPE_DIRECTIONS.every((direction) => !(option & direction.bit) || pipeNeighbor(size, index, direction) >= 0));
+	});
+	const round = domains.map((domain) => domain.length === 1 ? 0 : Infinity);
+	for (let step = 1; ; step++) {
+		const next = domains.map((domain, index) => domain.filter((option) => PIPE_DIRECTIONS.every((direction) => {
+			const neighbor = pipeNeighbor(size, index, direction);
+			if (neighbor < 0) {
+				return true;
+			}
+			const open = (option & direction.bit) !== 0;
+			if (open && ends[index] === 1 && ends[neighbor] === 1) {
+				return false;
+			}
+			return domains[neighbor].some((other) => ((other & pipeOpposite(direction.bit)) !== 0) === open);
+		})));
+		if (next.some((domain) => domain.length === 0)) {
+			return null;
+		}
+		let changed = false;
+		next.forEach((domain, index) => {
+			if (domain.length !== domains[index].length) {
+				changed = true;
+				if (domain.length === 1 && round[index] === Infinity) {
+					round[index] = step;
+				}
+			}
+		});
+		domains = next;
+		if (!changed) {
+			return pipeNetworkFits(size, domains) ? { domains, round } : null;
+		}
+	}
+}
+
+function pipeNetworkFits(size, domains) {
+	const group = domains.map((_, index) => index);
+	const find = (index) => group[index] === index ? index : (group[index] = find(group[index]));
+	for (let index = 0; index < domains.length; index++) {
+		for (const direction of [PIPE_DIRECTIONS[1], PIPE_DIRECTIONS[2]]) {
+			const neighbor = pipeNeighbor(size, index, direction);
+			if (neighbor >= 0 && domains[index].every((option) => option & direction.bit)) {
+				if (find(index) === find(neighbor)) {
+					return false;
+				}
+				group[find(index)] = find(neighbor);
+			}
+		}
+	}
+	const open = new Set();
+	domains.forEach((domain, index) => {
+		if (domain.length > 1) {
+			open.add(find(index));
+		}
+	});
+	const groups = new Set(domains.map((_, index) => find(index)));
+	return groups.size === 1 || [...groups].every((root) => open.has(root));
+}
+
+/**
+ * Finds a pipe whose way can be worked out but that doesn't show it yet, with the simplest reason first.
+ */
+function pipesHint(size, solution, masks) {
+	const known = new Map();
+	for (;;) {
+		const { domains, round } = pipeDomains(size, solution, known);
+		let best = -1;
+		domains.forEach((domain, index) => {
+			if (domain.length === 1 && masks[index] !== domain[0] && (best < 0 || round[index] < round[best])) {
+				best = index;
+			}
+		});
+		if (best >= 0) {
+			return { index: best, mask: domains[best][0], reason: round[best] === 0 && known.size === 0 ? "edge" : "neighbor" };
+		}
+		const settled = domains.findIndex((domain, index) => {
+			if (domain.length < 2) {
+				return false;
+			}
+			const left = domain.filter((option) => pipeDomains(size, solution, new Map([...known, [index, option]])));
+			if (left.length === 1) {
+				known.set(index, left[0]);
+				return true;
+			}
+			return false;
+		});
+		if (settled < 0) {
+			return null;
+		}
+		if (masks[settled] !== known.get(settled)) {
+			return { index: settled, mask: known.get(settled), reason: "tryOut" };
+		}
+	}
+}
+
 function generatePipes(size) {
 	const source = Math.floor(size / 2) * size + Math.floor(size / 2);
 	const solution = new Array(size * size).fill(0);

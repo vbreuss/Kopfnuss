@@ -61,6 +61,16 @@ function fruitEquation(fresh, known, operators, values) {
 	}
 }
 
+function fruitHint(puzzle, known) {
+	for (const [equation, { tokens }] of puzzle.equations.entries()) {
+		const unknown = new Set(tokens.filter((token) => "fruit" in token && !known[token.fruit]).map((token) => token.fruit));
+		if (unknown.size === 1) {
+			return { equation, fruit: [...unknown][0] };
+		}
+	}
+	return null;
+}
+
 function generateFruitMath(count, maxValue, operators) {
 	const fruits = [...FRUITS];
 	for (let i = fruits.length - 1; i > 0; i--) {

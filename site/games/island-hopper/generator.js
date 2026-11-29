@@ -123,6 +123,60 @@ function solveIslands(size, islands, clues, limit, nodeLimit) {
 	return { edges, count: nodes > nodeLimit ? -1 : solutions.length, solution: solutions[0] };
 }
 
+/**
+ * Finds a bridge that must be added because an island needs more bridges than its other directions can still take.
+ * values are the bridges built so far, assumed to contain no mistakes.
+ */
+function islandsHint(islands, clues, edges, crossings, values) {
+	const incident = islands.map((_, island) => edges.map((edge, e) => edge.a === island || edge.b === island ? e : -1).filter((e) => e >= 0));
+	const sumOf = (test, island) => incident[island].reduce((sum, e) => sum + test[e], 0);
+	const remaining = islands.map((_, island) => clues[island] - sumOf(values, island));
+	function cuts(e, count) {
+		const test = [...values];
+		test[e] = count;
+		const seen = new Set([edges[e].a]);
+		const queue = [edges[e].a];
+		while (queue.length > 0) {
+			for (const f of incident[queue.pop()]) {
+				const other = seen.has(edges[f].a) ? edges[f].b : edges[f].a;
+				if (test[f] > 0 && !seen.has(other)) {
+					seen.add(other);
+					queue.push(other);
+				}
+			}
+		}
+		return seen.size < islands.length && [...seen].every((island) => sumOf(test, island) === clues[island]);
+	}
+	function most(e, withCuts) {
+		if (crossings[e].some((other) => values[other] > 0)) {
+			return values[e];
+		}
+		let high = Math.min(2, values[e] + Math.min(remaining[edges[e].a], remaining[edges[e].b]));
+		for (let count = values[e] + 1; withCuts && count <= high; count++) {
+			if (cuts(e, count)) {
+				high = count - 1;
+			}
+		}
+		return high;
+	}
+	for (const withCuts of [false, true]) {
+		const spare = edges.map((_, e) => most(e, withCuts) - values[e]);
+		for (let island = 0; island < islands.length; island++) {
+			if (remaining[island] === 0) {
+				continue;
+			}
+			const open = incident[island].filter((e) => spare[e] > 0);
+			const total = open.reduce((sum, e) => sum + spare[e], 0);
+			const edge = open.find((e) => remaining[island] > total - spare[e]);
+			if (edge !== undefined) {
+				const reason = withCuts ? "cut" : open.length === 1 ? "onlyOne" : "needs";
+				return { edge, island, reason, count: remaining[island] };
+			}
+		}
+	}
+	return null;
+}
+
 function generateIslands(size, target) {
 	for (;;) {
 		const islands = [{ row: Math.floor(Math.random() * size), col: Math.floor(Math.random() * size) }];

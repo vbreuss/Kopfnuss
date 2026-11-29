@@ -24,6 +24,11 @@
 			mode: "Beim Tippen",
 			fill: "Ausmalen",
 			empty: "Sicher leer",
+			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
+			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
+			zero: "Eine 0 heißt: Alle Felder rundherum bleiben leer.",
+			satisfied: "Um die {0} sind schon {0} Felder ausgemalt. Also bleibt dieses Feld leer.",
+			needsAll: "Die {0} braucht noch genau so viele Felder, wie um sie herum frei sind. Also wird dieses Feld ausgemalt.",
 		},
 		en: {
 			picture: "Picture",
@@ -31,6 +36,11 @@
 			mode: "Tapping",
 			fill: "Fill",
 			empty: "Surely empty",
+			wrong: "These cells were wrong and are empty again.",
+			wrongOne: "This cell was wrong and is empty again.",
+			zero: "A 0 means every cell around it stays empty.",
+			satisfied: "The {0} already has {0} filled cells around it, so this cell stays empty.",
+			needsAll: "The {0} still needs exactly as many cells as are free around it, so this cell gets filled.",
 		},
 	};
 	const RULES = {
@@ -46,7 +56,7 @@
 				"Tippe ein Feld an, um es auszumalen, und noch einmal, um es zu löschen.",
 				"Stellst du den Schalter unten auf das graue Feld, markiert ein Tippen stattdessen als sicher leer.",
 				"Zieh über Felder, um mehrere auf einmal zu ändern.",
-				"Tipp korrigiert ein falsches Feld.",
+				"Tipp löscht zuerst alle falschen Felder. Ist alles richtig, setzt er ein Feld, das schon aus einer Zahl folgt, und erklärt warum.",
 			],
 		},
 		en: {
@@ -61,7 +71,7 @@
 				"Tap a cell to fill it and tap again to clear it.",
 				"Set the switch at the bottom to the grey cell, and a tap marks the cell as surely empty instead.",
 				"Drag across cells to change several at once.",
-				"Hint fixes one wrong cell.",
+				"Hint first clears all wrong cells. If everything is right, it fills in a cell that already follows from one number and explains why.",
 			],
 		},
 	};
@@ -82,8 +92,8 @@
 	let gesture = null;
 	let crossMode = false;
 
-	function text(key) {
-		return STRINGS[Kopfnuss.language][key];
+	function text(key, value) {
+		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
 	}
 
 	function readRecent() {
@@ -213,19 +223,24 @@
 	}
 
 	function giveHint() {
-		const wrong = cells
-			.map((state, index) => ({ index, fix: solution[index] ? (state === FILLED ? null : FILLED) : (state === FILLED ? CROSS : null) }))
-			.filter((entry) => entry.fix !== null);
-		if (wrong.length === 0) {
-			return;
+		const before = [...cells];
+		const mistakes = cells.map((state, index) => state === FILLED && !solution[index] || state === CROSS && solution[index] ? index : -1).filter((index) => index >= 0);
+		let message;
+		let reasonCells = [];
+		if (mistakes.length > 0) {
+			mistakes.forEach((index) => cells[index] = EMPTY);
+			message = text(mistakes.length === 1 ? "wrongOne" : "wrong");
+		} else {
+			const step = allAroundHint(clues, neighborhoods, cells.map((state) => state === FILLED ? true : state === CROSS ? false : null));
+			cells[step.index] = step.fill ? FILLED : CROSS;
+			message = text(step.reason, clues[step.clue]);
+			reasonCells = neighborhoods[step.clue];
 		}
-		const { index, fix } = wrong[Math.floor(Math.random() * wrong.length)];
-		history.push([...cells]);
-		cells[index] = fix;
+		history.push(before);
 		hints++;
 		save();
 		update();
-		frame.hint([cellElements[index]]);
+		frame.hint(cells.map((state, index) => state !== before[index] ? cellElements[index] : null), message, reasonCells.map((index) => cellElements[index]));
 	}
 
 	function renderMode() {

@@ -7,6 +7,12 @@
 			hints: "Tipps",
 			selectFirst: "Tippe zuerst auf eine Lücke im Gitter.",
 			length: "Das Wort hat {0} Buchstaben, die Lücke {1}.",
+			wrong: "Diese Wörter lagen falsch und sind wieder in der Liste.",
+			wrongOne: "Dieses Wort lag falsch und ist wieder in der Liste.",
+			onlyLength: "Nur {0} hat {1} Buchstaben. Es gehört in diese Lücke.",
+			onlyPattern: "Nur {0} hat {1} Buchstaben und passt zu {2}.",
+			onlySlot: "{0} passt nur in diese Lücke: {1} Buchstaben und {2}.",
+			reveal: "{0} gehört in diese Lücke.",
 		},
 		en: {
 			random: "Random",
@@ -14,6 +20,12 @@
 			hints: "Hints",
 			selectFirst: "Tap a gap in the grid first.",
 			length: "The word has {0} letters, the gap {1}.",
+			wrong: "These words were in the wrong place and are back in the list.",
+			wrongOne: "This word was in the wrong place and is back in the list.",
+			onlyLength: "Only {0} has {1} letters. It goes in this gap.",
+			onlyPattern: "Only {0} has {1} letters and matches {2}.",
+			onlySlot: "{0} only fits this gap: {1} letters and {2}.",
+			reveal: "{0} goes in this gap.",
 		},
 	};
 	const RULES = {
@@ -29,7 +41,7 @@
 			controls: [
 				"Tippst du noch einmal auf eine Kreuzung, wechselt die Richtung.",
 				"Tippe auf ein gelegtes Wort in der Liste, um es wieder herauszunehmen.",
-				"Tipp legt ein Wort richtig.",
+				"Tipp nimmt falsch gelegte Wörter heraus oder legt ein Wort, das nur in eine Lücke passt, und sagt warum.",
 			],
 		},
 		en: {
@@ -44,7 +56,7 @@
 			controls: [
 				"Tap a crossing again to switch direction.",
 				"Tap a placed word in the list to take it out again.",
-				"Hint places one word correctly.",
+				"Hint takes out wrongly placed words or places a word that fits only one gap, and says why.",
 			],
 		},
 	};
@@ -217,14 +229,19 @@
 	}
 
 	function giveHint() {
-		const wrong = puzzle.slots.map((slot, s) => placed[s] < 0 || words[placed[s]] !== slot.word ? s : -1).filter((s) => s >= 0);
-		if (wrong.length === 0) {
-			return;
+		const wrong = puzzle.slots.map((slot, s) => placed[s] >= 0 && words[placed[s]] !== slot.word ? s : -1).filter((s) => s >= 0);
+		let next;
+		let message;
+		if (wrong.length > 0) {
+			next = placed.map((word, s) => wrong.includes(s) ? -1 : word);
+			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
+		} else {
+			const hint = wordGridHint(puzzle, words, placed);
+			next = [...placed];
+			next[hint.slot] = hint.word;
+			const word = words[hint.word];
+			message = text(hint.reason, word, word.length, hint.pattern.replaceAll("_", "·"));
 		}
-		const s = wrong[Math.floor(Math.random() * wrong.length)];
-		const w = words.indexOf(puzzle.slots[s].word);
-		const next = placed.map((word) => word === w ? -1 : word);
-		next[s] = w;
 		const moved = placed.map((word, slot) => word !== next[slot] ? slot : -1).filter((slot) => slot >= 0);
 		change(next);
 		hints++;
@@ -232,7 +249,7 @@
 		const free = next.findIndex((word) => word < 0);
 		selected = free < 0 ? null : free;
 		update();
-		frame.hint([...new Set(moved.flatMap((slot) => puzzle.slots[slot].cells))].map((cell) => cellElements[cell]));
+		frame.hint([...new Set(moved.flatMap((slot) => puzzle.slots[slot].cells))].map((cell) => cellElements[cell]), message);
 	}
 
 	boardElement.addEventListener("click", (event) => {

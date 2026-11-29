@@ -7,11 +7,23 @@
 			houses: "Häuser",
 			moves: "Züge",
 			hints: "Tipps",
+			wrong: "Diese Rohre konnten so nicht passen und sind jetzt richtig gedreht.",
+			wrongOne: "Dieses Rohr konnte so nicht passen und ist jetzt richtig gedreht.",
+			edge: "Am Rand darf kein Rohr ins Leere zeigen. Dieses Rohr passt nur auf eine Art.",
+			neighbor: "Nur so passt dieses Rohr zu den Rohren daneben, ohne dass ein Ende ins Leere führt.",
+			tryOut: "Probier es aus: In jeder anderen Richtung passen bald ein paar Rohre nicht mehr zusammen oder bilden einen Kreis.",
+			reveal: "Hier hilft nur Ausprobieren. So passt dieses Rohr zur Lösung.",
 		},
 		en: {
 			houses: "houses",
 			moves: "Moves",
 			hints: "Hints",
+			wrong: "These pipes could not fit like that and are turned the right way now.",
+			wrongOne: "This pipe could not fit like that and is turned the right way now.",
+			edge: "No pipe may point off the edge. This pipe only fits one way.",
+			neighbor: "Only this way does the pipe fit the pipes next to it without an end leading nowhere.",
+			tryOut: "Try it: any other way, some pipes nearby soon stop fitting together or form a loop.",
+			reveal: "Only trying helps here. This is how this pipe fits the solution.",
 		},
 	};
 	const RULES = {
@@ -26,7 +38,7 @@
 			controls: [
 				"Jeder Tipp dreht ein Feld um eine Vierteldrehung im Uhrzeigersinn.",
 				"Zurück nimmt die letzte Drehung zurück, Von vorne stellt den Anfang wieder her.",
-				"Tipp dreht ein falsch gedrehtes Feld richtig.",
+				"Tipp dreht falsch gedrehte Rohre richtig oder dreht ein Rohr, dessen Richtung du schon herausfinden kannst, und erklärt warum.",
 			],
 		},
 		en: {
@@ -40,7 +52,7 @@
 			controls: [
 				"Each tap turns a cell a quarter turn clockwise.",
 				"Undo takes back the last turn, Start over restores the beginning.",
-				"Hint turns one wrongly turned cell the right way.",
+				"Hint turns wrongly turned pipes the right way or turns a pipe whose way you can already work out, and explains why.",
 			],
 		},
 	};
@@ -152,28 +164,35 @@
 		}
 	}
 
-	function turnsToSolution(index) {
+	function turnTo(index, target) {
 		for (let extra = 1; extra <= 3; extra++) {
-			if (pipeRotate(puzzle.solution[index], turns[index] + extra) === puzzle.solution[index]) {
-				return extra;
+			if (pipeRotate(puzzle.solution[index], turns[index] + extra) === target) {
+				turns[index] += extra;
+				return;
 			}
 		}
-		return 0;
 	}
 
 	function giveHint() {
 		const current = masks();
-		const wrong = current.map((mask, index) => mask !== puzzle.solution[index] ? index : -1).filter((index) => index >= 0);
-		if (wrong.length === 0) {
-			return;
+		const before = [...turns];
+		const { domains } = pipeDomains(puzzle.size, puzzle.solution, new Map());
+		const wrong = current.map((mask, index) => mask !== pipeRotate(puzzle.solution[index], puzzle.turns[index]) && !domains[index].includes(mask) ? index : -1).filter((index) => index >= 0);
+		let message;
+		if (wrong.length > 0) {
+			wrong.forEach((index) => turnTo(index, puzzle.solution[index]));
+			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
+		} else {
+			const index = current.findIndex((mask, i) => mask !== puzzle.solution[i]);
+			const hint = pipesHint(puzzle.size, puzzle.solution, current) || { index, mask: puzzle.solution[index], reason: "reveal" };
+			turnTo(hint.index, hint.mask);
+			message = text(hint.reason);
 		}
-		const index = wrong[Math.floor(Math.random() * wrong.length)];
-		history.push([...turns]);
-		turns[index] += turnsToSolution(index);
+		history.push(before);
 		hints++;
 		save();
 		update();
-		frame.hint([cellElements[index]]);
+		frame.hint(cellElements.filter((_, index) => turns[index] !== before[index]), message);
 	}
 
 	boardElement.addEventListener("click", (event) => {

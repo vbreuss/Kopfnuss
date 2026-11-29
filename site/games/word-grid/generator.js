@@ -169,6 +169,34 @@ function wordGridSolve(layout, words, revealed, limit) {
 	return solutions;
 }
 
+function wordGridHint(puzzle, words, placed) {
+	const letters = new Map(puzzle.revealed);
+	puzzle.slots.forEach((slot, s) => {
+		if (placed[s] >= 0) {
+			slot.cells.forEach((cell, i) => letters.set(cell, words[placed[s]][i]));
+		}
+	});
+	const open = puzzle.slots.map((slot, s) => s).filter((s) => placed[s] < 0);
+	const fits = (s, w) => !placed.includes(w) && words[w].length === puzzle.slots[s].cells.length
+		&& puzzle.slots[s].cells.every((cell, i) => !letters.has(cell) || letters.get(cell) === words[w][i]);
+	const pattern = (s) => puzzle.slots[s].cells.map((cell) => letters.get(cell) || "_").join("");
+	for (const s of open) {
+		const options = words.map((_, w) => w).filter((w) => fits(s, w));
+		if (options.length === 1) {
+			const byLength = words.filter((word, w) => !placed.includes(w) && word.length === words[options[0]].length).length === 1;
+			return { slot: s, word: options[0], reason: byLength ? "onlyLength" : "onlyPattern", pattern: pattern(s) };
+		}
+	}
+	for (let w = 0; w < words.length; w++) {
+		const slots = placed.includes(w) ? [] : open.filter((s) => fits(s, w));
+		if (slots.length === 1) {
+			return { slot: slots[0], word: w, reason: "onlySlot", pattern: pattern(slots[0]) };
+		}
+	}
+	const s = open[0];
+	return { slot: s, word: words.indexOf(puzzle.slots[s].word), reason: "reveal", pattern: pattern(s) };
+}
+
 function generateWordGrid(pool, count, maxSize) {
 	for (let attempt = 0; attempt < 60; attempt++) {
 		const words = [...new Set(pool.map((word) => word.toUpperCase()))].filter((word) => word.length >= 3 && word.length <= maxSize);
