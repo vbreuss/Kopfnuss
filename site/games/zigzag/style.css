@@ -1,0 +1,59 @@
+.board {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(var(--size), 1fr);
+	width: min(100%, 480px);
+	container-type: inline-size;
+	border: 2px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	overflow: hidden;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	border: 1px solid var(--border);
+	cursor: pointer;
+}
+
+.cell.visited {
+	background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.line {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.line polyline {
+	fill: none;
+	stroke: var(--accent);
+	stroke-width: 0.32;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.number {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 62%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--text);
+	color: var(--bg);
+	font-size: calc(100cqw / var(--size) * 0.32);
+	font-weight: 800;
+}
