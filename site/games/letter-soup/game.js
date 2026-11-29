@@ -3,9 +3,9 @@
 	const DIAGONAL = [[1, 1], [-1, 1]];
 	const BACKWARDS = [[0, -1], [-1, 0], [-1, -1], [1, -1]];
 	const LEVELS = {
-		easy: { size: 10, count: 8, directions: STRAIGHT },
-		medium: { size: 12, count: 10, directions: [...STRAIGHT, ...DIAGONAL] },
-		hard: { size: 14, count: 12, directions: [...STRAIGHT, ...DIAGONAL, ...BACKWARDS] },
+		easy: { size: 10, count: 12, directions: STRAIGHT },
+		medium: { size: 12, count: 16, directions: [...STRAIGHT, ...DIAGONAL] },
+		hard: { size: 14, count: 20, directions: [...STRAIGHT, ...DIAGONAL, ...BACKWARDS] },
 	};
 	const FILLER = {
 		de: "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ",
