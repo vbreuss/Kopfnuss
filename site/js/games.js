@@ -48,6 +48,18 @@ const GAMES = [
 		},
 	},
 	{
+		id: "lueckenlos",
+		category: "numbers",
+		color: "orange",
+		preview: '<g class="cell"><rect x="60" y="5" width="20" height="20"/><rect x="80" y="5" width="20" height="20"/><rect x="40" y="25" width="20" height="20"/><rect x="60" y="25" width="20" height="20"/><rect x="80" y="25" width="20" height="20"/><rect x="100" y="25" width="20" height="20"/><rect x="60" y="45" width="20" height="20"/><rect x="80" y="45" width="20" height="20"/><rect x="100" y="45" width="20" height="20"/><rect x="60" y="65" width="20" height="20"/><rect x="100" y="65" width="20" height="20"/></g><g class="block"><rect x="40" y="5" width="20" height="20"/><rect x="100" y="5" width="20" height="20"/><rect x="40" y="45" width="20" height="20"/><rect x="40" y="65" width="20" height="20"/><rect x="80" y="65" width="20" height="20"/></g><rect class="mark" x="60" y="45" width="60" height="20"/><rect class="frame" x="40" y="5" width="80" height="80" stroke-width="2.5"/><g font-size="13" font-weight="900" text-anchor="middle"><text class="block-text" x="50" y="20">4</text><g class="ink"><text x="70" y="20">2</text><text x="90" y="20">1</text><text x="50" y="40">1</text><text x="70" y="40">3</text><text x="90" y="40">2</text><text x="110" y="40">4</text><text x="70" y="60">4</text><text x="90" y="60">3</text><text x="110" y="60">2</text><text x="110" y="80">3</text></g><text class="pick" x="70" y="80">1</text></g>',
+		icon: '<g fill="#fff"><rect x="5" y="24" width="8" height="11" rx="2"/><rect x="16" y="16" width="8" height="19" rx="2"/><rect x="27" y="7" width="8" height="28" rx="2"/></g>',
+		name: { de: "Lückenlos", en: "No Gaps" },
+		description: {
+			de: "Jeder weiße Abschnitt bildet eine Zahlenreihe ohne Lücke, keine Zahl doppelt in Zeile oder Spalte.",
+			en: "Every white section forms a run of numbers without gaps, no number twice in a row or column.",
+		},
+	},
+	{
 		id: "kingdoms",
 		category: "logic",
 		color: "green",

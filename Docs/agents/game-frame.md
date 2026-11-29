@@ -34,7 +34,7 @@ On a 390 × 640 phone, board, tools and input should fit without scrolling. Size
 - Colors come from tokens in `site/css/style.css`. Each game has its own color (`color` in `games.js`), available as `var(--game)` on its page, with `var(--on-color)` for text on it.
 - Cell states use the shared tokens everywhere: `--ok` right, `--near` almost or elsewhere, `--miss` not in it, `--bad` error or conflict.
 - The icon in `games.js` is inner SVG markup for a `0 0 40 40` view box, drawn in white on the game color. No emoji icons.
-- The preview in `games.js` is inner SVG markup for a `0 0 160 90` view box: a tiny board in a typical moment of play, shown at the top of the start page tile on a light tint of the game color. Use the classes `cell`, `ink`, `frame`, `mark`, `on`, `pick`, `line`, `dot`, `dot-text`, `ok`, `near` and `miss` instead of fixed colors, so it works in light and dark.
+- The preview in `games.js` is inner SVG markup for a `0 0 160 90` view box: a tiny board in a typical moment of play, shown at the top of the start page tile on a light tint of the game color. Use the classes `cell`, `ink`, `frame`, `mark`, `on`, `pick`, `line`, `dot`, `dot-text`, `block`, `block-text`, `ok`, `near` and `miss` instead of fixed colors, so it works in light and dark.
 - Difficulty is shown as one, two or three walnuts: in the level switch (nuts only, the level name is its label and tooltip), and on the start page tile for the level played last.
 - Light theme is the default; dark and auto can be chosen in ⚙. Check both.
 
@@ -85,7 +85,7 @@ The returned `frame`:
 | `frame.options` | Options the current game was started with. |
 | `frame.save(state)` | Stores plain JSON state after a move. The first save marks the game as started, so ↻ asks first. |
 | `frame.progress(text)` | Sets the progress text, for example "3 / 8 Wörter". |
-| `frame.tool(name, enabled)` | Enables or disables a tool button. |
+| `frame.tool(name, enabled, pressed)` | Enables or disables a tool button. The optional `pressed` marks a toggle like notes as switched on. |
 | `frame.message(text)` | Shows a short toast. |
 | `frame.pulse(cells)` | Plays the small-win jump on the given elements. |
 | `frame.finish({ won, cells, columns, stats, solution })` | Ends the game. `cells` are the elements for the wave, in row-major order with `columns` for a diagonal wave, or in play order without. `stats` is a list of `[label, value]` shown between time and streak. `solution` is shown on a loss. |
