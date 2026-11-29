@@ -11,4 +11,18 @@ function evaluate(file, name, context = {}) {
 const GAMES = evaluate("js/games.js", "GAMES");
 const PLAYABLE = GAMES.filter((game) => game.status !== "soon");
 
-module.exports = { SITE, GAMES, PLAYABLE, evaluate };
+async function open(page, url, language, storage = {}) {
+	await page.addInitScript(({ language, storage }) => {
+		if (!sessionStorage.getItem("prepared")) {
+			localStorage.clear();
+			localStorage.setItem("kopfnuss.language", language);
+			for (const [key, value] of Object.entries(storage)) {
+				localStorage.setItem(key, JSON.stringify(value));
+			}
+			sessionStorage.setItem("prepared", "1");
+		}
+	}, { language, storage });
+	await page.goto(url);
+}
+
+module.exports = { SITE, GAMES, PLAYABLE, evaluate, open };

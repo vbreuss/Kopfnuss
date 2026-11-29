@@ -3,6 +3,7 @@
 	--bg: #fffdf8;
 	--sky: #e8f4ff;
 	--surface: #ffffff;
+	--picture: #ffffff;
 	--text: #1d2742;
 	--muted: #56627f;
 	--border: #dfe5f0;
@@ -38,6 +39,7 @@
 	--bg: #151d33;
 	--sky: #1b2542;
 	--surface: #212c4a;
+	--picture: #e9edf5;
 	--text: #f3f5fb;
 	--muted: #a8b2cc;
 	--border: #34415f;
@@ -72,6 +74,7 @@
 		--bg: #151d33;
 		--sky: #1b2542;
 		--surface: #212c4a;
+		--picture: #e9edf5;
 		--text: #f3f5fb;
 		--muted: #a8b2cc;
 		--border: #34415f;
@@ -812,6 +815,7 @@ a.game-tile:focus-visible {
 .level-line .status {
 	display: flex;
 	gap: 12px;
+	margin-left: auto;
 }
 
 .play {

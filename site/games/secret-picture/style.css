@@ -1,5 +1,5 @@
 .nonogram {
-	--cell: min(48px, calc((min(100vw, 700px) - 40px) / (var(--size) + var(--row-clue) * 0.62)), calc((100svh - 360px) /(var(--size) + var(--col-clue) * 0.62)));
+	--cell: min(64px, calc((min(100vw, 700px) - 40px) / (var(--size) + var(--row-clue) * 0.62)), calc((100svh - 360px) /(var(--size) + var(--col-clue) * 0.62)));
 	display: grid;
 	grid-template-columns: calc(var(--row-clue) * var(--cell) * 0.62 + 8px) repeat(var(--size), var(--cell));
 	grid-template-rows: calc(var(--col-clue) * var(--cell) * 0.62 + 8px) repeat(var(--size), var(--cell));
@@ -69,7 +69,7 @@
 
 .revealed .cell {
 	border-color: transparent;
-	background: transparent;
+	background: var(--picture);
 	cursor: default;
 }
 

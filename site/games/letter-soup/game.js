@@ -251,16 +251,10 @@
 			return;
 		}
 		event.preventDefault();
-		if (tapStart !== null) {
-			const start = tapStart;
-			tapStart = null;
-			submit(line(start, cell));
-			return;
-		}
 		gridElement.setPointerCapture(event.pointerId);
 		dragStart = cell;
 		dragEnd = cell;
-		showSelection([cell]);
+		showSelection(tapStart !== null ? line(tapStart, cell) : [cell]);
 	});
 
 	gridElement.addEventListener("pointermove", (event) => {
@@ -278,10 +272,14 @@
 		if (dragStart === null) {
 			return;
 		}
-		if (dragStart === dragEnd) {
-			tapStart = dragStart;
-		} else {
+		const start = tapStart;
+		tapStart = null;
+		if (dragStart !== dragEnd) {
 			submit(line(dragStart, dragEnd));
+		} else if (start !== null) {
+			submit(line(start, dragStart));
+		} else {
+			tapStart = dragStart;
 		}
 		dragStart = null;
 	});

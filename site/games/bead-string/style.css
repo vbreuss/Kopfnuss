@@ -67,6 +67,10 @@
 	stroke-width: 0.3;
 }
 
+.beads.revealed {
+	background: var(--picture);
+}
+
 .revealed .cell {
 	border-color: transparent;
 	cursor: default;

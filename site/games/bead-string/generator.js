@@ -113,9 +113,9 @@ function solveChains(size, clues, limit, nodeLimit) {
 	const paired = new Array(clues.length).fill(false);
 	const used = new Set();
 	const chosen = [];
+	const solutions = [];
 	let count = 0;
 	let nodes = 0;
-	let first = null;
 	function fits(option) {
 		return !paired[option.partner] && option.path.every((cell) => !used.has(cell));
 	}
@@ -140,7 +140,7 @@ function solveChains(size, clues, limit, nodeLimit) {
 		}
 		if (best < 0) {
 			count++;
-			first ??= chosen.map((option) => option.path);
+			solutions.push(chosen.map((option) => option.path));
 			return count >= limit;
 		}
 		for (const option of bestOptions) {
@@ -160,15 +160,34 @@ function solveChains(size, clues, limit, nodeLimit) {
 		return false;
 	}
 	search();
-	return { count: nodes > nodeLimit ? -1 : count, solution: first };
+	return { count: nodes > nodeLimit ? -1 : count, solution: solutions[0] || null, solutions };
+}
+
+function chainKey(chain) {
+	const forward = chain.join(",");
+	const backward = [...chain].reverse().join(",");
+	return forward < backward ? forward : backward;
 }
 
 function generateChains(size, colors, maxLength, attempts) {
 	for (let attempt = 0; attempt < attempts; attempt++) {
-		const chains = chainSplit(size, colors, maxLength);
-		const clues = chainClues(chains, colors);
-		if (solveChains(size, clues, 2, 20000).count === 1) {
-			return { chains, clues };
+		let chains = chainSplit(size, colors, maxLength);
+		for (let repair = 0; repair < chains.length + size * size; repair++) {
+			const clues = chainClues(chains, colors);
+			const result = solveChains(size, clues, 2, 20000);
+			if (result.count === 1) {
+				return { chains, clues };
+			}
+			if (result.count < 1) {
+				break;
+			}
+			const intended = new Set(chains.map(chainKey));
+			const other = result.solutions.find((solution) => solution.some((path) => !intended.has(chainKey(path))));
+			const routes = new Set(other.map(chainKey));
+			const ambiguous = chains.filter((chain) => !routes.has(chainKey(chain)));
+			const chain = ambiguous[Math.floor(Math.random() * ambiguous.length)];
+			const cut = 1 + Math.floor(Math.random() * (chain.length - 1));
+			chains = chains.filter((c) => c !== chain).concat([chain.slice(0, cut), chain.slice(cut)]);
 		}
 	}
 	return null;

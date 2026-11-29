@@ -78,7 +78,7 @@ When a game takes a token, update the "Used by" column.
 
 ## Testing
 
-Run `npm test` (after `npm install` and `npx playwright install chromium` once). The Playwright tests in `tests/` serve `site/` themselves and run in CI on every pull request. For every game, level and language, on desktop and at 390 px, they check that the page loads without JavaScript errors, draws the board, doesn't scroll sideways, and survives a new game and a language switch. They also check that `FILES` in `site/sw.js` lists exactly the files of the site. A new game is picked up from `GAMES` without changes to the tests.
+Run `npm test` (after `npm install` and `npx playwright install chromium` once). The Playwright tests in `tests/` serve `site/` themselves and run in CI on every pull request. For every game, level and language, on desktop and at 390 px, they check that the page loads without JavaScript errors, draws the board, doesn't scroll sideways, and survives a new game and a language switch. They also check that `FILES` in `site/sw.js` lists exactly the files of the site. A new game is picked up from `GAMES` without changes to the tests. `tests/regressions.spec.js` keeps a test for every fixed bug, plus the rule that board, tools and input fit a 390 × 640 phone; add one there with each fix.
 
 The tests don't play a game to the end. After a change, serve `site/` over HTTP (`node tests/server.js 8080`), because the Codeword dictionary and the service worker need it, then also check by hand:
 

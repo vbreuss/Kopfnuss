@@ -1,0 +1,358 @@
+const { test, expect } = require("@playwright/test");
+const { PLAYABLE, evaluate, open } = require("./site");
+
+const PICTURES = evaluate("games/secret-picture/pictures.js", "PICTURES");
+const CODEWORDS = evaluate("games/codeword/words.js", "CODEWORDS");
+const ANSWER = CODEWORDS.de[4].find((word) => /^[A-Z]+$/.test(word));
+
+function savedGame(level, options, state) {
+	return { level, options, elapsed: 0, savedAt: Date.now(), state };
+}
+
+function settings(level) {
+	return { difficulty: level, seenRules: true };
+}
+
+function almostSolvedPicture() {
+	for (const picture of PICTURES.easy) {
+		const size = picture.rows.length;
+		const solution = picture.rows.join("").split("").map((c) => c !== ".");
+		const target = solution.findIndex((filled, index) => filled && index % size < size - 1 && !solution[index + 1]);
+		if (target >= 0) {
+			return { picture, solution, target, cells: solution.map((filled, index) => filled && index !== target ? 1 : 0) };
+		}
+	}
+	throw new Error("no picture with a filled cell before an empty one");
+}
+
+async function openAlmostSolvedPicture(page, id) {
+	const { picture, solution, target, cells } = almostSolvedPicture();
+	const state = id === "secret-picture"
+		? { pictureId: picture.id, cells, history: [], hints: 0 }
+		: { pictureId: picture.id, clues: cells.map(() => null), cells, history: [], hints: 0 };
+	await open(page, `/games/${id}/index.html`, "de", {
+		[`kopfnuss.${id}.settings`]: settings("easy"),
+		[`kopfnuss.${id}.game`]: savedGame("easy", {}, state),
+	});
+	return { solution, target };
+}
+
+async function centerOf(locator) {
+	const box = await locator.boundingBox();
+	return [box.x + box.width / 2, box.y + box.height / 2];
+}
+
+async function drag(page, from, to) {
+	const [fromX, fromY] = await centerOf(from);
+	const [toX, toY] = await centerOf(to);
+	await page.mouse.move(fromX, fromY);
+	await page.mouse.down();
+	await page.mouse.move(toX, toY, { steps: 8 });
+	await page.mouse.up();
+}
+
+async function useDarkTheme(page) {
+	await page.evaluate(() => localStorage.setItem("kopfnuss.theme", "dark"));
+	await page.reload();
+}
+
+async function winCodeword(page) {
+	await page.keyboard.type(ANSWER);
+	await page.keyboard.press("Enter");
+}
+
+test.describe("pointer and timing", () => {
+	test.skip(({ isMobile }) => isMobile, "uses the mouse");
+
+	for (const id of ["secret-picture", "all-around"]) {
+		test(`${id}: a drag past the winning cell doesn't change the solved board`, async ({ page }) => {
+			const { solution, target } = await openAlmostSolvedPicture(page, id);
+			const boardCells = page.locator("[data-zone=board] .cell");
+
+			await drag(page, boardCells.nth(target), boardCells.nth(target + 1));
+
+			await expect(page.locator(".end-card")).toBeVisible();
+			await expect(page.locator("[data-zone=board] .cell.filled")).toHaveCount(solution.filter(Boolean).length);
+			await expect(boardCells.nth(target + 1)).not.toHaveClass(/filled/);
+		});
+	}
+
+	test("island-hopper: hinted islands pulse in place", async ({ page }) => {
+		await open(page, "/games/island-hopper/index.html", "de", { "kopfnuss.island-hopper.settings": settings("easy") });
+		await expect(page.locator(".island").first()).toBeVisible();
+		const start = await page.locator(".island").evaluateAll((islands) => islands.map((island) => {
+			const box = island.getBoundingClientRect();
+			return { x: box.x + box.width / 2, y: box.y + box.height / 2, size: box.width };
+		}));
+
+		await page.getByRole("button", { name: "Tipp", exact: true }).click();
+		const { pulsed, shift } = await page.evaluate((start) => new Promise((resolve) => {
+			const islands = [...document.querySelectorAll(".island")];
+			const begin = performance.now();
+			let pulsed = 0;
+			let shift = 0;
+			function sample() {
+				islands.forEach((island, index) => {
+					if (island.classList.contains("pop")) {
+						const box = island.getBoundingClientRect();
+						shift = Math.max(shift, Math.hypot(box.x + box.width / 2 - start[index].x, box.y + box.height / 2 - start[index].y) / start[index].size);
+					}
+				});
+				pulsed = Math.max(pulsed, islands.filter((island) => island.classList.contains("pop")).length);
+				if (performance.now() - begin < 600) {
+					requestAnimationFrame(sample);
+				} else {
+					resolve({ pulsed, shift });
+				}
+			}
+			sample();
+		}), start);
+		expect(pulsed, "the hint must pulse two islands").toBe(2);
+		expect(shift, "an island must stay within half its size of its place").toBeLessThan(0.5);
+	});
+
+	test("codeword: a new game right after a win doesn't get the old end card", async ({ page }) => {
+		await open(page, "/games/codeword/index.html", "de", {
+			"kopfnuss.codeword.settings": settings("easy"),
+			"kopfnuss.codeword.game": savedGame("easy", { strict: false }, { answer: ANSWER, language: "de", length: 4, guesses: [], keys: {} }),
+		});
+		await winCodeword(page);
+		await page.locator(".game-bar").getByRole("button", { name: "Neues Spiel", exact: true }).click();
+
+		await page.waitForTimeout(2500);
+		await expect(page.locator(".end-card")).toBeHidden();
+		await expect(page.locator(".level-line .status")).toContainText("Versuch 1/6");
+	});
+
+	test("codeword: winning while the new-game question is shown closes the question", async ({ page }) => {
+		await open(page, "/games/codeword/index.html", "de", {
+			"kopfnuss.codeword.settings": settings("easy"),
+			"kopfnuss.codeword.game": savedGame("easy", { strict: false }, { answer: ANSWER, language: "de", length: 4, guesses: [], keys: {} }),
+		});
+		await page.locator(".game-bar").getByRole("button", { name: "Neues Spiel", exact: true }).click();
+		await expect(page.locator(".game-bar")).toHaveClass(/confirm/);
+
+		for (const letter of ANSWER) {
+			await page.locator(".key", { hasText: new RegExp("^" + letter + "$") }).click();
+		}
+		await page.locator(".key", { hasText: "↵" }).click();
+
+		await expect(page.locator(".end-card")).toBeVisible();
+		await expect(page.locator(".game-bar")).not.toHaveClass(/confirm/);
+	});
+
+	test("codeword: Enter submits after a key was clicked with the mouse", async ({ page }) => {
+		await open(page, "/games/codeword/index.html", "de", {
+			"kopfnuss.codeword.settings": settings("easy"),
+			"kopfnuss.codeword.game": savedGame("easy", { strict: false }, { answer: ANSWER, language: "de", length: 4, guesses: [], keys: {} }),
+		});
+		await page.locator(".key", { hasText: new RegExp("^" + ANSWER[0] + "$") }).click();
+		await page.keyboard.type(ANSWER.slice(1));
+		await page.keyboard.press("Enter");
+
+		await expect(page.locator(".end-card")).toBeVisible();
+	});
+
+	for (const tap of [false, true]) {
+		test(`letter-soup: ${tap ? "a tap on the start and the end" : "a drag after a stray tap"} finds the word`, async ({ page }) => {
+			await open(page, "/games/letter-soup/index.html", "de", { "kopfnuss.letter-soup.settings": settings("easy") });
+			const cells = page.locator("[data-zone=board] > *");
+			const { start, end, last } = await cells.evaluateAll((elements, words) => {
+				const letters = elements.map((element) => element.textContent.trim());
+				const size = Math.round(Math.sqrt(letters.length));
+				for (const word of words) {
+					for (let index = 0; index < letters.length; index++) {
+						for (const [dr, dc] of [[0, 1], [1, 0]]) {
+							const row = Math.floor(index / size) + dr * (word.length - 1);
+							const col = index % size + dc * (word.length - 1);
+							if (row < size && col < size && [...word].every((letter, i) => letters[index + (dr * size + dc) * i] === letter)) {
+								return { start: index, end: row * size + col, last: letters.length - 1 };
+							}
+						}
+					}
+				}
+				return {};
+			}, await page.locator("[data-zone=side] button, [data-zone=side] li").allTextContents().then((texts) => texts.map((text) => text.trim().toUpperCase())));
+			expect(start, "a word across or down must be in the grid").toBeDefined();
+
+			if (tap) {
+				await cells.nth(start).click();
+				await cells.nth(end).click();
+			} else {
+				await cells.nth(start === 0 ? last : 0).click();
+				await drag(page, cells.nth(start), cells.nth(end));
+			}
+
+			await expect(page.locator(".level-line .status")).toContainText(" 1 /");
+		});
+	}
+
+	test("zigzag: a tap two cells ahead of the line end draws up to it", async ({ page }) => {
+		const snake = [0, 1, 2, 3, 4, 9, 8, 7, 6, 5, 10, 11, 12, 13, 14, 19, 18, 17, 16, 15, 20, 21, 22, 23, 24];
+		await open(page, "/games/zigzag/index.html", "de", {
+			"kopfnuss.zigzag.settings": settings("easy"),
+			"kopfnuss.zigzag.game": savedGame("easy", {}, { puzzle: { size: 5, path: snake, checkpoints: { 0: 1, 24: 2 }, count: 2 }, path: [] }),
+		});
+		const cells = page.locator("[data-zone=board] .cell");
+		await cells.nth(0).click();
+		await cells.nth(2).click();
+
+		await expect(page.locator(".level-line .status")).toContainText("3 / 25");
+	});
+
+	test("pipes: reset turns pipes the short way and is off when the pipes look like the start", async ({ page }) => {
+		await open(page, "/games/pipes/index.html", "de", { "kopfnuss.pipes.settings": settings("easy") });
+		const reset = page.getByRole("button", { name: "Von vorne", exact: true });
+		const index = await page.locator("[data-zone=board] .cell").evaluateAll((cells) => cells.findIndex((cell) => cell.querySelectorAll(".pipe line").length < 4));
+		const cell = page.locator("[data-zone=board] .cell").nth(index);
+		const angle = () => cell.locator(".pipe").evaluate((pipe) => parseFloat(pipe.style.transform.match(/-?[\d.]+/)[0]));
+
+		for (let i = 0; i < 4; i++) {
+			await cell.click();
+		}
+		await expect(reset, "four turns bring the pipe back to the start").toBeDisabled();
+
+		for (let i = 0; i < 3; i++) {
+			await cell.click();
+		}
+		const before = await angle();
+		await reset.click();
+		expect(Math.abs(await angle() - before), "reset must not spin a pipe more than half a turn").toBeLessThanOrEqual(180);
+	});
+});
+
+test("codeword: the progress and the end card count a win correctly", async ({ page }) => {
+	await open(page, "/games/codeword/index.html", "de", {
+		"kopfnuss.codeword.settings": settings("easy"),
+		"kopfnuss.codeword.game": savedGame("easy", { strict: false }, { answer: ANSWER, language: "de", length: 4, guesses: [], keys: {} }),
+	});
+	await winCodeword(page);
+
+	await expect(page.locator(".level-line .status")).toContainText("Versuch 1/6");
+	await expect(page.locator(".end-card")).toContainText("1Tag in Folge");
+});
+
+test("fruit-math: the message doesn't cover the equations or the answers", async ({ page }) => {
+	await open(page, "/games/fruit-math/index.html", "de", { "kopfnuss.fruit-math.settings": settings("easy") });
+	await page.getByRole("button", { name: "Prüfen", exact: true }).click();
+	const toast = page.locator(".toast");
+	await expect(toast).toBeVisible();
+
+	const box = await toast.boundingBox();
+	for (const selector of [".equations", ".answers"]) {
+		const other = await page.locator(selector).boundingBox();
+		const overlaps = box.x < other.x + other.width && other.x < box.x + box.width && box.y < other.y + other.height && other.y < box.y + box.height;
+		expect(overlaps, `the message must not cover ${selector}`).toBe(false);
+	}
+});
+
+test("letter-wheel: any word that uses all letters counts as the long word", async ({ page }) => {
+	await open(page, "/games/letter-wheel/index.html", "en", {
+		"kopfnuss.letter-wheel.settings": settings("easy"),
+		"kopfnuss.letter-wheel.game": savedGame("easy", {}, { language: "en", base: "ANCHOR", letters: [..."HCNAOR"], found: [], revealed: 0, hints: 0 }),
+	});
+	await page.keyboard.type("RANCHO");
+	await page.keyboard.press("Enter");
+
+	await expect(page.locator("#found li.long")).toHaveText(["RANCHO"]);
+	await expect(page.locator("#slots")).toHaveClass(/hinting/);
+});
+
+for (const id of ["letter-wheel", "codeword"]) {
+	test(`${id}: Enter on a focused game bar button presses it`, async ({ page }) => {
+		await open(page, `/games/${id}/index.html`, "de", { [`kopfnuss.${id}.settings`]: settings("easy") });
+		await page.locator(".game-bar").getByRole("button", { name: "Regeln" }).focus();
+		await page.keyboard.press("Enter");
+
+		await expect(page.getByRole("dialog")).toBeVisible();
+	});
+}
+
+test("frame: the timer stays paused behind the rules when the page becomes visible again", async ({ page }) => {
+	await open(page, "/games/sudoku/index.html", "de", { "kopfnuss.sudoku.settings": { difficulty: "easy" } });
+	await expect(page.getByRole("dialog")).toBeVisible();
+	await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+	await page.waitForTimeout(2200);
+
+	await expect(page.locator(".level-line .status")).toContainText("0:00");
+});
+
+test("frame: a switch pressed with the keyboard keeps the settings open", async ({ page }) => {
+	await open(page, "/games/sudoku/index.html", "de", { "kopfnuss.sudoku.settings": settings("easy") });
+	await page.locator(".game-bar").getByRole("button", { name: "Einstellungen", exact: true }).click();
+	await page.getByRole("dialog").getByRole("button", { name: "Dunkel", exact: true }).focus();
+	await page.keyboard.press("Space");
+
+	await expect(page.getByRole("dialog")).toBeVisible();
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+for (const id of ["secret-picture", "all-around"]) {
+	test(`${id}: black pixels of the finished picture stay visible in dark theme`, async ({ page }) => {
+		const { target } = await openAlmostSolvedPicture(page, id);
+		await useDarkTheme(page);
+		await page.locator("[data-zone=board] .cell").nth(target).click();
+		await expect(page.locator("[data-zone=board]")).toHaveClass(/revealed/);
+
+		const contrast = () => page.locator("[data-zone=board] .cell:not(.filled)").first().evaluate((cell) => {
+			const luminance = (color) => {
+				const [r, g, b] = color.match(/\d+/g).map(Number).map((value) => {
+					value /= 255;
+					return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+				});
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			};
+			const [light, dark] = [luminance(getComputedStyle(cell).backgroundColor), luminance("rgb(31, 41, 55)")].sort((a, b) => b - a);
+			return (light + 0.05) / (dark + 0.05);
+		});
+		await expect.poll(contrast, { message: "black pixels need contrast against the picture background" }).toBeGreaterThan(4.5);
+	});
+}
+
+test("word-grid: every hard game has all ten words", async ({ page }) => {
+	await open(page, "/games/word-grid/index.html", "de", { "kopfnuss.word-grid.settings": settings("hard") });
+	for (let game = 0; game < 10; game++) {
+		await expect(page.locator("[data-zone=side] button")).toHaveCount(10);
+		await page.locator(".game-bar").getByRole("button", { name: "Neues Spiel", exact: true }).click();
+	}
+});
+
+test("bead-string: every picture of every level gets a puzzle with exactly one solution", async ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const chains = {};
+	const generateChains = evaluate("games/bead-string/generator.js", "generateChains", chains);
+	const maxLengths = { easy: 3, medium: 4, hard: 5 };
+	for (const [level, maxLength] of Object.entries(maxLengths)) {
+		for (const picture of PICTURES[level]) {
+			const size = picture.rows.length;
+			const colors = picture.rows.join("").split("").map((c) => c === "." ? null : c);
+			const puzzle = generateChains(size, colors, maxLength, 30);
+			expect(puzzle, `${level} ${picture.id} must get a puzzle`).not.toBeNull();
+			expect(chains.solveChains(size, puzzle.clues, 2, 20000).count, `${level} ${picture.id} must have one solution`).toBe(1);
+			expect(puzzle.chains.flat().sort((a, b) => a - b), `${level} ${picture.id} must cover the picture`).toEqual(colors.flatMap((color, index) => color ? [index] : []));
+			expect(Math.max(...puzzle.chains.map((chain) => chain.length))).toBeLessThanOrEqual(maxLength);
+		}
+	}
+});
+
+test.describe("390 × 640 phone", () => {
+	test.skip(({ isMobile }) => !isMobile, "phone layout");
+	test.use({ viewport: { width: 390, height: 640 } });
+
+	for (const game of PLAYABLE) {
+		for (const level of ["easy", "medium", "hard"]) {
+			test(`${game.id} ${level}: board, tools and input fit without scrolling`, async ({ page }) => {
+				await open(page, `/games/${game.id}/index.html`, "de", { [`kopfnuss.${game.id}.settings`]: settings(level) });
+				await expect(page.locator("[data-zone=board]")).toBeVisible();
+				const bottom = await page.evaluate(() => {
+					const zones = [...document.querySelectorAll("[data-zone=board], [data-zone=input], .tools:not([hidden])")];
+					if (!document.querySelector("[data-zone=side]")) {
+						return document.documentElement.scrollHeight;
+					}
+					return Math.max(...zones.map((zone) => zone.getBoundingClientRect().bottom));
+				});
+				expect(bottom).toBeLessThanOrEqual(640);
+			});
+		}
+	}
+});
