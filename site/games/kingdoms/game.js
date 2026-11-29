@@ -48,6 +48,7 @@
 	let puzzle = null;
 	let colors = [];
 	let cells = [];
+	let auto = [];
 	let history = [];
 	let solved = false;
 	let cellElements = [];
@@ -60,10 +61,12 @@
 	function start(saved) {
 		if (saved) {
 			({ puzzle, colors, cells, history } = saved);
+			auto = saved.auto || cells.map(() => false);
 		} else {
 			puzzle = generateKingdoms(LEVELS[frame.level]);
 			colors = shuffled(COLORS);
 			cells = new Array(puzzle.size * puzzle.size).fill(EMPTY);
+			auto = cells.map(() => false);
 			history = [];
 		}
 		solved = false;
@@ -72,7 +75,47 @@
 	}
 
 	function save() {
-		frame.save({ puzzle, colors, cells, history });
+		frame.save({ puzzle, colors, cells, auto, history });
+	}
+
+	function snapshot() {
+		return { cells: [...cells], auto: [...auto] };
+	}
+
+	function restore(entry) {
+		cells = Array.isArray(entry) ? entry : entry.cells;
+		auto = Array.isArray(entry) ? cells.map(() => false) : entry.auto;
+	}
+
+	function blockedBy(crown) {
+		const { size, regions } = puzzle;
+		const row = Math.floor(crown / size);
+		const col = crown % size;
+		return cells.map((_, index) => index).filter((index) => {
+			const r = Math.floor(index / size);
+			const c = index % size;
+			return index !== crown && (r === row || c === col || regions[index] === regions[crown] || (Math.abs(r - row) <= 1 && Math.abs(c - col) <= 1));
+		});
+	}
+
+	function autoMark(crown, placed) {
+		if (placed) {
+			for (const index of blockedBy(crown)) {
+				if (cells[index] === EMPTY) {
+					cells[index] = MARK;
+					auto[index] = true;
+				}
+			}
+			return;
+		}
+		const others = cells.map((state, index) => state === CROWN ? index : -1).filter((index) => index >= 0);
+		const stillBlocked = new Set(others.flatMap(blockedBy));
+		for (const index of blockedBy(crown)) {
+			if (auto[index] && cells[index] === MARK && !stillBlocked.has(index)) {
+				cells[index] = EMPTY;
+				auto[index] = false;
+			}
+		}
 	}
 
 	function renderGrid() {
@@ -149,6 +192,7 @@
 	function applyDrag(index) {
 		if (gesture.erase && cells[index] === MARK) {
 			cells[index] = EMPTY;
+			auto[index] = false;
 		} else if (!gesture.erase && cells[index] === EMPTY) {
 			cells[index] = MARK;
 		}
@@ -161,7 +205,7 @@
 		}
 		event.preventDefault();
 		gridElement.setPointerCapture(event.pointerId);
-		gesture = { start: index, last: index, before: [...cells], visited: new Set([index]), dragged: false, erase: cells[index] === MARK };
+		gesture = { start: index, last: index, before: snapshot(), visited: new Set([index]), dragged: false, erase: cells[index] === MARK };
 	});
 
 	gridElement.addEventListener("pointermove", (event) => {
@@ -198,9 +242,15 @@
 			return;
 		}
 		if (!gesture.dragged) {
-			cells[gesture.start] = (cells[gesture.start] + 1) % 3;
+			const index = gesture.start;
+			const before = cells[index];
+			cells[index] = (before + 1) % 3;
+			auto[index] = false;
+			if (frame.options.autoMarks && (cells[index] === CROWN || before === CROWN)) {
+				autoMark(index, cells[index] === CROWN);
+			}
 		}
-		if (cells.some((state, index) => state !== gesture.before[index])) {
+		if (cells.some((state, index) => state !== gesture.before.cells[index])) {
 			history.push(gesture.before);
 			save();
 		}
@@ -210,7 +260,7 @@
 
 	gridElement.addEventListener("pointercancel", () => {
 		if (gesture) {
-			cells = gesture.before;
+			restore(gesture.before);
 			gesture = null;
 			update();
 		}
@@ -222,15 +272,28 @@
 			medium: { de: "8×8", en: "8×8" },
 			hard: { de: "9×9", en: "9×9" },
 		},
+		options: [
+			{
+				id: "autoMarks",
+				type: "toggle",
+				default: false,
+				label: { de: "× automatisch setzen", en: "Auto-mark ×" },
+				help: {
+					de: "Setzt beim Platzieren einer Krone ein × in ihre Zeile, ihre Spalte, ihr Königreich und alle Nachbarfelder. Wird die Krone entfernt, verschwinden diese × wieder.",
+					en: "Placing a crown puts an × in its row, its column, its kingdom and all neighboring cells. Removing the crown takes these × away again.",
+				},
+			},
+		],
 		tools: ["undo", "reset"],
 		rules: RULES,
 		start,
 		onTool(name) {
 			if (name === "undo") {
-				cells = history.pop();
+				restore(history.pop());
 			} else {
-				history.push(cells);
+				history.push(snapshot());
 				cells = new Array(cells.length).fill(EMPTY);
+				auto = cells.map(() => false);
 			}
 			save();
 			update();
