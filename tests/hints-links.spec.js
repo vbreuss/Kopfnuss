@@ -26,16 +26,15 @@ test.describe("hints without a browser", () => {
 	test("pipes: following only the hints turns every pipe the way the solution needs", () => {
 		const pipes = evaluate("games/pipes/generator.js", "({ generatePipes, pipesHint, pipeRotate, pipeFlow })", { Math });
 		for (const size of [5, 7, 9]) {
-			for (let game = 0; game < 10; game++) {
+			for (let game = 0; game < 30; game++) {
 				const puzzle = pipes.generatePipes(size);
 				const masks = puzzle.solution.map((mask, index) => pipes.pipeRotate(mask, puzzle.turns[index]));
 				for (let step = 0; !pipes.pipeFlow(size, masks, puzzle.source).solved; step++) {
 					expect(step, `${size}×${size} must be solved by hints`).toBeLessThan(size * size);
 					const hint = pipes.pipesHint(size, puzzle.solution, masks);
-					const index = hint ? hint.index : masks.findIndex((mask, i) => mask !== puzzle.solution[i]);
-					const mask = hint ? hint.mask : puzzle.solution[index];
-					expect(mask, `${hint && hint.reason} must match the solution`).toBe(puzzle.solution[index]);
-					masks[index] = mask;
+					expect(hint, `${size}×${size} must always have a pipe that can be worked out`).not.toBeNull();
+					expect(hint.mask, `${hint.reason} must match the solution`).toBe(puzzle.solution[hint.index]);
+					masks[hint.index] = hint.mask;
 				}
 			}
 		}
