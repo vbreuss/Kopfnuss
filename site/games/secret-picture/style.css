@@ -76,19 +76,3 @@
 .revealed .cell.filled {
 	background: var(--color);
 }
-
-.mode-switch {
-	display: flex;
-	justify-content: center;
-	margin-top: 12px;
-}
-
-.mode-switch button {
-	min-width: 56px;
-	justify-content: center;
-}
-
-.mode-switch svg {
-	width: 18px;
-	height: 18px;
-}
