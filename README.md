@@ -24,6 +24,10 @@ Ad-free puzzle games for kids, in German and English. Plain HTML, CSS and JavaSc
 
 Open `site/index.html` in a browser. The word check in Codeword and offline play only work when the site is served over HTTP, as on GitHub Pages.
 
+## Tests
+
+`npm install`, `npx playwright install chromium` once, then `npm test`. The tests serve `site/` themselves and open every game in Chromium. They also run on every pull request.
+
 ## Offline play
 
 `site/sw.js` caches every file of the site on the first visit, so the games keep working without a connection.
