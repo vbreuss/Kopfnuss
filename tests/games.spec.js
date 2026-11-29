@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
-const { GAMES, PLAYABLE, open } = require("./site");
+const { GAMES, PLAYABLE, levelsOf, open } = require("./site");
 
-const LEVELS = { easy: { de: "Leicht", en: "Easy" }, medium: { de: "Mittel", en: "Medium" }, hard: { de: "Schwer", en: "Hard" } };
+const LEVELS = { easy: { de: "Leicht", en: "Easy" }, medium: { de: "Mittel", en: "Medium" }, hard: { de: "Schwer", en: "Hard" }, expert: { de: "Profi", en: "Expert" } };
 const OTHER = { de: "en", en: "de" };
 const NEW_GAME = { de: "Neues Spiel", en: "New game" };
 const SETTINGS = { de: "Einstellungen", en: "Settings" };
@@ -36,7 +36,7 @@ for (const language of ["de", "en"]) {
 }
 
 for (const game of PLAYABLE) {
-	for (const level of Object.keys(LEVELS)) {
+	for (const level of levelsOf(game)) {
 		for (const language of ["de", "en"]) {
 			test(`${game.id} ${level} (${language})`, async ({ page }) => {
 				const errors = watchErrors(page);

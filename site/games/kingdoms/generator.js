@@ -3,11 +3,11 @@ function generateKingdoms(size) {
 		const crowns = placeCrowns(size);
 		const regions = growRegions(size, crowns);
 		for (let step = 0; step < size * size; step++) {
-			const other = findSolutions(size, regions, 2).find((solution) => solution.some((col, row) => col !== crowns[row]));
-			if (!other) {
+			const others = findSolutions(size, regions, 8).filter((solution) => solution.some((col, row) => col !== crowns[row]));
+			if (others.length === 0) {
 				return { size, regions, crowns };
 			}
-			if (!breakSolution(size, regions, crowns, other)) {
+			if (!others.some((other) => breakSolution(size, regions, crowns, other))) {
 				break;
 			}
 		}
@@ -81,63 +81,121 @@ function growRegions(size, crowns) {
 	return regions;
 }
 
-function staysConnected(size, regions, removed) {
-	const region = regions[removed];
-	const cells = [];
-	regions.forEach((r, index) => {
-		if (r === region && index !== removed) {
-			cells.push(index);
-		}
-	});
-	if (cells.length === 0) {
-		return false;
-	}
-	const seen = new Set([cells[0]]);
-	const queue = [cells[0]];
+function connectedCells(size, regions, start) {
+	const seen = new Set([start]);
+	const queue = [start];
 	while (queue.length > 0) {
 		for (const n of neighbors(size, queue.pop())) {
-			if (n !== removed && regions[n] === region && !seen.has(n)) {
+			if (regions[n] === regions[start] && !seen.has(n)) {
 				seen.add(n);
 				queue.push(n);
 			}
 		}
 	}
-	return seen.size === cells.length;
+	return seen;
 }
 
 function breakSolution(size, regions, crowns, other) {
 	const crownCells = new Set(crowns.map((col, row) => row * size + col));
 	const cells = other.map((col, row) => row * size + col).filter((index) => !crownCells.has(index));
 	for (const index of shuffled(cells)) {
-		const targets = shuffled(neighbors(size, index).map((n) => regions[n]).filter((r) => r !== regions[index]));
-		if (targets.length > 0 && staysConnected(size, regions, index)) {
-			regions[index] = targets[0];
-			return true;
+		const region = regions[index];
+		const crown = region * size + crowns[region];
+		const from = new Map([[index, -1]]);
+		const queue = [index];
+		let end = -1;
+		let target = -1;
+		while (queue.length > 0 && end < 0) {
+			const cell = queue.shift();
+			const outside = shuffled(neighbors(size, cell).filter((n) => regions[n] !== region));
+			if (outside.length > 0) {
+				end = cell;
+				target = regions[outside[0]];
+			}
+			for (const n of neighbors(size, cell)) {
+				if (regions[n] === region && n !== crown && !from.has(n)) {
+					from.set(n, cell);
+					queue.push(n);
+				}
+			}
 		}
+		if (end < 0) {
+			continue;
+		}
+		for (let cell = end; cell !== -1; cell = from.get(cell)) {
+			regions[cell] = target;
+		}
+		const kept = connectedCells(size, regions, crown);
+		regions.forEach((r, cell) => {
+			if (r === region && !kept.has(cell)) {
+				regions[cell] = target;
+			}
+		});
+		return true;
 	}
 	return false;
 }
 
 function findSolutions(size, regions, limit) {
-	const usedColumns = new Array(size).fill(false);
-	const usedRegions = new Array(size).fill(false);
-	const current = [];
+	const units = Array.from({ length: 3 * size }, () => []);
+	regions.forEach((region, index) => {
+		units[Math.floor(index / size)].push(index);
+		units[size + index % size].push(index);
+		units[2 * size + region].push(index);
+	});
+	const blocks = regions.map((region, index) => {
+		const row = Math.floor(index / size);
+		const col = index % size;
+		const result = [...units[row], ...units[size + col], ...units[2 * size + region]];
+		for (let r = Math.max(0, row - 1); r <= Math.min(size - 1, row + 1); r++) {
+			for (let c = Math.max(0, col - 1); c <= Math.min(size - 1, col + 1); c++) {
+				result.push(r * size + c);
+			}
+		}
+		return result;
+	});
+	const blocked = new Uint8Array(size * size);
+	const done = new Uint8Array(3 * size);
+	const current = new Array(size);
 	const solutions = [];
-	function place(row) {
-		if (row === size) {
+	function place(placed) {
+		if (placed === size) {
 			solutions.push([...current]);
 			return solutions.length >= limit;
 		}
-		for (let col = 0; col < size; col++) {
-			const region = regions[row * size + col];
-			if (usedColumns[col] || usedRegions[region] || (row > 0 && Math.abs(col - current[row - 1]) <= 1)) {
+		let best = null;
+		let bestCount = Infinity;
+		for (let unit = 0; unit < units.length && bestCount > 1; unit++) {
+			if (done[unit]) {
 				continue;
 			}
-			usedColumns[col] = usedRegions[region] = true;
-			current.push(col);
-			const stop = place(row + 1);
-			current.pop();
-			usedColumns[col] = usedRegions[region] = false;
+			let count = 0;
+			for (const cell of units[unit]) {
+				if (!blocked[cell]) {
+					count++;
+				}
+			}
+			if (count === 0) {
+				return false;
+			}
+			if (count < bestCount) {
+				best = units[unit];
+				bestCount = count;
+			}
+		}
+		for (const cell of best) {
+			if (blocked[cell]) {
+				continue;
+			}
+			const row = Math.floor(cell / size);
+			const col = cell % size;
+			const own = [row, size + col, 2 * size + regions[cell]];
+			blocks[cell].forEach((other) => blocked[other]++);
+			own.forEach((unit) => done[unit] = 1);
+			current[row] = col;
+			const stop = place(placed + 1);
+			own.forEach((unit) => done[unit] = 0);
+			blocks[cell].forEach((other) => blocked[other]--);
 			if (stop) {
 				return true;
 			}
