@@ -1,18 +1,20 @@
 (function () {
 	const LEVELS = {
 		easy: { size: 5, count: 7, unique: false },
-		medium: { size: 6, count: 8, unique: true },
-		hard: { size: 7, count: 9, unique: true },
+		medium: { size: 7, count: 9, unique: true },
+		hard: { size: 9, count: 12, unique: true },
 	};
 	const SVG = "http://www.w3.org/2000/svg";
 	const STRINGS = {
 		de: {
 			cells: "Felder",
 			cellsTitle: "Felder",
+			cleared: "Ab hier war die Linie falsch, sie ist jetzt kürzer.",
 		},
 		en: {
 			cells: "cells",
 			cellsTitle: "Cells",
+			cleared: "The line went wrong from here, so it is shorter now.",
 		},
 	};
 	const RULES = {
@@ -28,6 +30,7 @@
 				"Zieh die Linie mit dem Finger oder der Maus.",
 				"Oder tippe auf ein Feld in gerader Linie vor dem Ende, um bis dorthin zu zeichnen.",
 				"Zieh zurück, um die Linie zu kürzen, oder tippe doppelt auf ein Feld der Linie, um sie bis dorthin zu kürzen.",
+				"Tipp kürzt zuerst eine falsche Linie und zeigt dann den nächsten Schritt.",
 			],
 		},
 		en: {
@@ -42,6 +45,7 @@
 				"Draw the line with your finger or the mouse.",
 				"Or tap a cell straight ahead of the line end to draw up to it.",
 				"Drag back to shorten the line, or double-tap a cell on the line to shorten it to there.",
+				"Hint first cuts a wrong line short, then shows the next step.",
 			],
 		},
 	};
@@ -122,6 +126,7 @@
 		solved = path.length === size * size;
 		frame.progress(path.length + " / " + size * size + " " + text("cells"));
 		frame.tool("reset", !solved && path.length > 0);
+		frame.tool("hint", !solved);
 		if (solved && !wasSolved) {
 			drawing = false;
 			frame.finish({ won: true, cells: path.map((index) => cellElements[index]), stats: [[text("cellsTitle"), size * size]] });
@@ -163,6 +168,40 @@
 			if (!tryExtend(end + step)) {
 				return;
 			}
+		}
+	}
+
+	function hintRoute() {
+		const { size, checkpoints, count, walls } = puzzle;
+		const shared = path.findIndex((cell, i) => cell !== puzzle.path[i]);
+		if (shared < 0 || LEVELS[frame.level].unique) {
+			return puzzle.path;
+		}
+		for (let keep = path.length; keep > shared; keep--) {
+			const route = zigzagSearch(size, checkpoints, count, new Set(walls), path.slice(0, keep), () => true, 100000);
+			if (route) {
+				return route;
+			}
+		}
+		return puzzle.path;
+	}
+
+	function giveHint() {
+		const route = hintRoute();
+		const wrong = path.findIndex((cell, i) => cell !== route[i]);
+		if (wrong >= 0) {
+			path.length = wrong;
+			frame.message(text("cleared"));
+		} else {
+			if (path.length === 0) {
+				path.push(route[0]);
+			}
+			path.push(route[path.length]);
+		}
+		frame.save({ puzzle, path });
+		update();
+		if (path.length > 0) {
+			frame.pulse([cellElements[path[path.length - 1]]]);
 		}
 	}
 
@@ -230,13 +269,17 @@
 	const frame = Kopfnuss.registerGame({
 		levels: {
 			easy: { de: "5×5", en: "5×5" },
-			medium: { de: "6×6, mit Mauern", en: "6×6, with walls" },
-			hard: { de: "7×7, mit Mauern", en: "7×7, with walls" },
+			medium: { de: "7×7, mit Mauern", en: "7×7, with walls" },
+			hard: { de: "9×9, mit Mauern", en: "9×9, with walls" },
 		},
-		tools: ["reset"],
+		tools: ["reset", "hint"],
 		rules: RULES,
 		start,
-		onTool() {
+		onTool(name) {
+			if (name === "hint") {
+				giveHint();
+				return;
+			}
 			path = [];
 			frame.save({ puzzle, path });
 			update();
