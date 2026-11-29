@@ -19,7 +19,7 @@ On a 390 × 640 phone, board, tools and input should fit without scrolling, and 
 
 - **Difficulty**: exactly three levels, `easy`, `medium`, `hard`. A level changes the size or the amount of help, never the rules. New players start on `easy`; the last chosen level is stored per game.
 - **New game and level changes** during a running game ask first, inside the game bar. Never use `alert`, `confirm` or `prompt`.
-- **Options** (for example Streng, Thema) live in ⚙ and apply from the next game on.
+- **Options** (for example Streng, Thema) live in ⚙ and apply from the next game on. A toggle that only helps while playing and doesn't change the puzzle (for example "× automatisch setzen") is marked `live` and applies at once.
 - **Rules** open automatically on the first visit to a game, then only on **?** (or the `?` key). The sheet shows the game's preview picture, the goal and the first three steps; further steps, controls, levels and options are folded under "Mehr Regeln und Bedienung". So keep the goal to one sentence and put the three steps a child needs to start first, each short.
 - **Saving**: the game saves after every move. A reload or a visit to the start page continues the same game.
 - **Timer**: always shown. It runs while the page is visible and the rules are closed.
@@ -72,7 +72,7 @@ const frame = Kopfnuss.registerGame({
 | Member | Purpose |
 | --- | --- |
 | `levels` | Required. A short description of each level for the rules. |
-| `options` | Optional. Toggles and selects shown in ⚙. `help` is shown in the rules. |
+| `options` | Optional. Toggles and selects shown in ⚙. `help` is shown in the rules. A toggle with `live: true` applies to the running game at once. |
 | `tools` | Optional. Any of `undo`, `notes`, `reset`, `hint`. |
 | `rules` | Required. Goal, steps and controls per language. |
 | `start(saved)` | Required. Builds a new game or restores a saved one. |
@@ -84,7 +84,7 @@ The returned `frame`:
 | Member | Purpose |
 | --- | --- |
 | `frame.level` | Level of the current game. |
-| `frame.options` | Options the current game was started with. |
+| `frame.options` | Options the current game was started with, with live toggles at their current value. |
 | `frame.save(state)` | Stores plain JSON state after a move. The first save marks the game as started, so ↻ asks first. |
 | `frame.progress(text)` | Sets the progress text, for example "3 / 8 Wörter". |
 | `frame.tool(name, enabled, pressed)` | Enables or disables a tool button. The optional `pressed` marks a toggle like notes as switched on. |
