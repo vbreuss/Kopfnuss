@@ -1,9 +1,9 @@
 (function () {
 	const LANGUAGES = ["de", "en"];
 	const THEMES = ["light", "dark", "auto"];
-	const LEVELS = ["easy", "medium", "hard"];
+	const LEVELS = ["easy", "medium", "hard", "expert"];
 	const CATEGORIES = ["words", "numbers", "logic"];
-	const HINT_PAUSE = { easy: 2000, medium: 3000, hard: 5000 };
+	const HINT_PAUSE = { easy: 2000, medium: 3000, hard: 5000, expert: 7000 };
 	const TOOLS = {
 		undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
 		notes: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
@@ -71,6 +71,7 @@
 			easy: "Leicht",
 			medium: "Mittel",
 			hard: "Schwer",
+			expert: "Profi",
 			rules: "Spielregeln",
 			settings: "Einstellungen",
 			newGame: "Neues Spiel",
@@ -130,6 +131,7 @@
 			easy: "Easy",
 			medium: "Medium",
 			hard: "Hard",
+			expert: "Expert",
 			rules: "Rules",
 			settings: "Settings",
 			newGame: "New game",
@@ -323,10 +325,10 @@
 		return icon;
 	}
 
-	function levelIcon(level, showAll) {
+	function levelIcon(level, total) {
 		const filled = LEVELS.indexOf(level) + 1;
 		const icon = el("span", "level-icon");
-		for (let i = 0; i < (showAll ? LEVELS.length : filled); i++) {
+		for (let i = 0; i < (total || filled); i++) {
 			icon.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 16 16"' + (i < filled ? ' class="on"' : "") + ">" + WALNUT + "</svg>");
 		}
 		return icon;
@@ -476,7 +478,7 @@
 		head.append(gameIcon(game), el("span", "game-name", local(game.name)));
 		const played = stats.played || stats.lastPlayed || running;
 		if (!soon && played && LEVELS.includes(settings.difficulty)) {
-			const level = levelIcon(settings.difficulty, true);
+			const level = levelIcon(settings.difficulty, Math.max(3, LEVELS.indexOf(settings.difficulty) + 1));
 			level.setAttribute("role", "img");
 			level.setAttribute("aria-label", t("last", t(settings.difficulty)));
 			level.title = t("last", t(settings.difficulty));
@@ -508,6 +510,7 @@
 		};
 		const options = definition.options || [];
 		const tools = definition.tools || [];
+		const gameLevels = LEVELS.filter((level) => definition.levels[level]);
 		const settings = loadSettings();
 		const main = document.querySelector("main");
 		const play = main.querySelector(".play");
@@ -551,7 +554,7 @@
 				result[option.id] = option.default;
 			}
 			Object.assign(result, read(keys.settings));
-			if (!LEVELS.includes(result.difficulty)) {
+			if (!gameLevels.includes(result.difficulty)) {
 				result.difficulty = "easy";
 			}
 			return result;
@@ -704,17 +707,17 @@
 			levelLine.innerHTML = "";
 			const status = el("span", "status");
 			status.append(progressElement, timerElement);
-			const levels = levelIcon(current.level, true);
+			const levels = levelIcon(current.level, gameLevels.length);
 			levels.classList.add("level-switch");
 			levels.setAttribute("role", "group");
 			levels.setAttribute("aria-label", t("level"));
 			[...levels.children].forEach((nut, i) => {
-				const item = button("", undefined, () => chooseLevel(LEVELS[i]));
+				const item = button("", undefined, () => chooseLevel(gameLevels[i]));
 				nut.setAttribute("aria-hidden", "true");
 				item.append(nut);
-				item.setAttribute("aria-label", t(LEVELS[i]));
-				item.setAttribute("aria-pressed", String(LEVELS[i] === current.level));
-				item.title = t(LEVELS[i]);
+				item.setAttribute("aria-label", t(gameLevels[i]));
+				item.setAttribute("aria-pressed", String(gameLevels[i] === current.level));
+				item.title = t(gameLevels[i]);
 				levels.append(item);
 			});
 			const levelGroup = el("span", "level-group");
@@ -780,9 +783,9 @@
 			const rules = local(definition.rules);
 			rulesDialog.innerHTML = "";
 			const levels = el("ul", "level-list");
-			for (const level of LEVELS) {
+			for (const level of gameLevels) {
 				const item = el("li");
-				item.append(levelIcon(level, false), t(level) + ": " + local(definition.levels[level]));
+				item.append(levelIcon(level), t(level) + ": " + local(definition.levels[level]));
 				levels.append(item);
 			}
 			const more = el("details");
@@ -1253,7 +1256,7 @@
 		queueMicrotask(() => {
 			renderTools();
 			const saved = read(keys.game);
-			begin(saved && LEVELS.includes(saved.level) ? saved : null);
+			begin(saved && gameLevels.includes(saved.level) ? saved : null);
 			setInterval(renderTimer, 1000);
 			if (!settings.seenRules) {
 				openRules();

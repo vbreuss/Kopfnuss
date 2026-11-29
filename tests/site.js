@@ -11,6 +11,11 @@ function evaluate(file, name, context = {}) {
 const GAMES = evaluate("js/games.js", "GAMES");
 const PLAYABLE = GAMES.filter((game) => game.status !== "soon");
 
+function levelsOf(game) {
+	const source = fs.readFileSync(path.join(SITE, "games", game.id, "game.js"), "utf8");
+	return ["easy", "medium", "hard", "expert"].filter((level) => new RegExp(`^\\t+${level}: \\{ de:`, "m").test(source));
+}
+
 async function open(page, url, language, storage = {}) {
 	await page.addInitScript(({ language, storage }) => {
 		if (!sessionStorage.getItem("prepared")) {
@@ -25,4 +30,4 @@ async function open(page, url, language, storage = {}) {
 	await page.goto(url);
 }
 
-module.exports = { SITE, GAMES, PLAYABLE, evaluate, open };
+module.exports = { SITE, GAMES, PLAYABLE, levelsOf, evaluate, open };

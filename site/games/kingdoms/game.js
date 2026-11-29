@@ -1,6 +1,6 @@
 (function () {
-	const LEVELS = { easy: 6, medium: 8, hard: 9 };
-	const COLORS = ["#f2c4c0", "#f5d9b8", "#efe7b4", "#d9eac2", "#bfe0c9", "#bfe2e0", "#c8d7f1", "#dccdf0", "#f1d0e0"];
+	const LEVELS = { easy: 8, medium: 10, hard: 12, expert: 14 };
+	const COLORS = ["#f2c4c0", "#f5d9b8", "#efe7b4", "#d9eac2", "#bfe0c9", "#bfe2e0", "#c8d7f1", "#dccdf0", "#f1d0e0", "#dddcd8", "#bfe0ef", "#ebc6ea", "#e5d0a0", "#d0d0f2"];
 	const EMPTY = 0;
 	const MARK = 1;
 	const CROWN = 2;
@@ -267,6 +267,8 @@
 		update();
 	});
 
+	gridElement.addEventListener("touchend", (event) => event.preventDefault());
+
 	gridElement.addEventListener("pointercancel", () => {
 		if (gesture) {
 			restore(gesture.before);
@@ -277,9 +279,10 @@
 
 	const frame = Kopfnuss.registerGame({
 		levels: {
-			easy: { de: "6×6", en: "6×6" },
-			medium: { de: "8×8", en: "8×8" },
-			hard: { de: "9×9", en: "9×9" },
+			easy: { de: "8×8", en: "8×8" },
+			medium: { de: "10×10", en: "10×10" },
+			hard: { de: "12×12", en: "12×12" },
+			expert: { de: "14×14", en: "14×14" },
 		},
 		options: [
 			{

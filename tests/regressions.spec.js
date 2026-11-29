@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { PLAYABLE, evaluate, open } = require("./site");
+const { PLAYABLE, levelsOf, evaluate, open } = require("./site");
 
 const PICTURES = evaluate("games/secret-picture/pictures.js", "PICTURES");
 const NONOGRAMS = evaluate("games/secret-picture/nonograms.js", "NONOGRAMS", { PICTURES });
@@ -338,6 +338,44 @@ test("kingdoms: lines between kingdoms are as thick as the outer border", async 
 	expect(lines, "every line is either the thin line inside a kingdom or the thick line of the outer border").toEqual([1, 3]);
 });
 
+test("levels: a game that opts in shows the fourth level", async ({ page }) => {
+	await open(page, "/games/kingdoms/index.html", "de", { "kopfnuss.kingdoms.settings": settings("expert") });
+
+	await expect(page.locator(".level-switch button")).toHaveCount(4);
+	await expect(page.getByRole("button", { name: "Profi", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("levels: a game without the fourth level keeps three", async ({ page }) => {
+	await open(page, "/games/sudoku/index.html", "de", { "kopfnuss.sudoku.settings": settings("expert") });
+
+	await expect(page.locator(".level-switch button")).toHaveCount(3);
+	await expect(page.getByRole("button", { name: "Leicht", exact: true }), "a stored expert level falls back to easy where the game has none").toHaveAttribute("aria-pressed", "true");
+});
+
+test("kingdoms: the generator makes one solution with connected kingdoms up to 14×14", () => {
+	const kingdoms = evaluate("games/kingdoms/generator.js", "({ generateKingdoms, findSolutions, connectedCells })", { Math });
+	for (const size of [8, 10, 12, 14]) {
+		const { regions, crowns } = kingdoms.generateKingdoms(size);
+		expect(kingdoms.findSolutions(size, regions, 2), `${size}×${size} must have exactly one solution`).toEqual([crowns]);
+		for (let region = 0; region < size; region++) {
+			const crown = region * size + crowns[region];
+			expect(regions[crown], `kingdom ${region} must hold its crown`).toBe(region);
+			expect(kingdoms.connectedCells(size, regions, crown).size, `kingdom ${region} must be one piece`).toBe(regions.filter((r) => r === region).length);
+		}
+	}
+});
+
+test("kingdoms: tapping a cell twice does not zoom on tablets", async ({ page }) => {
+	await open(page, "/games/kingdoms/index.html", "de", { "kopfnuss.kingdoms.settings": settings("easy") });
+	const prevented = await page.locator("[data-zone=board] .cell").first().evaluate((cell) => {
+		const event = new Event("touchend", { bubbles: true, cancelable: true });
+		cell.dispatchEvent(event);
+		return event.defaultPrevented;
+	});
+
+	expect(prevented, "touch-action: none alone did not stop a tablet from zooming on a double tap, cancelling touchend does").toBe(true);
+});
+
 test("start page: word previews switch to English words", async ({ page }) => {
 	await open(page, "/index.html", "de");
 	const preview = (id) => page.locator(`a.game-tile[href="games/${id}/index.html"] .game-preview`);
@@ -488,7 +526,7 @@ test.describe("390 × 640 phone", () => {
 	test.use({ viewport: { width: 390, height: 640 } });
 
 	for (const game of PLAYABLE) {
-		for (const level of ["easy", "medium", "hard"]) {
+		for (const level of levelsOf(game)) {
 			test(`${game.id} ${level}: board, tools and input fit without scrolling`, async ({ page }) => {
 				await open(page, `/games/${game.id}/index.html`, "de", { [`kopfnuss.${game.id}.settings`]: settings(level) });
 				await expect(page.locator("[data-zone=board]")).toBeVisible();

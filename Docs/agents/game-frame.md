@@ -7,9 +7,9 @@ Every game in Kopfnuss looks and behaves the same way. A child who has learned o
 From top to bottom, always in this order. A game may leave out the optional zones, but never moves them.
 
 1. **Game bar** (frame): back to the start page, game name, then always the same three icon buttons: rules, settings, new game.
-2. **Level and progress** (frame): Leicht, Mittel, Schwer as a switch, then the progress text from the game and the timer.
+2. **Level and progress** (frame): Leicht, Mittel, Schwer (and Profi, if the game has it) as a switch, then the progress text from the game and the timer.
 3. **Board** (game): `data-zone="board"`. Short messages appear as a toast at its top edge.
-4. **Tools** (frame, optional): buttons in the fixed order undo, notes, reset, hint, give up. A game declares which ones it uses. After a hint, the frame pauses the hint button for 2, 3 or 5 seconds depending on the level, while its bulb fills with the game color. Give up asks first inside the game bar, like a new game, and only then calls `onTool("giveUp")`, where the game ends with `frame.finish({ won: false, solution })`.
+4. **Tools** (frame, optional): buttons in the fixed order undo, notes, reset, hint, give up. A game declares which ones it uses. After a hint, the frame pauses the hint button for 2, 3, 5 or 7 seconds depending on the level, while its bulb fills with the game color. Give up asks first inside the game bar, like a new game, and only then calls `onTool("giveUp")`, where the game ends with `frame.finish({ won: false, solution })`.
 5. **Input** (game, optional): `data-zone="input"`, for example a letter keyboard or a number pad, always at the bottom.
 6. **Side panel** (game, optional): `data-zone="side"`, for example a word list. Right of the board from 900 px, below it on phones.
 
@@ -17,7 +17,7 @@ On a 390 × 640 phone, board, tools and input should fit without scrolling, and 
 
 ## Interaction rules
 
-- **Difficulty**: exactly three levels, `easy`, `medium`, `hard`. A level changes the size or the amount of help, never the rules. New players start on `easy`; the last chosen level is stored per game.
+- **Difficulty**: three levels, `easy`, `medium`, `hard`. A game whose largest level still isn't hard enough can add a fourth, `expert` ("Profi"), by listing it in `levels`; only use it when the game stays fast and fits a 390 px phone at that size. A level changes the size or the amount of help, never the rules. New players start on `easy`; the last chosen level is stored per game.
 - **New game and level changes** during a running game ask first, inside the game bar. Never use `alert`, `confirm` or `prompt`.
 - **Options** (for example Streng, Thema) live in ⚙ and apply from the next game on. A toggle that only helps while playing and doesn't change the puzzle (for example "× automatisch setzen") is marked `live` and applies at once.
 - **Rules** open automatically on the first visit to a game, then only on **?** (or the `?` key). The sheet shows the game's preview picture, the goal and the first three steps; further steps, controls, levels and options are folded under "Mehr Regeln und Bedienung". So keep the goal to one sentence and put the three steps a child needs to start first, each short.
@@ -37,7 +37,7 @@ On a 390 × 640 phone, board, tools and input should fit without scrolling, and 
 - Cell states use the shared tokens everywhere: `--ok` right, `--near` almost or elsewhere, `--miss` not in it, `--bad` error or conflict.
 - The icon in `games.js` is inner SVG markup for a `0 0 40 40` view box, drawn in white on the game color. No emoji icons.
 - The preview in `games.js` is inner SVG markup for a `0 0 160 90` view box: a tiny board in a typical moment of play, shown at the top of the start page tile on a light tint of the game color. Use the classes `cell`, `ink`, `frame`, `mark`, `on`, `pick`, `line`, `dot`, `dot-text`, `block`, `block-text`, `ok`, `near` and `miss` instead of fixed colors, so it works in light and dark.
-- Difficulty is shown as one, two or three walnuts: in the level switch (after the label "Schwierigkeit", three walnuts like on the start page tile, as many filled as the level is hard; each walnut is a button, the level name is its label and tooltip, and the name appears next to the switch for a moment when the level changes), in the rules next to each level's description, and on the start page tile for the level played last.
+- Difficulty is shown as one, two, three or four walnuts: in the level switch (after the label "Schwierigkeit", one walnut per level of the game, as many filled as the level is hard; each walnut is a button, the level name is its label and tooltip, and the name appears next to the switch for a moment when the level changes), in the rules next to each level's description, and on the start page tile for the level played last.
 - Light theme is the default; dark and auto can be chosen in ⚙. Check both.
 
 ## Registering a game
@@ -71,7 +71,7 @@ const frame = Kopfnuss.registerGame({
 
 | Member | Purpose |
 | --- | --- |
-| `levels` | Required. A short description of each level for the rules. |
+| `levels` | Required. A short description of each level for the rules: `easy`, `medium`, `hard`, and optionally `expert`. |
 | `options` | Optional. Toggles and selects shown in ⚙. `help` is shown in the rules. A toggle with `live: true` applies to the running game at once. |
 | `tools` | Optional. Any of `undo`, `notes`, `reset`, `hint`, `giveUp`. |
 | `rules` | Required. Goal, steps and controls per language. |
