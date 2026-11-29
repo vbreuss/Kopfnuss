@@ -25,6 +25,7 @@
 			],
 			controls: [
 				"Zieh die Linie mit dem Finger oder der Maus.",
+				"Oder tippe auf ein Feld in gerader Linie vor dem Ende, um bis dorthin zu zeichnen.",
 				"Zieh zurück oder tippe auf die Linie, um sie zu kürzen.",
 			],
 		},
@@ -37,6 +38,7 @@
 			],
 			controls: [
 				"Draw the line with your finger or the mouse.",
+				"Or tap a cell straight ahead of the line end to draw up to it.",
 				"Drag back or tap the line to shorten it.",
 			],
 		},
@@ -175,8 +177,11 @@
 			path.push(index);
 		} else if (path.includes(index)) {
 			moveTo(index);
-		} else if (!tryExtend(index)) {
-			return;
+		} else {
+			moveTo(index);
+			if (path.length === pathBefore.length) {
+				return;
+			}
 		}
 		event.preventDefault();
 		boardElement.setPointerCapture(event.pointerId);

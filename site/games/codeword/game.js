@@ -276,7 +276,7 @@
 	}
 
 	document.addEventListener("keydown", (event) => {
-		if (!game || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest("select, input") || (event.key === "Enter" && event.target.closest("button"))) {
+		if (!game || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest("select, input") || (event.key === "Enter" && event.target.closest("button, a") && !keyboardElement.contains(event.target))) {
 			return;
 		}
 		const letter = event.key.toUpperCase();

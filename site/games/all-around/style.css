@@ -51,7 +51,7 @@
 
 .revealed .cell {
 	border-color: transparent;
-	background: transparent;
+	background: var(--picture);
 	cursor: default;
 }
 

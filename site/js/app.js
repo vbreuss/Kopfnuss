@@ -573,7 +573,7 @@
 		}
 
 		function resumeTimer() {
-			if (runningSince === null && !current.over && document.visibilityState === "visible") {
+			if (runningSince === null && !current.over && !rulesDialog.open && document.visibilityState === "visible") {
 				runningSince = performance.now();
 			}
 		}
@@ -1149,7 +1149,7 @@
 		for (const dialog of [rulesDialog, settingsDialog]) {
 			dialog.addEventListener("click", (event) => {
 				const box = dialog.getBoundingClientRect();
-				if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
+				if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) {
 					dialog.close();
 				}
 			});

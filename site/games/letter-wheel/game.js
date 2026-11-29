@@ -167,6 +167,14 @@
 		frame.save({ language: Kopfnuss.language, base: puzzle.base, letters, found, revealed, hintWord, hintShown, hints });
 	}
 
+	function isLong(word) {
+		return word.length === puzzle.base.length;
+	}
+
+	function longFound() {
+		return found.some(isLong);
+	}
+
 	function knownWords() {
 		const language = Kopfnuss.language;
 		const themed = Object.values(WORDS[language]).flatMap((theme) => theme.words.flatMap((word) => word.split("/")));
@@ -175,7 +183,7 @@
 	}
 
 	function pickHintWord() {
-		const missing = [...puzzle.words].filter((word) => word !== puzzle.base && !found.includes(word));
+		const missing = [...puzzle.words].filter((word) => !isLong(word) && !found.includes(word));
 		if (missing.length === 0) {
 			return null;
 		}
@@ -187,7 +195,7 @@
 	}
 
 	function giveHint() {
-		if (!found.includes(puzzle.base) && revealed < puzzle.base.length - 1) {
+		if (!longFound() && revealed < puzzle.base.length - 1) {
 			revealed++;
 			hints++;
 			save();
@@ -227,11 +235,11 @@
 
 	function renderSlots() {
 		slotsElement.innerHTML = "";
-		const longFound = found.includes(puzzle.base);
-		const word = !longFound ? puzzle.base : hintWord && !found.includes(hintWord) ? hintWord : "";
-		const shown = !longFound ? revealed : hintShown;
-		slotsElement.classList.toggle("hinting", longFound);
-		slotsElement.setAttribute("aria-label", longFound ? text("hintWord") : text("longWord"));
+		const hinting = longFound();
+		const word = !hinting ? puzzle.base : hintWord && !found.includes(hintWord) ? hintWord : "";
+		const shown = !hinting ? revealed : hintShown;
+		slotsElement.classList.toggle("hinting", hinting);
+		slotsElement.setAttribute("aria-label", hinting ? text("hintWord") : text("longWord"));
 		[...word].forEach((letter, index) => {
 			const slot = document.createElement("span");
 			slot.textContent = index < shown ? letter : "";
@@ -245,7 +253,7 @@
 			const item = document.createElement("li");
 			item.textContent = word;
 			item.dataset.word = word;
-			item.classList.toggle("long", word === puzzle.base);
+			item.classList.toggle("long", isLong(word));
 			listElement.append(item);
 		}
 	}
@@ -270,7 +278,7 @@
 		frame.progress(count + " / " + goal() + " " + text("words"));
 		frame.tool("hint", !solved);
 		const wasSolved = solved;
-		solved = found.includes(puzzle.base) && count >= goal();
+		solved = longFound() && count >= goal();
 		if (solved && !wasSolved) {
 			frame.finish({
 				won: true,
@@ -307,7 +315,7 @@
 		found.push(word);
 		save();
 		update();
-		if (word === puzzle.base) {
+		if (isLong(word)) {
 			frame.pulse([...slotsElement.children]);
 		}
 		const item = listElement.querySelector('[data-word="' + word + '"]');
@@ -395,7 +403,7 @@
 	});
 
 	document.addEventListener("keydown", (event) => {
-		if (solved || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest("input, select")) {
+		if (solved || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest("input, select") || (event.key === "Enter" && event.target.closest("button, a") && !wheelElement.contains(event.target))) {
 			return;
 		}
 		const key = event.key.toUpperCase();

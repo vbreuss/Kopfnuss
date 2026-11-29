@@ -76,6 +76,13 @@
 		return puzzle.solution.map((mask, index) => pipeRotate(mask, turns[index]));
 	}
 
+	function closestTurns(target) {
+		return target.map((turn, index) => {
+			const step = (((turn - turns[index]) % 4) + 4) % 4;
+			return turns[index] + (step === 3 ? -1 : step);
+		});
+	}
+
 	function start(saved) {
 		if (saved) {
 			({ puzzle, turns, history, moves, hints } = saved);
@@ -136,7 +143,7 @@
 		const supplied = houses.filter((index) => reached.has(index)).length;
 		frame.progress(supplied + " / " + houses.length + " " + text("houses"));
 		frame.tool("undo", !done && history.length > 0);
-		frame.tool("reset", !done && turns.some((turn, index) => turn !== puzzle.turns[index]));
+		frame.tool("reset", !done && masks().some((mask, index) => mask !== pipeRotate(puzzle.solution[index], puzzle.turns[index])));
 		frame.tool("hint", !done);
 		const wasSolved = solved;
 		solved = done;
@@ -200,10 +207,10 @@
 				return;
 			}
 			if (name === "undo") {
-				turns = history.pop();
+				turns = closestTurns(history.pop());
 			} else {
 				history.push([...turns]);
-				turns = [...puzzle.turns];
+				turns = closestTurns(puzzle.turns);
 			}
 			save();
 			update();
