@@ -95,6 +95,19 @@ test.describe("pointer and timing", () => {
 		});
 	}
 
+	test("bead-string: a message about a wrong string goes away with the next touch on the board", async ({ page }) => {
+		await open(page, "/games/bead-string/index.html", "de", { "kopfnuss.bead-string.settings": settings("easy") });
+		const clue = page.locator("[data-zone=board] .cell:has(.number)").first();
+		await clue.click();
+		await expect(page.locator(".toast")).toBeVisible();
+
+		const [x, y] = await centerOf(clue);
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await expect(page.locator(".toast"), "the message must not cover the board while the next move starts").toBeHidden({ timeout: 500 });
+		await page.mouse.up();
+	});
+
 	test("island-hopper: hinted islands pulse in place", async ({ page }) => {
 		await open(page, "/games/island-hopper/index.html", "de", { "kopfnuss.island-hopper.settings": settings("easy") });
 		await expect(page.locator(".island").first()).toBeVisible();
@@ -704,6 +717,30 @@ test("kingdoms: a hint clears a wrong crown first and the tip stays until the ne
 
 	await expect(page.locator(".tip"), "the next move must close the tip").toBeHidden();
 	await expect(page.locator(".hinted"), "the next move must clear the marks").toHaveCount(0);
+});
+
+test("hints: the tip hangs from the top edge with a lightbulb and leaves the board free", async ({ page, isMobile }) => {
+	await openKingdomsWithWrongCrown(page);
+	await page.locator(".tools .tool", { hasText: "Tipp" }).click();
+	const tip = page.locator(".tip");
+	await expect(tip.locator(".tip-icon svg"), "the tip must show the hint lightbulb").toBeVisible();
+	await expect.poll(async () => (await tip.boundingBox()).y, { message: "the tip must slide down to the top edge" }).toBeCloseTo(0, 0);
+
+	const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+	const box = await tip.boundingBox();
+	expect(overlaps(box, await page.locator("[data-zone=board]").boundingBox()), "the tip must not cover the board").toBe(false);
+	if (!isMobile) {
+		const title = await page.locator(".game-bar h1").evaluate((h1) => {
+			const range = document.createRange();
+			range.selectNodeContents(h1);
+			const rect = range.getBoundingClientRect();
+			return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+		});
+		expect(overlaps(box, title), "on a desktop the tip must leave the game name free").toBe(false);
+		for (const button of await page.locator(".game-bar .icon-button").all()) {
+			expect(overlaps(box, await button.boundingBox()), "on a desktop the tip must leave the bar buttons free").toBe(false);
+		}
+	}
 });
 
 test("hints: the tip closes with its × button", async ({ page }) => {

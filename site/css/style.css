@@ -925,33 +925,72 @@ a.game-tile:focus-visible {
 
 .toast,
 .tip {
-	position: absolute;
-	top: 8px;
+	position: fixed;
+	top: 0;
 	left: 50%;
-	z-index: 5;
-	max-width: calc(100% - 16px);
+	z-index: 20;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: min(calc(100% - 16px), 720px);
+	margin: 0;
 	padding: 10px 16px;
-	border-radius: 14px;
-	background: var(--text);
-	color: var(--bg);
+	border: 2px solid color-mix(in srgb, var(--game) 45%, var(--surface));
+	border-top: 0;
+	border-radius: 0 0 16px 16px;
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	color: var(--text);
 	font-weight: 800;
 	text-align: center;
 	transform: translateX(-50%);
 	pointer-events: none;
+	animation: banner-in 0.25s ease-out;
+}
+
+.toast.leaving,
+.tip.leaving {
+	animation: banner-out 0.2s ease-in forwards;
+}
+
+@keyframes banner-in {
+	from {
+		transform: translate(-50%, -100%);
+	}
+}
+
+@keyframes banner-out {
+	to {
+		transform: translate(-50%, -100%);
+	}
+}
+
+@media (max-width: 499px) {
+	.toast,
+	.tip {
+		font-size: 0.94rem;
+	}
 }
 
 .tip {
 	display: flex;
-	align-items: flex-start;
-	gap: 8px;
-	width: max-content;
-	padding-right: 6px;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 8px 10px 12px;
 	text-align: left;
 	pointer-events: auto;
 }
 
 .tip[hidden] {
 	display: none;
+}
+
+.tip-icon {
+	flex: none;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--game) 15%, var(--surface));
+	color: var(--game);
 }
 
 .tip-close {
@@ -1566,6 +1605,8 @@ dialog summary {
 @media (prefers-reduced-motion: reduce) {
 	.pop,
 	.won-lift,
+	.toast,
+	.tip,
 	.end-card,
 	.end-card * {
 		animation: none !important;
