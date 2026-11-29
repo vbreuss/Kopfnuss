@@ -51,9 +51,8 @@ Every game has one color from this palette, set as `color` in `site/js/games.js`
 | Token | Light | Dark | Used by |
 | --- | --- | --- | --- |
 | `red` | `#dc2626` | `#f87171` | Codewort |
-| `vermilion` | `#e03e1a` | `#ff7f5c` | Perlenschnur |
-| `orange` | `#ea580c` | `#fb923c` | Lückenlos |
-| `lime` | `#4d7c0f` | `#a3e635` | Buchstabenrad |
+| `orange` | `#ea580c` | `#fb923c` | Lückenlos, Perlenschnur |
+| `lime` | `#4d7c0f` | `#a3e635` | Buchstabenrad, Inselhüpfer |
 | `green` | `#16a34a` | `#4ade80` | Königreiche |
 | `emerald` | `#059669` | `#34d399` | Wortgitter |
 | `teal` | `#0d9488` | `#2dd4bf` | Zickzack |
@@ -64,14 +63,17 @@ Every game has one color from this palette, set as `color` in `site/js/games.js`
 | `purple` | `#9333ea` | `#c084fc` | Obstrechnen |
 | `fuchsia` | `#c026d3` | `#e879f9` | Lichter aus |
 | `pink` | `#db2777` | `#f472b6` | Sudoku |
-| `rose` | `#e11d48` | `#fb7185` | Inselhüpfer |
+
+The palette is complete: its eleven hues are as many as can be told apart at a glance. Hues squeezed in between (an earlier vermilion and rose next to red) looked like the same color and were removed.
 
 Choosing a color for a new game:
 
-1. Take a free token. Prefer one whose neighbours in the table are not used by a game in the same category, because the start page shows each category as one row and neighbouring hues look alike.
-2. Never use `brand`, `sun` or `ink`, or yellow, amber or brown hues: they belong to Kopfnuss itself and to indicators that are not about one game (streak, badges, "Weiterspielen").
-3. When no token is free, add one between two existing hues. The light value needs at least 3:1 contrast against white (the icons are white), the dark value is a lighter shade of the same hue with at least 3:1 contrast against `#151d33` (`--on-color` in dark theme). Define it in all three theme blocks of `style.css` and add it to this table.
-4. Use the game color sparingly: the icon square, the light tint behind the tile preview, selected and pressed states, lines in the game. Large areas stay neutral.
+1. Use a token that no other game in the same category uses. The start page shows each category as one row, so within a row every color must be different.
+2. Among those, pick the one farthest from the colors already in that row, so neighbouring hues (like `cyan` and `blue`) don't end up side by side.
+3. A token may be used by several games in different categories; the icon and the preview tell them apart.
+4. Never use `brand`, `sun` or `ink`, or yellow, amber or brown hues: they belong to Kopfnuss itself and to indicators that are not about one game (streak, badges, "Weiterspielen").
+5. Don't add new hues. If a category ever needs more than eleven colors, split the category instead.
+6. Use the game color sparingly: the icon square, the light tint behind the tile preview, selected and pressed states, lines in the game. Large areas stay neutral.
 
 When a game takes a token, update the "Used by" column.
 

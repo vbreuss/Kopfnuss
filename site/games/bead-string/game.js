@@ -8,12 +8,14 @@
 			picture: "Bild",
 			hints: "Tipps",
 			mismatch: "Eine Schnur mit {0} Perlen endet bei einer gleichen {0} in derselben Farbe.",
+			drag: "Zieh von dieser {0} über die Felder zur anderen {0} in derselben Farbe.",
 		},
 		en: {
 			strings: "strings",
 			picture: "Picture",
 			hints: "Hints",
 			mismatch: "A string of {0} beads ends at a matching {0} in the same color.",
+			drag: "Drag from this {0} across the cells to the other {0} of the same color.",
 		},
 	};
 	const RULES = {
@@ -61,6 +63,7 @@
 	let hints = 0;
 	let solved = false;
 	let draft = null;
+	let removedOnTap = false;
 	let cellElements = [];
 	let clueAt = new Map();
 	let lineLayer = null;
@@ -262,6 +265,8 @@
 			commit([...strings, [...draft]]);
 		} else if (draft.length > 1) {
 			frame.message(text("mismatch", start.value));
+		} else if (!removedOnTap) {
+			frame.message(text("drag", start.value));
 		}
 		draft = null;
 		update();
@@ -294,6 +299,7 @@
 		}
 		event.preventDefault();
 		const existing = stringAt(cell);
+		removedOnTap = existing >= 0;
 		if (existing >= 0) {
 			commit(strings.filter((_, s) => s !== existing));
 			if (!clueAt.has(cell) || clues[clueAt.get(cell)].value === 1) {
