@@ -11,6 +11,7 @@ Ad-free puzzle games for kids, in German and English. Plain HTML, CSS and JavaSc
 - **Geheimbild / Secret Picture**: fill in cells by the numbers at the edge to reveal a pixel picture.
 - **Sudoku**: every symbol once in every row, column and box.
 - **Lückenlos / No Gaps**: fill the white cells so every section is a run of numbers without gaps.
+- **Mosaik / Mosaic**: fill cells so each number matches the filled cells in its 3×3 block, revealing a picture.
 
 ## Local use
 

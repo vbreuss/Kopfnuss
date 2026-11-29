@@ -1,0 +1,69 @@
+function mosaicNeighborhoods(size) {
+	return [...Array(size * size).keys()].map((index) => {
+		const row = Math.floor(index / size);
+		const col = index % size;
+		const cells = [];
+		for (let r = Math.max(0, row - 1); r <= Math.min(size - 1, row + 1); r++) {
+			for (let c = Math.max(0, col - 1); c <= Math.min(size - 1, col + 1); c++) {
+				cells.push(r * size + c);
+			}
+		}
+		return cells;
+	});
+}
+
+function mosaicDeduce(size, clues, neighborhoods) {
+	const grid = new Array(size * size).fill(null);
+	let changed = true;
+	while (changed) {
+		changed = false;
+		clues.forEach((clue, index) => {
+			if (clue === null) {
+				return;
+			}
+			const cells = neighborhoods[index];
+			const filled = cells.filter((cell) => grid[cell] === true).length;
+			const open = cells.filter((cell) => grid[cell] === null);
+			if (open.length === 0) {
+				return;
+			}
+			if (filled === clue) {
+				open.forEach((cell) => grid[cell] = false);
+				changed = true;
+			} else if (filled + open.length === clue) {
+				open.forEach((cell) => grid[cell] = true);
+				changed = true;
+			}
+		});
+	}
+	return grid;
+}
+
+function generateMosaic(size, solution, keep) {
+	const neighborhoods = mosaicNeighborhoods(size);
+	const clues = neighborhoods.map((cells) => cells.filter((cell) => solution[cell]).length);
+	const solvable = () => mosaicDeduce(size, clues, neighborhoods).every((value, index) => value === solution[index]);
+	if (!solvable()) {
+		return null;
+	}
+	const order = [...clues.keys()];
+	for (let i = order.length - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[order[i], order[j]] = [order[j], order[i]];
+	}
+	let shown = clues.length;
+	const target = Math.round(clues.length * keep);
+	for (const index of order) {
+		if (shown <= target) {
+			break;
+		}
+		const clue = clues[index];
+		clues[index] = null;
+		if (solvable()) {
+			shown--;
+		} else {
+			clues[index] = clue;
+		}
+	}
+	return clues;
+}
