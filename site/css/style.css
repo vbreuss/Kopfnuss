@@ -452,6 +452,15 @@ a.game-tile:focus-visible {
 	cursor: default;
 }
 
+.tool[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--game) 14%, transparent);
+	color: var(--game);
+}
+
+.tool[aria-pressed="true"] b {
+	color: var(--game);
+}
+
 .toast {
 	position: absolute;
 	top: 8px;
