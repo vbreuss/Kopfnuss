@@ -24,7 +24,7 @@ On a 390 × 640 phone, board, tools and input should fit without scrolling, and 
 - **Saving**: the game saves after every move. A reload or a visit to the start page continues the same game.
 - **Timer**: always shown. It runs while the page is visible and the rules are closed.
 - **Messages**: short hints (for example "Dieses Wort kenne ich nicht") go through `frame.message`. Never put help text or status boxes on the page.
-- **End**: every game ends through `frame.finish`. The frame plays the board wave and confetti on a win, then shows the end card with time, the game's own number and the streak. A lost game shows the solution instead of confetti.
+- **End**: every game ends through `frame.finish`. On a win the frame plays the board wave and lifts the board, then the end card slides up from the bottom edge, where the tools and input were. The walnut drops onto it, wobbles and cracks open with confetti and a cheer, then the time counts up (with a "Bestzeit!" stamp), one walnut per level plops in (plus a golden one when the hint tool was never used), and the streak flips to the new day. A lost game keeps the walnut closed and shows the solution instead. The end card never covers the board: if the board would reach under it, the frame shrinks the board until it fits. Sounds play only when "Töne" is switched on in ⚙, and with reduced motion the end state appears at once.
 - **Small wins** during play (a found word, a finished row) use `frame.pulse` on the affected cells.
 - **Input families**: word guessing uses an on-screen keyboard plus the physical keyboard; grid filling uses tap a cell, then a number pad or tap to cycle; search and draw games use drag, plus tap start and end as an alternative.
 
@@ -101,9 +101,10 @@ All keys live in `localStorage` and stay on the device.
 | --- | --- |
 | `kopfnuss.language` | `de` or `en` |
 | `kopfnuss.theme` | `light`, `dark` or `auto` |
+| `kopfnuss.sound` | `on` or `off` (default) |
 | `kopfnuss.streak` | `{ last, days }`: days in a row with at least one won game |
 | `kopfnuss.<id>.settings` | `{ difficulty, <options>, seenRules }` |
-| `kopfnuss.<id>.game` | The running game: `{ level, options, elapsed, savedAt, state }` |
+| `kopfnuss.<id>.game` | The running game: `{ level, options, elapsed, hints, savedAt, state }` |
 | `kopfnuss.<id>.stats` | `{ played, won, lastWon, lastPlayed, best: { <level>: seconds } }` |
 
 The start page reads these keys for the "Weiterspielen" card (the most recently saved game), the tile badges (Neu, Läuft, Heute gelöst, Bald) and the order of the tiles. Each category is a row that scrolls sideways, with arrow buttons on devices with a mouse; within a row the most recently played game comes first, then the games not played yet in the order of `games.js`, and games marked `soon` last.

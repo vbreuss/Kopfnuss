@@ -1025,15 +1025,241 @@ dialog summary {
 }
 
 .end-card {
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 20;
+	width: min(520px, 100%);
+	max-height: none;
+	margin: 0 auto;
+	padding: 42px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+	overflow: visible;
+	border-width: 3px 0 0;
+	border-color: var(--game);
+	border-radius: 28px 28px 0 0;
+	box-shadow: 0 -10px 30px -18px rgba(0, 0, 0, 0.5);
 	text-align: center;
+	transform: translateY(calc(100% + 60px));
+	transition: transform 0.42s cubic-bezier(0.2, 1.25, 0.4, 1);
 }
 
-.end-card::backdrop {
-	background: rgba(21, 29, 51, 0.15);
+.end-card.up {
+	transform: none;
+}
+
+.end-card.jolt {
+	animation: jolt 0.35s;
 }
 
 .end-card h2 {
-	font-size: 2rem;
+	font-size: 1.8rem;
+	letter-spacing: -0.02em;
+	transform: scale(0);
+	transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.end-subtitle {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px 8px;
+	color: var(--muted);
+	font-weight: 700;
+	opacity: 0;
+	transition: opacity 0.3s;
+}
+
+.end-card .show {
+	opacity: 1;
+	transform: none;
+}
+
+.end-card .stats,
+.end-card .dialog-actions {
+	margin-top: 12px;
+}
+
+.end-nuts {
+	display: inline-flex;
+	gap: 2px;
+}
+
+.end-nuts svg {
+	width: 22px;
+	height: 22px;
+	fill: var(--border);
+}
+
+.end-nuts .on svg {
+	fill: var(--brand);
+}
+
+.end-nuts .gold svg {
+	fill: var(--sun);
+}
+
+.end-nuts .seam {
+	fill: none;
+	stroke: var(--surface);
+	stroke-width: 1.4;
+	stroke-linecap: round;
+}
+
+.end-nuts .on {
+	animation: plop 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.end-nut {
+	position: absolute;
+	top: -44px;
+	left: 50%;
+	width: 84px;
+	height: 84px;
+	margin-left: -42px;
+	opacity: 0;
+	transform: translateY(-100vh);
+	transition: transform 0.55s cubic-bezier(0.35, 1.5, 0.5, 1), opacity 0.1s;
+	pointer-events: none;
+}
+
+.end-nut.drop {
+	opacity: 1;
+	transform: none;
+}
+
+.end-nut svg {
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	transform-origin: 50% 90%;
+}
+
+.end-nut.wobble svg {
+	animation: wobble 0.5s ease-in-out;
+}
+
+.end-nut.lost svg {
+	animation: shrug 1.1s ease-in-out;
+}
+
+.end-nut .sad,
+.end-nut.lost .happy {
+	display: none;
+}
+
+.end-nut.lost .sad {
+	display: inline;
+}
+
+.nut-half {
+	transform-box: view-box;
+	transform-origin: 32px 60px;
+	transition: transform 0.4s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+
+.end-nut.open .left {
+	transform: translate(-9px, 2px) rotate(-36deg);
+}
+
+.end-nut.open .right {
+	transform: translate(9px, 2px) rotate(36deg);
+}
+
+.nut-cap {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+
+.end-nut.open .nut-cap {
+	animation: toss 0.9s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
+}
+
+.nut-rays {
+	fill: var(--sun);
+	opacity: 0.85;
+	transform-box: view-box;
+	transform-origin: 32px 40px;
+	transform: scale(0);
+	transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.nut-rays g {
+	transform-box: view-box;
+	transform-origin: 32px 40px;
+}
+
+.end-nut.open .nut-rays {
+	transform: scale(1);
+}
+
+.end-nut.open .nut-rays g {
+	animation: spin 8s linear infinite;
+}
+
+.nut-kernel {
+	transform-box: fill-box;
+	transform-origin: center bottom;
+	transform: scale(0);
+	transition: transform 0.4s 0.1s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.end-nut.open .nut-kernel {
+	transform: scale(1);
+}
+
+.won-lift {
+	animation: won-lift 0.8s ease-out;
+}
+
+.stamp {
+	position: absolute;
+	top: -12px;
+	left: 50%;
+	padding: 1px 8px;
+	border: 3px solid var(--bad);
+	border-radius: 8px;
+	background: var(--surface);
+	color: var(--bad);
+	font-size: 0.8rem;
+	font-weight: 900;
+	white-space: nowrap;
+	opacity: 0;
+	transform: translateX(-50%) rotate(-12deg) scale(2.6);
+	transition: opacity 0.15s, transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.end-card .stamp.show {
+	opacity: 1;
+	transform: translateX(-50%) rotate(-12deg);
+}
+
+.streak-value {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+}
+
+.streak-value svg {
+	width: 20px;
+	height: 24px;
+	transition: transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.streak-value.big svg {
+	transform: scale(1.45);
+}
+
+.flame-outer {
+	fill: var(--brand);
+}
+
+.flame-inner {
+	fill: var(--sun);
+}
+
+.streak-value .flip {
+	animation: flip 0.5s both;
 }
 
 .solution {
@@ -1051,9 +1277,16 @@ dialog summary {
 }
 
 .stats div {
+	position: relative;
+	padding: 8px 4px 6px;
+	border-radius: 16px;
+	background: var(--sky);
 	color: var(--muted);
 	font-size: 0.8rem;
 	font-weight: 700;
+	opacity: 0;
+	transform: translateY(10px) scale(0.9);
+	transition: opacity 0.25s, transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 
 .stats strong {
@@ -1064,22 +1297,10 @@ dialog summary {
 	font-variant-numeric: tabular-nums;
 }
 
-.end-card[open] .stats div {
-	animation: appear 0.3s both;
-}
-
-.end-card[open] .stats div:nth-child(2) {
-	animation-delay: 0.15s;
-}
-
-.end-card[open] .stats div:nth-child(3) {
-	animation-delay: 0.3s;
-}
-
 .confetti {
 	position: fixed;
 	inset: 0;
-	z-index: 10;
+	z-index: 30;
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
@@ -1095,16 +1316,93 @@ dialog summary {
 	}
 }
 
-@keyframes appear {
+@keyframes won-lift {
+	40% {
+		transform: scale(1.035);
+		filter: drop-shadow(0 0 12px color-mix(in srgb, var(--game) 60%, transparent));
+	}
+}
+
+@keyframes jolt {
+	25% {
+		transform: translateY(4px);
+	}
+
+	50% {
+		transform: translateY(-3px);
+	}
+}
+
+@keyframes wobble {
+	20% {
+		transform: rotate(-10deg);
+	}
+
+	45% {
+		transform: rotate(9deg);
+	}
+
+	70% {
+		transform: rotate(-5deg);
+	}
+}
+
+@keyframes shrug {
+	15% {
+		transform: rotate(-12deg);
+	}
+
+	35% {
+		transform: rotate(10deg);
+	}
+
+	55% {
+		transform: rotate(-7deg) translateY(2px);
+	}
+
+	75% {
+		transform: rotate(3deg);
+	}
+}
+
+@keyframes toss {
+	45% {
+		transform: translate(4px, -70px) rotate(220deg);
+	}
+
+	100% {
+		transform: translate(0, -14px) rotate(360deg);
+	}
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes plop {
+	0% {
+		transform: translateY(-26px) scale(0.4);
+	}
+
+	70% {
+		transform: translateY(2px) scale(1.15);
+	}
+}
+
+@keyframes flip {
 	from {
-		opacity: 0;
-		transform: translateY(6px);
+		transform: rotateX(90deg);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.pop,
-	.end-card[open] .stats div {
-		animation: none;
+	.won-lift,
+	.end-card,
+	.end-card * {
+		animation: none !important;
+		transition: none !important;
 	}
 }
