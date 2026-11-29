@@ -1,0 +1,125 @@
+:root {
+	--correct: #5a9e55;
+	--present: #d9a72e;
+	--absent: #8b8178;
+}
+
+.controls label.checkbox {
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	color: var(--text);
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+.checkbox input {
+	width: 22px;
+	height: 22px;
+	accent-color: var(--accent);
+}
+
+.codeword {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+}
+
+.board {
+	display: grid;
+	grid-template-columns: repeat(var(--length), 1fr);
+	gap: 6px;
+	width: min(100%, calc(var(--length) * 62px));
+	container-type: inline-size;
+}
+
+.tile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	border: 2px solid var(--border);
+	border-radius: 8px;
+	background: var(--surface);
+	font-size: calc(100cqw / var(--length) * 0.5);
+	font-weight: 800;
+}
+
+.tile.filled {
+	border-color: var(--muted);
+}
+
+.tile.correct,
+.tile.present,
+.tile.absent {
+	border-color: transparent;
+	color: #ffffff;
+}
+
+.tile.correct,
+.key.correct {
+	background: var(--correct);
+}
+
+.tile.present,
+.key.present {
+	background: var(--present);
+}
+
+.tile.absent,
+.key.absent {
+	background: var(--absent);
+}
+
+.message {
+	margin: 0;
+	padding: 10px 16px;
+	border-radius: var(--radius);
+	background: var(--text);
+	color: var(--bg);
+	font-weight: 700;
+	text-align: center;
+}
+
+.keyboard {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: min(100%, 560px);
+}
+
+.keyboard-row {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.key {
+	flex: 1;
+	max-width: 48px;
+	min-width: 0;
+	height: 54px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: var(--border);
+	color: var(--text);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.key.wide {
+	flex: 1.6;
+	max-width: 76px;
+	font-size: 1.3rem;
+}
+
+.key.correct,
+.key.present,
+.key.absent {
+	color: #ffffff;
+}
