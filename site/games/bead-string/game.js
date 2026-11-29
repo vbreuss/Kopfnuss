@@ -1,0 +1,364 @@
+(function () {
+	const MAX_LENGTHS = { easy: 3, medium: 4, hard: 5 };
+	const RECENT_KEY = "kopfnuss.bead-string.recent";
+	const SVG = "http://www.w3.org/2000/svg";
+	const STRINGS = {
+		de: {
+			strings: "Schnüre",
+			picture: "Bild",
+			hints: "Tipps",
+			mismatch: "Eine Schnur mit {0} Perlen endet bei einer gleichen {0} in derselben Farbe.",
+		},
+		en: {
+			strings: "strings",
+			picture: "Picture",
+			hints: "Hints",
+			mismatch: "A string of {0} beads ends at a matching {0} in the same color.",
+		},
+	};
+	const RULES = {
+		de: {
+			goal: "Verbinde gleiche Zahlen mit Perlenschnüren, dann erscheint ein Bild.",
+			steps: [
+				"Eine Schnur verbindet zwei gleiche Zahlen in derselben Farbe.",
+				"Die Zahl sagt, wie viele Felder die Schnur lang ist, beide Zahlen mitgezählt.",
+				"Schnüre laufen waagrecht und senkrecht und kreuzen sich nicht.",
+				"Eine 1 ist eine einzelne Perle.",
+				"Jedes Rätsel hat genau eine Lösung.",
+			],
+			controls: [
+				"Zieh von einer Zahl über die Felder zur passenden Zahl.",
+				"Tippe auf eine 1, um sie zu setzen, und auf eine Schnur, um sie zu entfernen.",
+				"Tipp legt eine Schnur richtig.",
+			],
+		},
+		en: {
+			goal: "Connect matching numbers with strings of beads, and a picture appears.",
+			steps: [
+				"A string connects two equal numbers of the same color.",
+				"The number tells how many cells long the string is, both numbers included.",
+				"Strings run across and down and never cross.",
+				"A 1 is a single bead.",
+				"Every puzzle has exactly one solution.",
+			],
+			controls: [
+				"Drag from a number across the cells to its matching number.",
+				"Tap a 1 to place it, and tap a string to remove it.",
+				"Hint places one string correctly.",
+			],
+		},
+	};
+
+	const boardElement = document.getElementById("board");
+
+	let picture = null;
+	let size = 0;
+	let colors = [];
+	let clues = [];
+	let solution = [];
+	let strings = [];
+	let history = [];
+	let hints = 0;
+	let solved = false;
+	let draft = null;
+	let cellElements = [];
+	let clueAt = new Map();
+	let lineLayer = null;
+
+	function text(key, value) {
+		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
+	}
+
+	function readRecent() {
+		try {
+			return JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
+		} catch {
+			return [];
+		}
+	}
+
+	function remember(id) {
+		try {
+			localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...readRecent().filter((recent) => recent !== id)].slice(0, 10)));
+		} catch {
+		}
+	}
+
+	function colorsOf(p) {
+		return p.rows.join("").split("").map((c) => c === "." ? null : c);
+	}
+
+	function newPuzzle() {
+		const recent = readRecent();
+		let pool = PICTURES[frame.level].filter((p) => !recent.includes(p.id));
+		if (pool.length === 0) {
+			pool = [...PICTURES[frame.level]];
+		}
+		while (pool.length > 0) {
+			const candidate = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+			const generated = generateChains(candidate.rows.length, colorsOf(candidate), MAX_LENGTHS[frame.level], 30);
+			if (generated) {
+				picture = candidate;
+				clues = generated.clues;
+				solution = generated.chains;
+				return;
+			}
+		}
+	}
+
+	function start(saved) {
+		if (saved) {
+			picture = PICTURES[frame.level].find((p) => p.id === saved.pictureId);
+			if (!picture) {
+				return false;
+			}
+			({ clues, solution, strings, history, hints } = saved);
+		} else {
+			newPuzzle();
+			remember(picture.id);
+			strings = [];
+			history = [];
+			hints = 0;
+		}
+		size = picture.rows.length;
+		colors = colorsOf(picture);
+		clueAt = new Map(clues.map((clue, index) => [clue.cell, index]));
+		draft = null;
+		solved = false;
+		renderBoard();
+		update();
+	}
+
+	function save() {
+		frame.save({ pictureId: picture.id, clues, solution, strings, history, hints });
+	}
+
+	function textColor(hex) {
+		const value = parseInt(hex.slice(1), 16);
+		const luminance = (0.299 * (value >> 16) + 0.587 * ((value >> 8) & 255) + 0.114 * (value & 255)) / 255;
+		return luminance > 0.6 ? "#1f2937" : "#ffffff";
+	}
+
+	function renderBoard() {
+		boardElement.style.setProperty("--size", size);
+		boardElement.classList.remove("revealed");
+		boardElement.innerHTML = "";
+		cellElements = colors.map((_, index) => {
+			const cell = document.createElement("div");
+			cell.className = "cell";
+			cell.dataset.index = index;
+			if (clueAt.has(index)) {
+				const clue = clues[clueAt.get(index)];
+				const number = document.createElement("span");
+				number.className = "number";
+				number.textContent = clue.value;
+				number.style.background = PALETTE[clue.color];
+				number.style.color = textColor(PALETTE[clue.color]);
+				cell.append(number);
+			}
+			boardElement.append(cell);
+			return cell;
+		});
+		const svg = document.createElementNS(SVG, "svg");
+		svg.setAttribute("viewBox", "0 0 " + size + " " + size);
+		svg.classList.add("lines");
+		lineLayer = svg;
+		boardElement.append(svg);
+	}
+
+	function point(index) {
+		return (index % size + 0.5) + "," + (Math.floor(index / size) + 0.5);
+	}
+
+	function update() {
+		const owner = new Map();
+		strings.forEach((string, s) => string.forEach((cell) => owner.set(cell, s)));
+		cellElements.forEach((cell, index) => {
+			const s = owner.get(index);
+			cell.style.background = s === undefined ? "" : PALETTE[colors[strings[s][0]]];
+			cell.classList.toggle("drafted", Boolean(draft && draft.includes(index)));
+		});
+		lineLayer.innerHTML = "";
+		for (const string of strings) {
+			if (string.length > 1) {
+				const line = document.createElementNS(SVG, "polyline");
+				line.setAttribute("points", string.map(point).join(" "));
+				lineLayer.append(line);
+			}
+		}
+		if (draft && draft.length > 1) {
+			const line = document.createElementNS(SVG, "polyline");
+			line.setAttribute("class", "draft");
+			line.setAttribute("points", draft.map(point).join(" "));
+			lineLayer.append(line);
+		}
+		const covered = clues.filter((clue) => owner.has(clue.cell)).length;
+		const wasSolved = solved;
+		solved = covered === clues.length;
+		frame.progress(strings.length + " / " + solution.length + " " + text("strings"));
+		frame.tool("undo", !solved && history.length > 0);
+		frame.tool("reset", !solved && strings.length > 0);
+		frame.tool("hint", !solved);
+		if (solved && !wasSolved) {
+			boardElement.classList.add("revealed");
+			frame.finish({
+				won: true,
+				cells: cellElements,
+				columns: size,
+				stats: [[text("picture"), picture.name[Kopfnuss.language]], [text("hints"), hints]],
+			});
+		}
+	}
+
+	function stringAt(cell) {
+		return strings.findIndex((string) => string.includes(cell));
+	}
+
+	function commit(next) {
+		history.push(strings.map((string) => [...string]));
+		strings = next;
+		save();
+	}
+
+	function adjacent(a, b) {
+		return Math.abs(Math.floor(a / size) - Math.floor(b / size)) + Math.abs(a % size - b % size) === 1;
+	}
+
+	function canExtend(cell) {
+		const start = clues[clueAt.get(draft[0])];
+		const last = draft[draft.length - 1];
+		if (draft.length >= start.value || (draft.length > 1 && clueAt.has(last)) || !adjacent(last, cell) || draft.includes(cell) || stringAt(cell) >= 0) {
+			return false;
+		}
+		if (!clueAt.has(cell)) {
+			return draft.length + 1 < start.value;
+		}
+		return true;
+	}
+
+	function moveTo(target) {
+		const position = draft.indexOf(target);
+		if (position >= 0) {
+			draft.length = position + 1;
+			return;
+		}
+		while (draft[draft.length - 1] !== target) {
+			const last = draft[draft.length - 1];
+			const rowDiff = Math.floor(target / size) - Math.floor(last / size);
+			const colDiff = target % size - last % size;
+			const step = Math.abs(rowDiff) >= Math.abs(colDiff) ? Math.sign(rowDiff) * size : Math.sign(colDiff);
+			if (!canExtend(last + step)) {
+				return;
+			}
+			draft.push(last + step);
+		}
+	}
+
+	function finishDraft() {
+		const start = clues[clueAt.get(draft[0])];
+		const end = draft[draft.length - 1];
+		const endClue = clueAt.has(end) ? clues[clueAt.get(end)] : null;
+		if (draft.length === start.value && end !== draft[0] && endClue && endClue.value === start.value && endClue.color === start.color) {
+			commit([...strings, [...draft]]);
+		} else if (draft.length > 1) {
+			frame.message(text("mismatch", start.value));
+		}
+		draft = null;
+		update();
+	}
+
+	function giveHint() {
+		const placed = new Set(strings.map((string) => [...string].sort((a, b) => a - b).join(",")));
+		const missing = solution.filter((chain) => !placed.has([...chain].sort((a, b) => a - b).join(",")));
+		if (missing.length === 0) {
+			return;
+		}
+		const chain = missing[Math.floor(Math.random() * missing.length)];
+		commit([...strings.filter((string) => !string.some((cell) => chain.includes(cell))), [...chain]]);
+		hints++;
+		save();
+		update();
+		frame.pulse(chain.map((cell) => cellElements[cell]));
+	}
+
+	function cellAt(x, y) {
+		const element = document.elementFromPoint(x, y);
+		const cell = element && element.closest(".cell");
+		return cell && boardElement.contains(cell) ? Number(cell.dataset.index) : null;
+	}
+
+	boardElement.addEventListener("pointerdown", (event) => {
+		const cell = cellAt(event.clientX, event.clientY);
+		if (cell === null || solved) {
+			return;
+		}
+		event.preventDefault();
+		const existing = stringAt(cell);
+		if (existing >= 0) {
+			commit(strings.filter((_, s) => s !== existing));
+			if (!clueAt.has(cell) || clues[clueAt.get(cell)].value === 1) {
+				update();
+				return;
+			}
+		}
+		if (!clueAt.has(cell)) {
+			return;
+		}
+		if (clues[clueAt.get(cell)].value === 1) {
+			commit([...strings, [cell]]);
+			update();
+			return;
+		}
+		boardElement.setPointerCapture(event.pointerId);
+		draft = [cell];
+		update();
+	});
+
+	boardElement.addEventListener("pointermove", (event) => {
+		if (!draft) {
+			return;
+		}
+		const cell = cellAt(event.clientX, event.clientY);
+		if (cell !== null && cell !== draft[draft.length - 1]) {
+			moveTo(cell);
+			update();
+		}
+	});
+
+	boardElement.addEventListener("pointerup", () => {
+		if (draft) {
+			finishDraft();
+		}
+	});
+
+	boardElement.addEventListener("pointercancel", () => {
+		draft = null;
+		update();
+	});
+
+	const frame = Kopfnuss.registerGame({
+		levels: {
+			easy: { de: "8×8, Schnüre bis 3 Perlen", en: "8×8, strings up to 3 beads" },
+			medium: { de: "10×10, Schnüre bis 4 Perlen", en: "10×10, strings up to 4 beads" },
+			hard: { de: "12×12, Schnüre bis 5 Perlen", en: "12×12, strings up to 5 beads" },
+		},
+		tools: ["undo", "reset", "hint"],
+		rules: RULES,
+		start,
+		onTool(name) {
+			if (name === "hint") {
+				giveHint();
+				return;
+			}
+			if (name === "undo") {
+				strings = history.pop();
+			} else {
+				history.push(strings.map((string) => [...string]));
+				strings = [];
+			}
+			save();
+			update();
+		},
+		onLanguage: update,
+	});
+})();

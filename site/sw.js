@@ -1,4 +1,4 @@
-const CACHE = "kopfnuss-v11";
+const CACHE = "kopfnuss-v12";
 const FILES = [
 	"./",
 	"index.html",
@@ -64,6 +64,10 @@ const FILES = [
 	"games/island-hopper/style.css",
 	"games/island-hopper/generator.js",
 	"games/island-hopper/game.js",
+	"games/bead-string/index.html",
+	"games/bead-string/style.css",
+	"games/bead-string/generator.js",
+	"games/bead-string/game.js",
 ];
 
 self.addEventListener("install", (event) => {

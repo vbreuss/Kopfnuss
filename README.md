@@ -16,6 +16,7 @@ Ad-free puzzle games for kids, in German and English. Plain HTML, CSS and JavaSc
 - **Rohrbruch / Pipe Fix**: turn the pipes until water flows from the source to every house.
 - **Lichter aus / Lights Off**: a tap switches a light and its neighbors; turn all the lights off.
 - **Inselhüpfer / Island Hopper**: connect the islands with one or two bridges each, as many as their numbers say.
+- **Perlenschnur / Bead String**: connect matching numbers with strings as long as the number, revealing a picture.
 
 ## Local use
 
