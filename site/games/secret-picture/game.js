@@ -8,10 +8,16 @@
 		de: {
 			picture: "Bild",
 			hints: "Tipps",
+			mode: "Beim Tippen",
+			fill: "Ausmalen",
+			cross: "Kreuz",
 		},
 		en: {
 			picture: "Picture",
 			hints: "Hints",
+			mode: "Tapping",
+			fill: "Fill",
+			cross: "Cross",
 		},
 	};
 	const RULES = {
@@ -24,7 +30,8 @@
 				"Passt eine Zeile oder Spalte zu ihren Zahlen, werden die Zahlen blasser.",
 			],
 			controls: [
-				"Tippe einmal zum Ausmalen, zweimal für ein × (sicher leer) und ein drittes Mal zum Löschen.",
+				"Tippe ein Feld an, um es auszumalen, und noch einmal, um es zu löschen.",
+				"Stellst du den Schalter unten auf ×, setzt ein Tippen stattdessen ein × (sicher leer).",
 				"Zieh über Felder, um mehrere auf einmal zu ändern.",
 				"Tipp korrigiert ein falsches Feld.",
 			],
@@ -38,7 +45,8 @@
 				"When a row or column matches its numbers, the numbers fade.",
 			],
 			controls: [
-				"Tap once to fill, twice for an × (surely empty) and a third time to clear.",
+				"Tap a cell to fill it and tap again to clear it.",
+				"Set the switch at the bottom to ×, and a tap sets an × (surely empty) instead.",
 				"Drag across cells to change several at once.",
 				"Hint fixes one wrong cell.",
 			],
@@ -46,6 +54,7 @@
 	};
 
 	const boardElement = document.getElementById("board");
+	const modeElement = document.getElementById("mode");
 
 	let picture = null;
 	let size = 0;
@@ -58,6 +67,7 @@
 	let rowClueElements = [];
 	let colClueElements = [];
 	let gesture = null;
+	let crossMode = false;
 
 	function text(key) {
 		return STRINGS[Kopfnuss.language][key];
@@ -129,6 +139,8 @@
 		solution = picture.rows.join("").split("").map((c) => c !== ".");
 		cells ??= new Array(size * size).fill(EMPTY);
 		solved = false;
+		crossMode = false;
+		renderMode();
 		renderBoard();
 		update();
 	}
@@ -231,6 +243,23 @@
 		frame.pulse([cellElements[index]]);
 	}
 
+	function renderMode() {
+		modeElement.setAttribute("aria-label", text("mode"));
+		for (const button of modeElement.querySelectorAll("button")) {
+			button.setAttribute("aria-label", text(button.dataset.mode));
+			button.title = text(button.dataset.mode);
+			button.setAttribute("aria-pressed", String((button.dataset.mode === "cross") === crossMode));
+		}
+	}
+
+	modeElement.addEventListener("click", (event) => {
+		const button = event.target.closest("button");
+		if (button) {
+			crossMode = button.dataset.mode === "cross";
+			renderMode();
+		}
+	});
+
 	function cellAt(x, y) {
 		const element = document.elementFromPoint(x, y);
 		const cell = element && element.closest(".cell");
@@ -251,7 +280,8 @@
 		}
 		event.preventDefault();
 		boardElement.setPointerCapture(event.pointerId);
-		gesture = { from: cells[index], to: (cells[index] + 1) % 3, last: index, before: [...cells], visited: new Set() };
+		const mark = crossMode ? CROSS : FILLED;
+		gesture = { from: cells[index], to: cells[index] === mark ? EMPTY : mark, last: index, before: [...cells], visited: new Set() };
 		paint(index);
 		update();
 	});
@@ -305,6 +335,7 @@
 		tools: ["undo", "reset", "hint"],
 		rules: RULES,
 		start,
+		onLanguage: renderMode,
 		onTool(name) {
 			if (name === "hint") {
 				giveHint();
