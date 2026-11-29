@@ -2,7 +2,7 @@ const GAMES = [
 	{
 		id: "codeword",
 		category: "words",
-		color: "coral",
+		color: "red",
 		preview: '<rect class="ok" x="8" y="33" width="24" height="24" rx="5"/><rect class="near" x="38" y="33" width="24" height="24" rx="5"/><rect class="miss" x="68" y="33" width="24" height="24" rx="5"/><rect class="ok" x="98" y="33" width="24" height="24" rx="5"/><rect class="cell" x="129" y="34" width="22" height="22" rx="5" stroke-width="2"/><g font-size="15" font-weight="900" text-anchor="middle" fill="#fff"><text x="20" y="50">K</text><text x="50" y="50" fill="#1d2742">A</text><text x="80" y="50">T</text><text x="110" y="50">Z</text></g>',
 		icon: '<rect x="3" y="13" width="10" height="14" rx="2.5" fill="#fff"/><rect x="15" y="13" width="10" height="14" rx="2.5" fill="#fff" fill-opacity=".55"/><rect x="28" y="14" width="9" height="12" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/>',
 		name: { de: "Codewort", en: "Codeword" },
@@ -74,7 +74,7 @@ const GAMES = [
 	{
 		id: "secret-picture",
 		category: "logic",
-		color: "blue",
+		color: "indigo",
 		preview: '<g class="cell"><rect x="62" y="18" width="14" height="14"/><rect x="90" y="18" width="14" height="14"/><rect x="118" y="18" width="14" height="14"/><rect x="62" y="60" width="14" height="14"/><rect x="118" y="60" width="14" height="14"/><rect x="62" y="74" width="14" height="14"/><rect x="76" y="74" width="14" height="14"/><rect x="104" y="74" width="14" height="14"/><rect x="118" y="74" width="14" height="14"/></g><g class="on"><rect x="76" y="18" width="14" height="14"/><rect x="104" y="18" width="14" height="14"/><rect x="62" y="32" width="14" height="14"/><rect x="76" y="32" width="14" height="14"/><rect x="90" y="32" width="14" height="14"/><rect x="104" y="32" width="14" height="14"/><rect x="118" y="32" width="14" height="14"/><rect x="62" y="46" width="14" height="14"/><rect x="76" y="46" width="14" height="14"/><rect x="90" y="46" width="14" height="14"/><rect x="104" y="46" width="14" height="14"/><rect x="118" y="46" width="14" height="14"/><rect x="76" y="60" width="14" height="14"/><rect x="90" y="60" width="14" height="14"/><rect x="104" y="60" width="14" height="14"/><rect x="90" y="74" width="14" height="14"/></g><g class="ink" font-size="10" font-weight="800" text-anchor="middle"><text x="69" y="13">2</text><text x="83" y="13">4</text><text x="97" y="13">4</text><text x="111" y="13">4</text><text x="125" y="13">2</text></g><g class="ink" font-size="10" font-weight="800" text-anchor="end"><text x="56" y="29">1 1</text><text x="56" y="43">5</text><text x="56" y="57">5</text><text x="56" y="71">3</text><text x="56" y="85">1</text></g>',
 		icon: '<g fill="#fff"><rect x="5" y="7" width="8" height="8" rx="1.5"/><rect x="16" y="7" width="8" height="8" rx="1.5" fill-opacity=".35"/><rect x="27" y="7" width="8" height="8" rx="1.5"/><rect x="5" y="18" width="8" height="8" rx="1.5"/><rect x="16" y="18" width="8" height="8" rx="1.5"/><rect x="27" y="18" width="8" height="8" rx="1.5"/><rect x="16" y="29" width="8" height="8" rx="1.5"/></g>',
 		name: { de: "Geheimbild", en: "Secret Picture" },

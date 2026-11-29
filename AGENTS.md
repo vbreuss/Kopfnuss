@@ -10,6 +10,7 @@ Kopfnuss is an ad-free puzzle site for kids aged 10 and up, in German and Englis
 - `site/css/style.css`: colors, the frame and the start page. Every color is a token on `:root`.
 - `site/games/<id>/`: one folder per game with `index.html`, `game.js`, `style.css` and its own data (word lists, generators).
 - `site/sw.js`: the service worker that caches every file for offline play.
+- `site/favicon.svg`: the logo. `site/icon-192.png`, `site/icon-512.png` and `site/apple-touch-icon.png` (the logo on the light background) and `site/og-image.png` (the link preview, 1200 × 630) are rendered from it; render them again when the logo changes. `site/manifest.webmanifest` makes the site installable.
 
 ## Rules for every game
 
@@ -37,11 +38,38 @@ Every game runs inside the shared game frame and follows the same layout, contro
 
 ## Adding a game
 
-1. Add an entry to `site/js/games.js` (pick an unused game color token, never `brand`, and a category: `words`, `numbers` or `logic`), with an `icon` and a `preview` for the start page tile. Use `status: "soon"` to show a dimmed tile before the game is ready.
+1. Add an entry to `site/js/games.js` with a category (`words`, `numbers` or `logic`), a game color chosen as described in [Game colors](#game-colors), an `icon` and a `preview` for the start page tile. Use `status: "soon"` to show a dimmed tile before the game is ready.
 2. Create `site/games/<id>/` from an existing game. Keep the page markup: a `.play` element with a `data-zone="board"` element, plus optional `data-zone="side"` and `data-zone="input"`.
 3. Register the game with the frame as described in [Docs/agents/game-frame.md](Docs/agents/game-frame.md).
 4. Add every new file to `FILES` in `site/sw.js` and bump `CACHE`.
 5. Add the game to the list in `README.md`.
+
+## Game colors
+
+Every game has one color from this palette, set as `color` in `site/js/games.js`. The tokens are defined in `site/css/style.css` for light and dark theme. The palette runs around the color wheel in this order:
+
+| Token | Light | Dark | Used by |
+| --- | --- | --- | --- |
+| `red` | `#dc2626` | `#f87171` | Codewort |
+| `orange` | `#ea580c` | `#fb923c` | Lückenlos |
+| `lime` | `#4d7c0f` | `#a3e635` | free |
+| `green` | `#16a34a` | `#4ade80` | Königreiche |
+| `teal` | `#0d9488` | `#2dd4bf` | Zickzack |
+| `cyan` | `#0891b2` | `#22d3ee` | Mosaik |
+| `blue` | `#2563eb` | `#60a5fa` | free |
+| `indigo` | `#4f46e5` | `#818cf8` | Geheimbild |
+| `violet` | `#7c3aed` | `#a78bfa` | Buchstabensalat |
+| `fuchsia` | `#c026d3` | `#e879f9` | free |
+| `pink` | `#db2777` | `#f472b6` | Sudoku |
+
+Choosing a color for a new game:
+
+1. Take a free token. Prefer one whose neighbours in the table are not used by a game in the same category, because the start page shows each category as one row and neighbouring hues look alike.
+2. Never use `brand`, `sun` or `ink`, or yellow, amber or brown hues: they belong to Kopfnuss itself and to indicators that are not about one game (streak, badges, "Weiterspielen").
+3. When no token is free, add one between two existing hues. The light value needs at least 3:1 contrast against white (the icons are white), the dark value is a lighter shade of the same hue with at least 3:1 contrast against `#151d33` (`--on-color` in dark theme). Define it in all three theme blocks of `style.css` and add it to this table.
+4. Use the game color sparingly: the icon square, the light tint behind the tile preview, selected and pressed states, lines in the game. Large areas stay neutral.
+
+When a game takes a token, update the "Used by" column.
 
 ## Testing
 

@@ -3,10 +3,23 @@
 	const THEMES = ["light", "dark", "auto"];
 	const LEVELS = ["easy", "medium", "hard"];
 	const CATEGORIES = ["words", "numbers", "logic"];
-	const TOOLS = { undo: "↶", notes: "✎", reset: "⟲", hint: "!" };
+	const TOOLS = {
+		undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+		notes: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+		reset: '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 3.5V9h5.5"/>',
+		hint: '<path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7v.5h6V16c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 2.5z"/>',
+	};
+	const ICONS = {
+		back: '<path d="M15 5l-7 7 7 7"/>',
+		rules: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.3v.2"/>',
+		settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+		newGame: '<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5V9h-5.5"/>',
+	};
 	const STRINGS = {
 		de: {
+			pageTitle: "Kopfnuss · Rätsel für Kinder",
 			greeting: "Hallo! Was knacken wir heute?",
+			moreRules: "Mehr Regeln und Bedienung",
 			continue: "Weiterspielen",
 			go: "Weiter",
 			streak: "{0} Tage in Folge",
@@ -56,7 +69,9 @@
 			hint: "Tipp",
 		},
 		en: {
+			pageTitle: "Kopfnuss · Puzzles for kids",
 			greeting: "Hi! Ready for a brain teaser?",
+			moreRules: "More rules and controls",
 			continue: "Keep playing",
 			go: "Go",
 			streak: "{0} days in a row",
@@ -190,6 +205,20 @@
 		return group;
 	}
 
+	function strokeIcon(paths) {
+		const icon = el("span", "stroke-icon");
+		icon.setAttribute("aria-hidden", "true");
+		icon.innerHTML = '<svg viewBox="0 0 24 24">' + paths + "</svg>";
+		return icon;
+	}
+
+	function gamePreview(game) {
+		const preview = el("span", "game-preview");
+		preview.setAttribute("aria-hidden", "true");
+		preview.innerHTML = '<svg viewBox="0 0 160 90">' + game.preview + "</svg>";
+		return preview;
+	}
+
 	function gameIcon(game) {
 		const icon = el("span", "game-icon");
 		icon.setAttribute("aria-hidden", "true");
@@ -255,23 +284,21 @@
 	function renderHome() {
 		const header = document.querySelector(".site-header");
 		header.innerHTML = "";
-		const title = el("a", "site-title");
-		title.href = "index.html";
-		const logo = el("img");
+		const logo = el("img", "site-logo");
 		logo.src = "favicon.svg";
 		logo.alt = "";
-		const name = el("h1", "", "Kopf");
-		name.append(el("span", "nut", "nuss"));
-		const text = el("span");
-		text.append(name, el("span", "tagline", t("greeting")));
-		title.append(logo, text);
+		const title = el("h1", "site-title");
+		const link = el("a", "", "Kopf");
+		link.href = "index.html";
+		link.append(el("span", "nut", "nuss"));
+		title.append(link);
 		const side = el("div", "header-side");
 		const days = streak();
 		if (days > 0) {
 			side.append(el("span", "streak", days === 1 ? t("streakOne") : t("streak", days)));
 		}
 		side.append(segmented(LANGUAGES.map((code) => [code, code.toUpperCase()]), language, setLanguage, t("language")));
-		header.append(title, side);
+		header.append(logo, title, el("p", "tagline", t("greeting")), side);
 
 		const main = document.getElementById("home");
 		main.innerHTML = "";
@@ -322,9 +349,7 @@
 		const settings = read(storageKey(game.id, "settings")) || {};
 		const stats = read(storageKey(game.id, "stats")) || {};
 		const running = read(storageKey(game.id, "game"));
-		const preview = el("span", "game-preview");
-		preview.setAttribute("aria-hidden", "true");
-		preview.innerHTML = '<svg viewBox="0 0 160 90">' + game.preview + "</svg>";
+		const preview = gamePreview(game);
 		const head = el("span", "game-head");
 		head.append(gameIcon(game), el("span", "game-name", local(game.name)));
 		if (!soon && (stats.played || running) && LEVELS.includes(settings.difficulty)) {
@@ -476,6 +501,9 @@
 			}
 			write(keys.game, null);
 			begin(null);
+			if (level) {
+				api.message(t(level));
+			}
 		}
 
 		function chooseLevel(level) {
@@ -498,12 +526,16 @@
 					}));
 				return;
 			}
-			const back = el("a", "back", "‹");
+			const back = el("a", "back");
 			back.href = root + "index.html";
 			back.setAttribute("aria-label", t("allGames"));
-			const rules = button("icon-button", "?", openRules);
-			const settingsButton = button("icon-button", "⚙", openSettings);
-			const newGame = button("icon-button", "↻", () => requestNew());
+			back.append(strokeIcon(ICONS.back));
+			const rules = button("icon-button", undefined, openRules);
+			const settingsButton = button("icon-button", undefined, openSettings);
+			const newGame = button("icon-button", undefined, () => requestNew());
+			rules.append(strokeIcon(ICONS.rules));
+			settingsButton.append(strokeIcon(ICONS.settings));
+			newGame.append(strokeIcon(ICONS.newGame));
 			rules.setAttribute("aria-label", t("rules"));
 			settingsButton.setAttribute("aria-label", t("settings"));
 			newGame.setAttribute("aria-label", t("newGame"));
@@ -532,7 +564,7 @@
 					continue;
 				}
 				const tool = button("tool", undefined, () => definition.onTool(name));
-				tool.append(el("b", "", TOOLS[name]), t(name));
+				tool.append(strokeIcon(TOOLS[name]), t(name));
 				tool.disabled = toolButtons[name] ? toolButtons[name].disabled : false;
 				if (toolButtons[name] && toolButtons[name].hasAttribute("aria-pressed")) {
 					tool.setAttribute("aria-pressed", toolButtons[name].getAttribute("aria-pressed"));
@@ -551,18 +583,32 @@
 		function fillRules() {
 			const rules = local(definition.rules);
 			rulesDialog.innerHTML = "";
-			rulesDialog.append(
-				el("h2", "", t("howTo", local(gameInfo.name))),
-				el("h3", "", t("goal")), el("p", "", rules.goal),
-				el("h3", "", t("steps")), list(rules.steps),
-				el("h3", "", t("controls")), list(rules.controls),
-				el("h3", "", t("level")), list(LEVELS.map((level) => t(level) + ": " + local(definition.levels[level]))));
+			const levels = el("ul", "level-list");
+			for (const level of LEVELS) {
+				const item = el("li");
+				item.append(levelIcon(level, false), t(level) + ": " + local(definition.levels[level]));
+				levels.append(item);
+			}
+			const more = el("details");
+			more.append(el("summary", "", t("moreRules")));
+			if (rules.steps.length > 3) {
+				more.append(list(rules.steps.slice(3)));
+			}
+			more.append(el("h3", "", t("controls")), list(rules.controls), el("h3", "", t("level")), levels);
 			const optionHelp = options.filter((option) => option.help).map((option) => local(option.label) + ": " + local(option.help));
 			if (optionHelp.length > 0) {
-				rulesDialog.append(el("h3", "", t("options")), list(optionHelp));
+				more.append(el("h3", "", t("options")), list(optionHelp));
 			}
+			rulesDialog.append(
+				el("h2", "", t("howTo", local(gameInfo.name))),
+				gamePreview(gameInfo),
+				el("h3", "", t("goal")), el("p", "", rules.goal),
+				el("h3", "", t("steps")), list(rules.steps.slice(0, 3)),
+				more);
+			const start = button("button", t("start"), () => rulesDialog.close());
+			start.autofocus = true;
 			const actions = el("div", "dialog-actions");
-			actions.append(button("button", t("start"), () => rulesDialog.close()));
+			actions.append(start);
 			rulesDialog.append(actions);
 		}
 
@@ -610,8 +656,10 @@
 				setTheme(value);
 				fillSettings();
 			}, t("theme")));
+			const done = button("button", t("done"), () => settingsDialog.close());
+			done.autofocus = true;
 			const actions = el("div", "dialog-actions");
-			actions.append(button("button", t("done"), () => settingsDialog.close()));
+			actions.append(done);
 			settingsDialog.append(el("h3", "", t("general")), languageRow, themeRow, actions);
 		}
 
@@ -698,8 +746,10 @@
 			}
 			const home = el("a", "button secondary", t("allGames"));
 			home.href = root + "index.html";
+			const again = button("button", t("newGame"), () => startNew());
+			again.autofocus = true;
 			const actions = el("div", "dialog-actions");
-			actions.append(button("button", t("newGame"), () => startNew()), home);
+			actions.append(again, home);
 			endDialog.append(stats, actions);
 			endDialog.showModal();
 		}
@@ -845,6 +895,7 @@
 	function render() {
 		document.documentElement.lang = language;
 		if (!gameInfo) {
+			document.title = t("pageTitle");
 			renderHome();
 			return;
 		}
