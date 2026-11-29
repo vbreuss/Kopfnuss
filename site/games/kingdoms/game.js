@@ -4,6 +4,7 @@
 	const EMPTY = 0;
 	const MARK = 1;
 	const CROWN = 2;
+	const CROWN_SVG = '<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17.5 2.5 8l5.5 4.5L12 5.5l4 7 5.5-4.5-1 9.5z"/><rect x="3.5" y="19" width="17" height="2.5" rx="1.2"/><circle cx="2.5" cy="7.5" r="1.8"/><circle cx="12" cy="4.5" r="1.8"/><circle cx="21.5" cy="7.5" r="1.8"/></svg>';
 	const STRINGS = {
 		de: {
 			crowns: "Kronen",
@@ -173,7 +174,11 @@
 	function update() {
 		const { count, conflicting } = conflicts();
 		cellElements.forEach((cell, index) => {
-			cell.textContent = cells[index] === CROWN ? "👑" : cells[index] === MARK ? "×" : "";
+			if (cells[index] === CROWN) {
+				cell.innerHTML = CROWN_SVG;
+			} else {
+				cell.textContent = cells[index] === MARK ? "×" : "";
+			}
 			cell.classList.toggle("mark", cells[index] === MARK);
 			cell.classList.toggle("conflict", conflicting.has(index));
 		});
