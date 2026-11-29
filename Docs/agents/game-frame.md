@@ -37,7 +37,7 @@ On a 390 × 640 phone, board, tools and input should fit without scrolling, and 
 - Cell states use the shared tokens everywhere: `--ok` right, `--near` almost or elsewhere, `--miss` not in it, `--bad` error or conflict.
 - The icon in `games.js` is inner SVG markup for a `0 0 40 40` view box, drawn in white on the game color. No emoji icons.
 - The preview in `games.js` is inner SVG markup for a `0 0 160 90` view box: a tiny board in a typical moment of play, shown at the top of the start page tile on a light tint of the game color. Use the classes `cell`, `ink`, `frame`, `mark`, `on`, `pick`, `line`, `dot`, `dot-text`, `block`, `block-text`, `ok`, `near` and `miss` instead of fixed colors, so it works in light and dark.
-- Difficulty is shown as one, two or three walnuts: in the level switch (nuts only, the level name is its label and tooltip, and the name appears next to the switch for a moment when the level changes), in the rules next to each level's description, and on the start page tile for the level played last.
+- Difficulty is shown as one, two or three walnuts: in the level switch (after the label "Schwierigkeit", three walnuts like on the start page tile, as many filled as the level is hard; each walnut is a button, the level name is its label and tooltip, and the name appears next to the switch for a moment when the level changes), in the rules next to each level's description, and on the start page tile for the level played last.
 - Light theme is the default; dark and auto can be chosen in ⚙. Check both.
 
 ## Registering a game

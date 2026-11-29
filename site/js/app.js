@@ -586,16 +586,23 @@
 			levelLine.innerHTML = "";
 			const status = el("span", "status");
 			status.append(progressElement, timerElement);
-			const levels = segmented(LEVELS.map((level) => [level, ""]), current.level, chooseLevel, t("level"));
-			levels.querySelectorAll("button").forEach((item, i) => {
-				const icon = levelIcon(LEVELS[i], false);
-				icon.setAttribute("aria-hidden", "true");
-				item.append(icon);
+			const levels = levelIcon(current.level, true);
+			levels.classList.add("level-switch");
+			levels.setAttribute("role", "group");
+			levels.setAttribute("aria-label", t("level"));
+			[...levels.children].forEach((nut, i) => {
+				const item = button("", undefined, () => chooseLevel(LEVELS[i]));
+				nut.setAttribute("aria-hidden", "true");
+				item.append(nut);
 				item.setAttribute("aria-label", t(LEVELS[i]));
+				item.setAttribute("aria-pressed", String(LEVELS[i] === current.level));
 				item.title = t(LEVELS[i]);
+				levels.append(item);
 			});
 			const levelGroup = el("span", "level-group");
-			levelGroup.append(levels, levelHint);
+			const label = el("span", "level-label");
+			label.append(el("span", "level-name", t("level")), levelHint);
+			levelGroup.append(label, levels);
 			levelLine.append(levelGroup, status);
 		}
 
