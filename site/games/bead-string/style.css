@@ -25,6 +25,15 @@
 	transition: background 0.2s;
 }
 
+.cell.wall {
+	background: radial-gradient(circle, var(--muted) 10%, transparent 12%), var(--bg);
+	cursor: default;
+}
+
+.revealed .cell.wall {
+	background: transparent;
+}
+
 .cell.drafted {
 	background: color-mix(in srgb, var(--game) 25%, var(--surface));
 }

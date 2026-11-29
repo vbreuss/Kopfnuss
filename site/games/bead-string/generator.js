@@ -13,38 +13,6 @@ function chainDistance(size, a, b) {
 	return Math.abs(Math.floor(a / size) - Math.floor(b / size)) + Math.abs(a % size - b % size);
 }
 
-function chainSplit(size, colors, maxLength) {
-	const uncovered = new Set(colors.map((color, index) => color ? index : -1).filter((index) => index >= 0));
-	const free = (index, color) => chainNeighbors(size, index).filter((n) => uncovered.has(n) && colors[n] === color);
-	const chains = [];
-	while (uncovered.size > 0) {
-		let start = -1;
-		let fewest = Infinity;
-		for (const index of uncovered) {
-			const count = free(index, colors[index]).length + Math.random() * 0.5;
-			if (count < fewest) {
-				fewest = count;
-				start = index;
-			}
-		}
-		const color = colors[start];
-		const target = 1 + Math.floor(Math.random() * maxLength);
-		const path = [start];
-		uncovered.delete(start);
-		while (path.length < target) {
-			const options = free(path[path.length - 1], color);
-			if (options.length === 0) {
-				break;
-			}
-			options.sort((a, b) => free(a, color).length - free(b, color).length + (Math.random() - 0.5));
-			path.push(options[0]);
-			uncovered.delete(options[0]);
-		}
-		chains.push(path);
-	}
-	return chains;
-}
-
 function chainClues(chains, colors) {
 	const clues = [];
 	for (const chain of chains) {
@@ -57,11 +25,14 @@ function chainClues(chains, colors) {
 	return clues;
 }
 
-function chainPaths(size, from, to, length, blocked) {
+function chainPaths(size, from, to, length, blocked, cap) {
 	const paths = [];
 	const path = [from];
 	const used = new Set([from]);
 	function walk(current) {
+		if (paths.length > cap) {
+			return;
+		}
 		const remaining = length - path.length;
 		if (remaining === 0) {
 			if (current === to) {
@@ -85,35 +56,44 @@ function chainPaths(size, from, to, length, blocked) {
 		}
 	}
 	walk(from);
-	return paths;
+	return paths.length > cap ? null : paths;
 }
 
-function solveChains(size, clues, limit, nodeLimit) {
-	const numbered = new Set(clues.map((clue) => clue.cell));
+function solveChains(size, clues, walls, limit, nodeLimit) {
+	const blocked = new Set([...walls, ...clues.map((clue) => clue.cell)]);
 	const options = clues.map(() => []);
+	let tooMany = false;
 	clues.forEach((clue, i) => {
 		if (clue.value === 1) {
 			options[i].push({ partner: i, path: [clue.cell] });
 			return;
 		}
 		clues.forEach((other, j) => {
-			if (j <= i || other.value !== clue.value || other.color !== clue.color) {
+			if (tooMany || j <= i || other.value !== clue.value || other.color !== clue.color) {
 				return;
 			}
 			const distance = chainDistance(size, clue.cell, other.cell);
 			if (distance > clue.value - 1 || (clue.value - 1 - distance) % 2 !== 0) {
 				return;
 			}
-			for (const path of chainPaths(size, clue.cell, other.cell, clue.value, numbered)) {
+			const paths = chainPaths(size, clue.cell, other.cell, clue.value, blocked, 1000);
+			if (!paths) {
+				tooMany = true;
+				return;
+			}
+			for (const path of paths) {
 				options[i].push({ partner: j, path });
 				options[j].push({ partner: i, path });
 			}
 		});
 	});
+	if (tooMany) {
+		return { count: -1, solution: null };
+	}
 	const paired = new Array(clues.length).fill(false);
 	const used = new Set();
 	const chosen = [];
-	const solutions = [];
+	let solution = null;
 	let count = 0;
 	let nodes = 0;
 	function fits(option) {
@@ -140,7 +120,7 @@ function solveChains(size, clues, limit, nodeLimit) {
 		}
 		if (best < 0) {
 			count++;
-			solutions.push(chosen.map((option) => option.path));
+			solution = solution || chosen.map((option) => option.path);
 			return count >= limit;
 		}
 		for (const option of bestOptions) {
@@ -160,35 +140,75 @@ function solveChains(size, clues, limit, nodeLimit) {
 		return false;
 	}
 	search();
-	return { count: nodes > nodeLimit ? -1 : count, solution: solutions[0] || null, solutions };
+	return { count: nodes > nodeLimit ? -1 : count, solution };
 }
 
-function chainKey(chain) {
-	const forward = chain.join(",");
-	const backward = [...chain].reverse().join(",");
-	return forward < backward ? forward : backward;
+function chainUnique(size, chains, colors, walls) {
+	return solveChains(size, chainClues(chains, colors), walls, 2, 3000).count === 1;
 }
 
-function generateChains(size, colors, maxLength, attempts) {
-	for (let attempt = 0; attempt < attempts; attempt++) {
-		let chains = chainSplit(size, colors, maxLength);
-		for (let repair = 0; repair < chains.length + size * size; repair++) {
-			const clues = chainClues(chains, colors);
-			const result = solveChains(size, clues, 2, 20000);
-			if (result.count === 1) {
-				return { chains, clues };
+function chainScore(chains) {
+	return chains.reduce((sum, chain) => sum + ([0, 12, 6, 2][chain.length] || 1), 0);
+}
+
+function chainMoves(size, colors, chains, maxLength) {
+	const ends = new Map();
+	chains.forEach((chain, c) => {
+		ends.set(chain[0], c);
+		ends.set(chain[chain.length - 1], c);
+	});
+	const moves = [];
+	for (const [cell, a] of ends) {
+		for (const next of chainNeighbors(size, cell)) {
+			const b = ends.get(next);
+			if (b === undefined || b === a || colors[next] !== colors[cell]) {
+				continue;
 			}
-			if (result.count < 1) {
-				break;
+			const first = chains[a][0] === cell ? [...chains[a]].reverse() : chains[a];
+			const second = chains[b][0] === next ? chains[b] : [...chains[b]].reverse();
+			if (b > a && first.length + second.length <= maxLength) {
+				moves.push([first.concat(second)]);
 			}
-			const intended = new Set(chains.map(chainKey));
-			const other = result.solutions.find((solution) => solution.some((path) => !intended.has(chainKey(path))));
-			const routes = new Set(other.map(chainKey));
-			const ambiguous = chains.filter((chain) => !routes.has(chainKey(chain)));
-			const chain = ambiguous[Math.floor(Math.random() * ambiguous.length)];
-			const cut = 1 + Math.floor(Math.random() * (chain.length - 1));
-			chains = chains.filter((c) => c !== chain).concat([chain.slice(0, cut), chain.slice(cut)]);
+			if (second.length > 1 && first.length < maxLength) {
+				moves.push([first.concat(second[0]), second.slice(1)]);
+			}
 		}
 	}
-	return null;
+	return moves;
+}
+
+function generateChains(size, colors, maxLength, budget) {
+	const start = Date.now();
+	const background = colors.flatMap((color, index) => color ? [] : [index]);
+	const walls = new Set(background);
+	let chains = colors.flatMap((color, index) => color ? [[index]] : []);
+	let score = chainScore(chains);
+	let stale = 0;
+	while (stale < 100 && Date.now() < start + budget * 0.7) {
+		const moves = chainMoves(size, colors, chains, maxLength);
+		if (moves.length === 0) {
+			break;
+		}
+		const move = moves[Math.floor(Math.random() * moves.length)];
+		const cells = new Set(move.flat());
+		const next = chains.filter((chain) => !cells.has(chain[0])).concat(move);
+		const nextScore = chainScore(next);
+		if (nextScore <= score && chainUnique(size, next, colors, walls)) {
+			stale = nextScore < score ? 0 : stale + 1;
+			chains = next;
+			score = nextScore;
+		} else {
+			stale++;
+		}
+	}
+	for (const cell of background.sort(() => Math.random() - 0.5)) {
+		if (Date.now() > start + budget) {
+			break;
+		}
+		walls.delete(cell);
+		if (!chainUnique(size, chains, colors, walls)) {
+			walls.add(cell);
+		}
+	}
+	return { chains, clues: chainClues(chains, colors), walls: [...walls] };
 }
