@@ -16,7 +16,7 @@
 			logic: "Logik",
 			new: "Neu",
 			running: "Läuft",
-			solvedToday: "Heute gelöst ✓",
+			solvedToday: "Heute gelöst",
 			soon: "Bald",
 			last: "Zuletzt: {0}",
 			footer: "Ohne Werbung, ohne Anmeldung. Dein Spielstand bleibt auf deinem Gerät.",
@@ -66,7 +66,7 @@
 			logic: "Logic",
 			new: "New",
 			running: "In progress",
-			solvedToday: "Solved today ✓",
+			solvedToday: "Solved today",
 			soon: "Soon",
 			last: "Last: {0}",
 			footer: "No ads, no sign-up. Your progress stays on your device.",
@@ -342,7 +342,12 @@
 				: running ? "running"
 					: stats.played ? null : "new";
 		if (badge) {
-			tile.append(el("span", "badge " + badge, t(badge)));
+			const label = el("span", "badge " + badge, badge === "solvedToday" ? "✓" : t(badge));
+			if (badge === "solvedToday") {
+				label.setAttribute("aria-label", t(badge));
+				label.title = t(badge);
+			}
+			tile.append(label);
 		}
 		return tile;
 	}
