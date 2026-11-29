@@ -40,6 +40,7 @@
 		+ '<path d="M32 3L60 12L32 21L4 12Z" fill="#1d2742" stroke="#1d2742" stroke-width="2" stroke-linejoin="round"/>'
 		+ '<path d="M32 12L51 15V25" fill="none" stroke="#ffc93c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 24H53L54 30H48Z" fill="#ffc93c"/></g>'
 		+ "</svg>";
+	const MEDAL = '<svg class="end-medal" viewBox="0 0 40 56" aria-hidden="true"><path class="strap" d="M12 0h7l-3 22h-6z"/><path class="strap other" d="M21 0h7l2 22h-6z"/><circle class="disc" cx="20" cy="38" r="15"/><circle class="ring" cx="20" cy="38" r="10.5"/><g class="bulb" transform="translate(12 30) scale(0.66)">' + TOOLS.hint + "</g></svg>";
 	const FLAME = '<svg viewBox="0 0 24 28" aria-hidden="true"><path class="flame-outer" d="M12 1C14 7 21 10 21 18A9 9 0 0 1 3 18C3 13 6 11 7 7C9 10 10 11 11 11C11 7 10 4 12 1Z"/><path class="flame-inner" d="M12 13C13 16 16 17 16 20A4 4 0 0 1 8 20C8 18 9 17 10 15C11 17 12 17 12 13Z"/></svg>';
 	const STRINGS = {
 		de: {
@@ -1031,20 +1032,24 @@
 			const heading = el("h2", "", result.won ? cheers[Math.floor(Math.random() * cheers.length)] : t("lost"));
 			const subtitle = el("p", "end-subtitle", local(gameInfo.name) + " · " + t(current.level));
 			const nuts = [];
+			const award = el("div", "end-award");
+			const gold = result.won && tools.includes("hint") && current.hints === 0;
 			if (result.won) {
-				const count = LEVELS.indexOf(current.level) + 1;
-				const gold = tools.includes("hint") && current.hints === 0;
 				const row = el("span", "end-nuts");
-				for (let i = 0; i < count + (gold ? 1 : 0); i++) {
-					const item = el("span", i === count ? "gold" : "");
+				for (let i = 0; i <= LEVELS.indexOf(current.level); i++) {
+					const item = el("span");
 					item.innerHTML = '<svg viewBox="0 0 16 16">' + WALNUT + "</svg>";
 					nuts.push(item);
 					row.append(item);
 				}
 				subtitle.append(row);
-				if (gold) {
-					subtitle.append(t("noHints"));
-				}
+			}
+			if (gold) {
+				const ribbon = el("div", "end-ribbon");
+				ribbon.append(el("span", "", "★ " + t("noHints") + " ★"));
+				award.insertAdjacentHTML("beforeend", MEDAL);
+				award.append(ribbon);
+				endDialog.append(award);
 			}
 			endDialog.append(nut, heading, subtitle);
 			if (result.solution) {
@@ -1155,6 +1160,15 @@
 				}
 			}));
 			at += nuts.length * 220;
+			if (gold) {
+				later(at, () => {
+					award.classList.add("show");
+					if (!calm) {
+						jingle([784, 1047]);
+					}
+				});
+				at += 600;
+			}
 			later(at, () => {
 				streakItem.classList.add("show");
 				if (!grew || calm) {

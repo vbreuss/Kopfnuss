@@ -241,6 +241,21 @@ test.describe("pointer and timing", () => {
 		});
 	}
 
+	for (const hints of [0, 1]) {
+		test(`frame: the end card shows one walnut per level and ${hints ? "no" : "a"} no-hints ribbon after ${hints} hints`, async ({ page }) => {
+			const snake = [0, 1, 2, 3, 4, 9, 8, 7, 6, 5, 10, 11, 12, 13, 14, 19, 18, 17, 16, 15, 20, 21, 22, 23, 24];
+			await open(page, "/games/zigzag/index.html", "de", {
+				"kopfnuss.zigzag.settings": settings("hard"),
+				"kopfnuss.zigzag.game": { ...savedGame("hard", {}, { puzzle: { size: 5, path: snake, checkpoints: { 0: 1, 24: 2 }, count: 2, walls: [] }, path: snake.slice(0, 24) }), hints },
+			});
+			await page.locator("[data-zone=board] .cell").nth(24).click();
+
+			await expect(page.locator(".end-card")).toBeVisible();
+			await expect(page.locator(".end-nuts > span"), "the walnuts show only the level, not the no-hints award").toHaveCount(3);
+			await expect(page.locator(".end-ribbon")).toHaveCount(hints ? 0 : 1);
+		});
+	}
+
 	test("zigzag: a tap two cells ahead of the line end draws up to it", async ({ page }) => {
 		const snake = [0, 1, 2, 3, 4, 9, 8, 7, 6, 5, 10, 11, 12, 13, 14, 19, 18, 17, 16, 15, 20, 21, 22, 23, 24];
 		await open(page, "/games/zigzag/index.html", "de", {

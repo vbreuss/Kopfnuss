@@ -1179,10 +1179,6 @@ dialog summary {
 	fill: var(--brand);
 }
 
-.end-nuts .gold svg {
-	fill: var(--sun);
-}
-
 .end-nuts .seam {
 	fill: none;
 	stroke: var(--surface);
@@ -1192,6 +1188,83 @@ dialog summary {
 
 .end-nuts .on {
 	animation: plop 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.end-ribbon {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: 25px 25px 0 0;
+	pointer-events: none;
+}
+
+.end-ribbon span {
+	position: absolute;
+	top: 24px;
+	right: -48px;
+	width: 190px;
+	padding: 4px 0;
+	background: var(--sun);
+	color: var(--ink);
+	font-size: 0.75rem;
+	font-weight: 900;
+	letter-spacing: 0.08em;
+	text-align: center;
+	text-transform: uppercase;
+	box-shadow: 0 3px 8px -4px rgba(0, 0, 0, 0.4);
+	transform: rotate(40deg) translateX(130%);
+	transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.end-award.show .end-ribbon span {
+	transform: rotate(40deg);
+}
+
+.end-medal {
+	position: absolute;
+	top: 60px;
+	right: 10px;
+	width: 28px;
+	height: 40px;
+	opacity: 0;
+	transform: translateY(-34px);
+	transform-origin: 50% 0;
+	transition: opacity 0.1s 0.45s, transform 0.6s 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+	pointer-events: none;
+}
+
+.end-award.show .end-medal {
+	opacity: 1;
+	transform: rotate(6deg);
+}
+
+.end-medal .strap {
+	fill: var(--blue);
+}
+
+.end-medal .strap.other {
+	fill: var(--red);
+}
+
+.end-medal .disc {
+	fill: var(--sun);
+	stroke: var(--brand);
+	stroke-width: 2.5;
+}
+
+.end-medal .ring {
+	fill: none;
+	stroke: var(--surface);
+	stroke-width: 1.5;
+	opacity: 0.6;
+}
+
+.end-medal .bulb {
+	fill: var(--surface);
+	stroke: var(--ink);
+	stroke-width: 2.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 .end-nut {
