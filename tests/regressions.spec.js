@@ -483,6 +483,27 @@ test("bead-string: every picture of every level gets a puzzle with exactly one s
 	}
 });
 
+test("lights-off: following only the hints switches every light off", async ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const lights = {};
+	const generateLights = evaluate("games/lights-off/generator.js", "generateLights", lights);
+	for (const [size, presses] of [[4, 5], [5, 8], [6, 12]]) {
+		for (let game = 0; game < 50; game++) {
+			const state = generateLights(size, presses).lights;
+			let hints = 0;
+			while (state.some(Boolean)) {
+				const { index, reason } = lights.lightsHint(size, state);
+				if (reason === "chase") {
+					expect(state[index - size], "a chase hint must switch off the light above it").toBe(true);
+				}
+				lights.lightsToggle(size, state, index);
+				hints++;
+				expect(hints, `${size}×${size} must be solved by hints`).toBeLessThan(size * size * (size + 1));
+			}
+		}
+	}
+});
+
 test.describe("390 × 640 phone", () => {
 	test.skip(({ isMobile }) => !isMobile, "phone layout");
 	test.use({ viewport: { width: 390, height: 640 } });

@@ -5,11 +5,15 @@
 			lightsOn: "Lichter an",
 			moves: "Züge",
 			hints: "Tipps",
+			chase: "Über diesem Feld war ein Licht an. Ein Tipp direkt darunter schaltet es aus, ohne die Reihen darüber zu ändern.",
+			top: "Nur unten leuchtet es noch. Das löst ein Tipp in der obersten Reihe; danach wieder von oben nach unten ausschalten.",
 		},
 		en: {
 			lightsOn: "lights on",
 			moves: "Moves",
 			hints: "Hints",
+			chase: "A light above this one was on. A tap right below it switches it off without changing the rows above.",
+			top: "Only the bottom row is lit. A tap in the top row solves that; then switch off from top to bottom again.",
 		},
 	};
 	const RULES = {
@@ -24,7 +28,7 @@
 			controls: [
 				"Tippe auf ein Licht, um es und seine Nachbarn umzuschalten.",
 				"Zurück nimmt den letzten Zug zurück, Von vorne stellt den Anfang wieder her.",
-				"Tipp schaltet ein Licht, das zur Lösung gehört.",
+				"Tipp macht den nächsten Zug von oben nach unten vor und erklärt ihn.",
 			],
 		},
 		en: {
@@ -38,7 +42,7 @@
 			controls: [
 				"Tap a light to switch it and its neighbors.",
 				"Undo takes back the last move, Start over restores the beginning.",
-				"Hint switches a light that is part of the solution.",
+				"Hint makes the next move, working from top to bottom, and explains it.",
 			],
 		},
 	};
@@ -113,16 +117,15 @@
 	}
 
 	function giveHint() {
-		const needed = puzzle.solution.map((value, index) => value !== pressed[index] ? index : -1).filter((index) => index >= 0);
-		if (needed.length === 0) {
-			return;
-		}
-		const index = needed[Math.floor(Math.random() * needed.length)];
+		const { index, reason } = lightsHint(puzzle.size, lights);
 		const changed = press(index);
 		hints++;
 		save();
 		update();
 		frame.pulse(changed.map((cell) => cellElements[cell]));
+		if (!solved) {
+			frame.message(text(reason));
+		}
 	}
 
 	boardElement.addEventListener("click", (event) => {

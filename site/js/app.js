@@ -1148,7 +1148,7 @@
 				clearTimeout(toastTimeout);
 				toast.textContent = text;
 				toast.hidden = false;
-				toastTimeout = setTimeout(() => toast.hidden = true, 2000);
+				toastTimeout = setTimeout(() => toast.hidden = true, Math.max(2000, text.length * 50));
 			},
 			pulse(cells) {
 				wave(cells);
