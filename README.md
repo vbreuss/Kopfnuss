@@ -16,5 +16,4 @@ Open `site/index.html` in a browser.
 ## Adding a game
 
 1. Add an entry to `site/js/games.js`.
-2. Add its texts to `site/js/app.js`, if it needs any beyond the name and description.
-3. Create `site/games/<id>/index.html`, based on an existing game page.
+2. Create `site/games/<id>/index.html`, based on an existing game page. Texts used only by the game live in its own folder.
