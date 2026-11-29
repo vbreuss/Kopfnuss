@@ -1934,6 +1934,45 @@ function nonogramLineOptions(clue, known) {
 }
 
 /**
+ * For each block of the clue, whether the known cells leave it only one place and it is fully filled there.
+ */
+function nonogramSettledBlocks(clue, known) {
+	const length = known.length;
+	function fitter(blocks, cells) {
+		const memo = new Map();
+		return function fits(block, start) {
+			const key = block * (length + 2) + start;
+			if (!memo.has(key)) {
+				let result = block === blocks.length && !cells.slice(start).includes(true);
+				for (let at = start; block < blocks.length && at + blocks[block] <= length; at++) {
+					if (at > start && cells[at - 1] === true) {
+						break;
+					}
+					if (!cells.slice(at, at + blocks[block]).includes(false) && cells[at + blocks[block]] !== true && fits(block + 1, at + blocks[block] + 1)) {
+						result = true;
+						break;
+					}
+				}
+				memo.set(key, result);
+			}
+			return memo.get(key);
+		};
+	}
+	const after = fitter(clue, known);
+	const before = fitter([...clue].reverse(), [...known].reverse());
+	return clue.map((run, block) => {
+		const starts = [];
+		for (let at = 0; at + run <= length; at++) {
+			if (!known.slice(at, at + run).includes(false) && known[at - 1] !== true && known[at + run] !== true
+				&& after(block + 1, at + run + 1) && before(clue.length - block, length - at + 1)) {
+				starts.push(at);
+			}
+		}
+		return starts.length === 1 && known.slice(starts[0], starts[0] + run).every((value) => value === true);
+	});
+}
+
+/**
  * Finds one cell that follows from a single row or column, where known is true for filled, false for crossed and null for open.
  * Simple reasons come first: a 0, a line whose blocks are all there, then cells every placement of the blocks fills or leaves empty.
  */

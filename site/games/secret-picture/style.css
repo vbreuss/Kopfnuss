@@ -1,10 +1,14 @@
 .nonogram {
-	overflow: auto;
+	overflow: hidden;
 	overscroll-behavior: contain;
 	scrollbar-width: thin;
 	touch-action: none;
 	user-select: none;
 	-webkit-user-select: none;
+}
+
+.nonogram.zoomed {
+	overflow: auto;
 }
 
 .nonogram-grid {
