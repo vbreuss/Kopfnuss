@@ -317,6 +317,24 @@ test("word-grid: every hard game has all ten words", async ({ page }) => {
 	}
 });
 
+test("bead-string: every picture of every level gets a puzzle with exactly one solution", async ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const chains = {};
+	const generateChains = evaluate("games/bead-string/generator.js", "generateChains", chains);
+	const maxLengths = { easy: 3, medium: 4, hard: 5 };
+	for (const [level, maxLength] of Object.entries(maxLengths)) {
+		for (const picture of PICTURES[level]) {
+			const size = picture.rows.length;
+			const colors = picture.rows.join("").split("").map((c) => c === "." ? null : c);
+			const puzzle = generateChains(size, colors, maxLength, 30);
+			expect(puzzle, `${level} ${picture.id} must get a puzzle`).not.toBeNull();
+			expect(chains.solveChains(size, puzzle.clues, 2, 20000).count, `${level} ${picture.id} must have one solution`).toBe(1);
+			expect(puzzle.chains.flat().sort((a, b) => a - b), `${level} ${picture.id} must cover the picture`).toEqual(colors.flatMap((color, index) => color ? [index] : []));
+			expect(Math.max(...puzzle.chains.map((chain) => chain.length))).toBeLessThanOrEqual(maxLength);
+		}
+	}
+});
+
 test.describe("390 × 640 phone", () => {
 	test.skip(({ isMobile }) => !isMobile, "phone layout");
 	test.use({ viewport: { width: 390, height: 640 } });
