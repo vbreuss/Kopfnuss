@@ -33,7 +33,7 @@
 				"Tippe ein Feld an, um es auszumalen, und noch einmal, um es zu löschen.",
 				"Stellst du den Schalter unten auf ×, setzt ein Tippen stattdessen ein × (sicher leer).",
 				"Zieh über Felder, um mehrere auf einmal zu ändern.",
-				"Tipp korrigiert ein falsches Feld.",
+				"Tipp löscht zuerst ein falsches Feld. Ist alles richtig, zeigt er ein Feld, das schon aus einer Zeile oder Spalte folgt, und lässt deren Zahlen aufleuchten.",
 			],
 		},
 		en: {
@@ -48,7 +48,7 @@
 				"Tap a cell to fill it and tap again to clear it.",
 				"Set the switch at the bottom to ×, and a tap sets an × (surely empty) instead.",
 				"Drag across cells to change several at once.",
-				"Hint fixes one wrong cell.",
+				"Hint first clears a wrong cell. If everything is right, it shows a cell that already follows from one row or column and makes its numbers light up.",
 			],
 		},
 	};
@@ -227,20 +227,68 @@
 		});
 	}
 
+	function lineOptions(clue, known) {
+		const length = known.length;
+		const canFill = new Array(length).fill(false);
+		const canEmpty = new Array(length).fill(false);
+		const line = new Array(length).fill(false);
+		function place(block, start) {
+			if (block === clue.length) {
+				if (known.slice(start).includes(true)) {
+					return;
+				}
+				line.forEach((filled, i) => filled ? canFill[i] = true : canEmpty[i] = true);
+				return;
+			}
+			const run = clue[block];
+			for (let at = start; at + run <= length; at++) {
+				if (at > start && known[at - 1] === true) {
+					break;
+				}
+				if (known.slice(at, at + run).includes(false) || known[at + run] === true) {
+					continue;
+				}
+				line.fill(true, at, at + run);
+				place(block + 1, at + run + 1);
+				line.fill(false, at, at + run);
+			}
+		}
+		place(0, 0);
+		return { canFill, canEmpty };
+	}
+
+	function deductions() {
+		const known = cells.map((state) => state === FILLED ? true : state === CROSS ? false : null);
+		const lines = [
+			...rowClueElements.map((element, r) => ({ element, indexes: [...Array(size).keys()].map((c) => r * size + c) })),
+			...colClueElements.map((element, c) => ({ element, indexes: [...Array(size).keys()].map((r) => r * size + c) })),
+		];
+		return lines.flatMap(({ element, indexes }) => {
+			const clue = runs(indexes.map((index) => solution[index]));
+			const { canFill, canEmpty } = lineOptions(clue, indexes.map((index) => known[index]));
+			return indexes
+				.map((index, i) => ({ index, element, fix: known[index] !== null ? null : !canEmpty[i] ? FILLED : !canFill[i] ? CROSS : null }))
+				.filter((entry) => entry.fix !== null);
+		});
+	}
+
 	function giveHint() {
-		const wrong = cells
-			.map((state, index) => ({ index, fix: solution[index] ? (state === FILLED ? null : FILLED) : (state === FILLED ? CROSS : null) }))
+		const mistakes = cells
+			.map((state, index) => ({ index, fix: state === FILLED && !solution[index] || state === CROSS && solution[index] ? EMPTY : null }))
 			.filter((entry) => entry.fix !== null);
-		if (wrong.length === 0) {
+		const found = mistakes.length > 0 ? [] : deductions();
+		const fills = found.filter((entry) => entry.fix === FILLED);
+		const candidates = mistakes.length > 0 ? mistakes : fills.length > 0 ? fills : found;
+		if (candidates.length === 0) {
 			return;
 		}
-		const { index, fix } = wrong[Math.floor(Math.random() * wrong.length)];
+		const { index, fix, element } = candidates[Math.floor(Math.random() * candidates.length)];
 		history.push([...cells]);
 		cells[index] = fix;
 		hints++;
 		save();
 		update();
-		frame.pulse([cellElements[index]]);
+		frame.pulse(element ? [cellElements[index], element] : [cellElements[index]]);
 	}
 
 	function renderMode() {
