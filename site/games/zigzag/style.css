@@ -2,7 +2,7 @@
 	position: relative;
 	display: grid;
 	grid-template-columns: repeat(var(--size), 1fr);
-	width: min(100%, 480px);
+	width: min(100%, 480px, max(280px, calc(100svh - 260px)));
 	container-type: inline-size;
 	border: 2px solid var(--border);
 	border-radius: var(--radius);
@@ -24,7 +24,7 @@
 }
 
 .cell.visited {
-	background: color-mix(in srgb, var(--accent) 22%, transparent);
+	background: color-mix(in srgb, var(--game) 22%, transparent);
 }
 
 .line {
@@ -37,7 +37,7 @@
 
 .line polyline {
 	fill: none;
-	stroke: var(--accent);
+	stroke: var(--game);
 	stroke-width: 0.32;
 	stroke-linecap: round;
 	stroke-linejoin: round;
@@ -55,5 +55,5 @@
 	background: var(--text);
 	color: var(--bg);
 	font-size: calc(100cqw / var(--size) * 0.32);
-	font-weight: 800;
+	font-weight: 900;
 }

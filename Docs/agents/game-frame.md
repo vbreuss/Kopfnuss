@@ -1,0 +1,104 @@
+# The game frame
+
+Every game in Kopfnuss looks and behaves the same way. A child who has learned one game already knows where the rules, the difficulty and "Neues Spiel" are in the next one. `site/js/app.js` implements this frame; a game only draws its board and tells the frame what happened.
+
+## The screen
+
+From top to bottom, always in this order. A game may leave out the optional zones, but never moves them.
+
+1. **Game bar** (frame): back to the start page, game name, then always the same three buttons: **?** rules, **⚙** settings, **↻** new game.
+2. **Level and progress** (frame): Leicht, Mittel, Schwer as a switch, then the progress text from the game and the timer.
+3. **Board** (game): `data-zone="board"`. Short messages appear as a toast at its top edge.
+4. **Tools** (frame, optional): buttons in the fixed order undo, notes, reset, hint. A game declares which ones it uses.
+5. **Input** (game, optional): `data-zone="input"`, for example a letter keyboard or a number pad, always at the bottom.
+6. **Side panel** (game, optional): `data-zone="side"`, for example a word list. Right of the board from 900 px, below it on phones.
+
+On a 390 × 640 phone, board, tools and input should fit without scrolling. Size boards with `min(100%, <max>, <height-based limit>)`, as the existing games do.
+
+## Interaction rules
+
+- **Difficulty**: exactly three levels, `easy`, `medium`, `hard`. A level changes the size or the amount of help, never the rules. New players start on `easy`; the last chosen level is stored per game.
+- **New game and level changes** during a running game ask first, inside the game bar. Never use `alert`, `confirm` or `prompt`.
+- **Options** (for example Streng, Thema) live in ⚙ and apply from the next game on.
+- **Rules** open automatically on the first visit to a game, then only on **?** (or the `?` key). They always have the same parts: goal, steps, controls, levels, options.
+- **Saving**: the game saves after every move. A reload or a visit to the start page continues the same game.
+- **Timer**: always shown. It runs while the page is visible and the rules are closed.
+- **Messages**: short hints (for example "Dieses Wort kenne ich nicht") go through `frame.message`. Never put help text or status boxes on the page.
+- **End**: every game ends through `frame.finish`. The frame plays the board wave and confetti on a win, then shows the end card with time, the game's own number and the streak. A lost game shows the solution instead of confetti.
+- **Small wins** during play (a found word, a finished row) use `frame.pulse` on the affected cells.
+- **Input families**: word guessing uses an on-screen keyboard plus the physical keyboard; grid filling uses tap a cell, then a number pad or tap to cycle; search and draw games use drag, plus tap start and end as an alternative.
+
+## Look
+
+- Colors come from tokens in `site/css/style.css`. Each game has its own color (`color` in `games.js`), available as `var(--game)` on its page, with `var(--on-color)` for text on it.
+- Cell states use the shared tokens everywhere: `--ok` right, `--near` almost or elsewhere, `--miss` not in it, `--bad` error or conflict.
+- The icon in `games.js` is inner SVG markup for a `0 0 40 40` view box, drawn in white on the game color. No emoji icons.
+- Light theme is the default; dark and auto can be chosen in ⚙. Check both.
+
+## Registering a game
+
+`game.js` is an IIFE that keeps its own state and ends with `Kopfnuss.registerGame`. The frame calls `start` right after the page loaded, so `frame` is already assigned when `start` runs.
+
+```js
+const frame = Kopfnuss.registerGame({
+	levels: {
+		easy: { de: "6×6", en: "6×6" },
+		medium: { de: "8×8", en: "8×8" },
+		hard: { de: "9×9", en: "9×9" },
+	},
+	options: [
+		{ id: "strict", type: "toggle", default: false, label: { de: "Streng", en: "Strict" }, help: { de: "…", en: "…" } },
+		{ id: "theme", type: "select", default: "random", label: { de: "Thema", en: "Theme" }, choices: () => [{ value: "random", label: "…" }] },
+	],
+	tools: ["undo", "reset"],
+	rules: {
+		de: { goal: "…", steps: ["…"], controls: ["…"] },
+		en: { goal: "…", steps: ["…"], controls: ["…"] },
+	},
+	start(saved) {
+		// saved: the state last passed to frame.save, or null for a new game at frame.level with frame.options.
+		// Return false if the saved state can't be used (for example another language); the frame then starts a new game.
+	},
+	onTool(name) {},
+	onLanguage() {},
+});
+```
+
+| Member | Purpose |
+| --- | --- |
+| `levels` | Required. A short description of each level for the rules. |
+| `options` | Optional. Toggles and selects shown in ⚙. `help` is shown in the rules. |
+| `tools` | Optional. Any of `undo`, `notes`, `reset`, `hint`. |
+| `rules` | Required. Goal, steps and controls per language. |
+| `start(saved)` | Required. Builds a new game or restores a saved one. |
+| `onTool(name)` | Called when a tool button is pressed. |
+| `onLanguage()` | Called after the language changed. Re-emit the progress text, or call `frame.restart()` if the content depends on the language. |
+
+The returned `frame`:
+
+| Member | Purpose |
+| --- | --- |
+| `frame.level` | Level of the current game. |
+| `frame.options` | Options the current game was started with. |
+| `frame.save(state)` | Stores plain JSON state after a move. The first save marks the game as started, so ↻ asks first. |
+| `frame.progress(text)` | Sets the progress text, for example "3 / 8 Wörter". |
+| `frame.tool(name, enabled)` | Enables or disables a tool button. |
+| `frame.message(text)` | Shows a short toast. |
+| `frame.pulse(cells)` | Plays the small-win jump on the given elements. |
+| `frame.finish({ won, cells, columns, stats, solution })` | Ends the game. `cells` are the elements for the wave, in row-major order with `columns` for a diagonal wave, or in play order without. `stats` is a list of `[label, value]` shown between time and streak. `solution` is shown on a loss. |
+| `frame.restart()` | Starts a new game without asking. |
+
+## Storage
+
+All keys live in `localStorage` and stay on the device.
+
+| Key | Content |
+| --- | --- |
+| `kopfnuss.language` | `de` or `en` |
+| `kopfnuss.theme` | `light`, `dark` or `auto` |
+| `kopfnuss.streak` | `{ last, days }`: days in a row with at least one won game |
+| `kopfnuss.<id>.settings` | `{ difficulty, <options>, seenRules }` |
+| `kopfnuss.<id>.game` | The running game: `{ level, options, elapsed, savedAt, state }` |
+| `kopfnuss.<id>.stats` | `{ played, won, lastWon, best: { <level>: seconds } }` |
+
+The start page reads these keys for the "Weiterspielen" card (the most recently saved game) and the tile badges: Neu, Läuft, Heute gelöst, Bald.

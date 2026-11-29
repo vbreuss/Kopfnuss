@@ -9,23 +9,10 @@
 	<link rel="stylesheet" href="style.css">
 </head>
 <body data-root="../../" data-game="letter-soup">
-	<header class="site-header"></header>
 	<main>
-		<a class="back-link" href="../../index.html" data-i18n="back"></a>
-		<h1 data-game-name></h1>
-		<div class="controls">
-			<label><span data-text="theme"></span><select id="theme"></select></label>
-			<label><span data-text="difficulty"></span><select id="difficulty"></select></label>
-			<button class="button" id="new-game" type="button" data-text="newGame"></button>
-		</div>
-		<p class="help" data-text="help"></p>
-		<div class="board">
-			<div class="grid" id="grid"></div>
-			<div>
-				<p class="progress" id="progress"></p>
-				<ul class="word-list" id="word-list"></ul>
-				<p class="status" id="status" data-text="solved" hidden></p>
-			</div>
+		<div class="play">
+			<div class="grid" id="grid" data-zone="board"></div>
+			<ul class="word-list" id="word-list" data-zone="side"></ul>
 		</div>
 	</main>
 	<script src="../../js/games.js"></script>
