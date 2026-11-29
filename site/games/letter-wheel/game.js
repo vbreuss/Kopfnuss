@@ -12,6 +12,7 @@
 			shuffle: "Mischen",
 			check: "Prüfen",
 			longWord: "Langes Wort",
+			hintWord: "Gesuchtes Wort",
 		},
 		en: {
 			words: "words",
@@ -22,6 +23,7 @@
 			shuffle: "Shuffle",
 			check: "Check",
 			longWord: "Long word",
+			hintWord: "Word to find",
 		},
 	};
 	const RULES = {
@@ -39,7 +41,7 @@
 				"Oder tippe die Buchstaben nacheinander an und dann auf ✓ in der Mitte.",
 				"Solange kein Wort angefangen ist, mischt die Mitte die Buchstaben neu.",
 				"Mit der Tastatur: Buchstaben tippen, Eingabe zum Prüfen, Rücktaste zum Löschen.",
-				"Tipp verrät den nächsten Buchstaben des langen Wortes.",
+				"Tipp verrät den nächsten Buchstaben des langen Wortes. Ist es gefunden, zeigen die Kästchen bei einem Tipp den Anfang eines weiteren Wortes.",
 			],
 		},
 		en: {
@@ -56,7 +58,7 @@
 				"Or tap the letters one after another, then ✓ in the middle.",
 				"As long as no word is started, the middle shuffles the letters.",
 				"With a keyboard: type letters, Enter to check, Backspace to delete.",
-				"Hint reveals the next letter of the long word.",
+				"Hint reveals the next letter of the long word. Once it is found, a hint shows the start of another word in the boxes.",
 			],
 		},
 	};
@@ -72,6 +74,8 @@
 	let letters = [];
 	let found = [];
 	let revealed = 0;
+	let hintWord = null;
+	let hintShown = 0;
 	let hints = 0;
 	let current = [];
 	let dragging = false;
@@ -138,6 +142,8 @@
 			}
 			puzzle = parse(entry);
 			({ letters, found, revealed, hints } = saved);
+			hintWord = saved.hintWord || null;
+			hintShown = saved.hintShown || 0;
 		} else {
 			const recent = readRecent();
 			const fresh = entries.filter((entry) => !recent.includes(entry.split(":")[0]));
@@ -147,6 +153,8 @@
 			letters = scramble(puzzle.base);
 			found = [];
 			revealed = 0;
+			hintWord = null;
+			hintShown = 0;
 			hints = 0;
 		}
 		current = [];
@@ -156,7 +164,49 @@
 	}
 
 	function save() {
-		frame.save({ language: Kopfnuss.language, base: puzzle.base, letters, found, revealed, hints });
+		frame.save({ language: Kopfnuss.language, base: puzzle.base, letters, found, revealed, hintWord, hintShown, hints });
+	}
+
+	function knownWords() {
+		const language = Kopfnuss.language;
+		const themed = Object.values(WORDS[language]).flatMap((theme) => theme.words);
+		const answers = Object.values(CODEWORDS[language]).flat();
+		return new Set([...themed, ...answers].map((word) => word.toUpperCase()));
+	}
+
+	function pickHintWord() {
+		const missing = [...puzzle.words].filter((word) => word !== puzzle.base && !found.includes(word));
+		if (missing.length === 0) {
+			return null;
+		}
+		const known = knownWords();
+		const familiar = missing.filter((word) => known.has(word));
+		const shortest = Math.min(...missing.map((word) => word.length));
+		const pool = familiar.length > 0 ? familiar : missing.filter((word) => word.length === shortest);
+		return pool[Math.floor(Math.random() * pool.length)];
+	}
+
+	function giveHint() {
+		if (!found.includes(puzzle.base) && revealed < puzzle.base.length - 1) {
+			revealed++;
+			hints++;
+			save();
+			update();
+			frame.pulse([slotsElement.children[revealed - 1]]);
+			return;
+		}
+		if (!hintWord || found.includes(hintWord) || hintShown >= hintWord.length - 1) {
+			hintWord = pickHintWord();
+			hintShown = 0;
+		}
+		if (!hintWord) {
+			return;
+		}
+		hintShown++;
+		hints++;
+		save();
+		update();
+		frame.pulse([slotsElement.children[hintShown - 1]]);
 	}
 
 	function renderWheel() {
@@ -177,12 +227,14 @@
 
 	function renderSlots() {
 		slotsElement.innerHTML = "";
-		const done = found.includes(puzzle.base);
-		slotsElement.classList.toggle("done", done);
-		slotsElement.setAttribute("aria-label", text("longWord"));
-		[...puzzle.base].forEach((letter, index) => {
+		const longFound = found.includes(puzzle.base);
+		const word = !longFound ? puzzle.base : hintWord && !found.includes(hintWord) ? hintWord : "";
+		const shown = !longFound ? revealed : hintShown;
+		slotsElement.classList.toggle("hinting", longFound);
+		slotsElement.setAttribute("aria-label", longFound ? text("hintWord") : text("longWord"));
+		[...word].forEach((letter, index) => {
 			const slot = document.createElement("span");
-			slot.textContent = done || index < revealed ? letter : "";
+			slot.textContent = index < shown ? letter : "";
 			slotsElement.append(slot);
 		});
 	}
@@ -216,7 +268,7 @@
 		renderCurrent();
 		const count = found.length;
 		frame.progress(count + " / " + goal() + " " + text("words"));
-		frame.tool("hint", !solved && !found.includes(puzzle.base) && revealed < puzzle.base.length - 1);
+		frame.tool("hint", !solved);
 		const wasSolved = solved;
 		solved = found.includes(puzzle.base) && count >= goal();
 		if (solved && !wasSolved) {
@@ -377,13 +429,7 @@
 		tools: ["hint"],
 		rules: RULES,
 		start,
-		onTool() {
-			revealed++;
-			hints++;
-			save();
-			update();
-			frame.pulse([slotsElement.children[revealed - 1]]);
-		},
+		onTool: giveHint,
 		onLanguage() {
 			frame.restart();
 		},
