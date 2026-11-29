@@ -1,0 +1,293 @@
+(function () {
+	const LEVELS = { easy: { size: 7, islands: 8 }, medium: { size: 9, islands: 14 }, hard: { size: 11, islands: 20 } };
+	const SVG = "http://www.w3.org/2000/svg";
+	const STRINGS = {
+		de: {
+			islands: "Inseln",
+			hints: "Tipps",
+			crossing: "Brücken dürfen sich nicht kreuzen",
+		},
+		en: {
+			islands: "islands",
+			hints: "Hints",
+			crossing: "Bridges must not cross",
+		},
+	};
+	const RULES = {
+		de: {
+			goal: "Verbinde alle Inseln mit Brücken, so dass jede Insel so viele Brücken hat, wie ihre Zahl sagt.",
+			steps: [
+				"Brücken verlaufen gerade, waagrecht oder senkrecht, von Insel zu Insel.",
+				"Zwischen zwei Inseln gibt es höchstens zwei Brücken, und Brücken kreuzen sich nicht.",
+				"Am Ende müssen alle Inseln zusammenhängen.",
+				"Inseln mit der richtigen Zahl an Brücken färben sich ein, bei zu vielen werden sie rot.",
+			],
+			controls: [
+				"Zieh von einer Insel in eine Richtung, um dort eine Brücke zu bauen. Noch einmal ziehen baut eine zweite, ein drittes Mal entfernt beide.",
+				"Oder tippe zwei Inseln nacheinander an. Eine angetippte Insel zeigt ihre möglichen Brücken gestrichelt.",
+				"Tipp baut eine Brücke richtig.",
+			],
+		},
+		en: {
+			goal: "Connect all islands with bridges so that every island has as many bridges as its number says.",
+			steps: [
+				"Bridges run straight, across or down, from island to island.",
+				"There are at most two bridges between two islands, and bridges never cross.",
+				"In the end, all islands must be connected.",
+				"Islands with the right number of bridges light up, with too many they turn red.",
+			],
+			controls: [
+				"Drag from an island in a direction to build a bridge there. Drag again for a second one, a third time removes both.",
+				"Or tap two islands one after the other. A tapped island shows its possible bridges as dashed lines.",
+				"Hint builds one bridge correctly.",
+			],
+		},
+	};
+
+	const boardElement = document.getElementById("board");
+
+	let puzzle = null;
+	let crossings = [];
+	let values = [];
+	let history = [];
+	let hints = 0;
+	let selected = null;
+	let gesture = null;
+	let solved = false;
+	let bridgeLayer = null;
+	let optionLayer = null;
+	let islandElements = [];
+
+	function text(key) {
+		return STRINGS[Kopfnuss.language][key];
+	}
+
+	function element(tag, attributes) {
+		const node = document.createElementNS(SVG, tag);
+		for (const [name, value] of Object.entries(attributes)) {
+			node.setAttribute(name, value);
+		}
+		return node;
+	}
+
+	function start(saved) {
+		if (saved) {
+			({ puzzle, values, history, hints } = saved);
+		} else {
+			const { size, islands } = LEVELS[frame.level];
+			puzzle = generateIslands(size, islands);
+			values = new Array(puzzle.edges.length).fill(0);
+			history = [];
+			hints = 0;
+		}
+		crossings = islandCrossings(puzzle.islands, puzzle.edges);
+		selected = null;
+		solved = false;
+		renderBoard();
+		update();
+	}
+
+	function save() {
+		frame.save({ puzzle, values, history, hints });
+	}
+
+	function center(index) {
+		const island = puzzle.islands[index];
+		return [island.col + 0.5, island.row + 0.5];
+	}
+
+	function renderBoard() {
+		const size = puzzle.size;
+		boardElement.innerHTML = "";
+		const svg = element("svg", { viewBox: "0 0 " + size + " " + size });
+		optionLayer = element("g", { class: "options" });
+		bridgeLayer = element("g", { class: "bridges" });
+		svg.append(optionLayer, bridgeLayer);
+		islandElements = puzzle.islands.map((_, index) => {
+			const [x, y] = center(index);
+			const group = element("g", { class: "island" });
+			group.dataset.index = index;
+			group.append(element("circle", { class: "hit", cx: x, cy: y, r: 0.5 }));
+			group.append(element("circle", { class: "disc", cx: x, cy: y, r: 0.38 }));
+			const label = element("text", { x, y: y + 0.16 });
+			label.textContent = puzzle.clues[index];
+			group.append(label);
+			svg.append(group);
+			return group;
+		});
+		boardElement.append(svg);
+	}
+
+	function sums() {
+		const result = new Array(puzzle.islands.length).fill(0);
+		puzzle.edges.forEach((edge, index) => {
+			result[edge.a] += values[index];
+			result[edge.b] += values[index];
+		});
+		return result;
+	}
+
+	function drawLine(layer, edge, offset, className) {
+		const [x1, y1] = center(edge.a);
+		const [x2, y2] = center(edge.b);
+		const dx = edge.horizontal ? 0 : offset;
+		const dy = edge.horizontal ? offset : 0;
+		layer.append(element("line", { class: className, x1: x1 + dx, y1: y1 + dy, x2: x2 + dx, y2: y2 + dy }));
+	}
+
+	function update() {
+		bridgeLayer.innerHTML = "";
+		optionLayer.innerHTML = "";
+		puzzle.edges.forEach((edge, index) => {
+			if (values[index] === 1) {
+				drawLine(bridgeLayer, edge, 0, "bridge");
+			} else if (values[index] === 2) {
+				drawLine(bridgeLayer, edge, -0.11, "bridge");
+				drawLine(bridgeLayer, edge, 0.11, "bridge");
+			}
+			if (selected !== null && values[index] === 0 && (edge.a === selected || edge.b === selected)) {
+				drawLine(optionLayer, edge, 0, "option");
+			}
+		});
+		const current = sums();
+		islandElements.forEach((group, index) => {
+			group.classList.toggle("done", current[index] === puzzle.clues[index]);
+			group.classList.toggle("over", current[index] > puzzle.clues[index]);
+			group.classList.toggle("selected", index === selected);
+		});
+		const done = current.filter((sum, index) => sum === puzzle.clues[index]).length;
+		const wasSolved = solved;
+		solved = done === puzzle.islands.length && islandsConnected(puzzle.islands.length, puzzle.edges, values);
+		frame.progress(done + " / " + puzzle.islands.length + " " + text("islands"));
+		frame.tool("undo", !solved && history.length > 0);
+		frame.tool("reset", !solved && values.some((value) => value > 0));
+		frame.tool("hint", !solved);
+		if (solved && !wasSolved) {
+			selected = null;
+			islandElements.forEach((group) => group.classList.remove("selected"));
+			optionLayer.innerHTML = "";
+			frame.finish({ won: true, cells: islandElements, stats: [[text("hints"), hints]] });
+		}
+	}
+
+	function cycle(edgeIndex) {
+		const next = (values[edgeIndex] + 1) % 3;
+		if (next > 0 && crossings[edgeIndex].some((other) => values[other] > 0)) {
+			frame.message(text("crossing"));
+			return;
+		}
+		history.push([...values]);
+		values[edgeIndex] = next;
+		save();
+	}
+
+	function edgeBetween(a, b) {
+		return puzzle.edges.findIndex((edge) => (edge.a === a && edge.b === b) || (edge.a === b && edge.b === a));
+	}
+
+	function edgeInDirection(island, dRow, dCol) {
+		return puzzle.edges.findIndex((edge) => {
+			if (edge.a !== island && edge.b !== island) {
+				return false;
+			}
+			const other = puzzle.islands[edge.a === island ? edge.b : edge.a];
+			const from = puzzle.islands[island];
+			return Math.sign(other.row - from.row) === dRow && Math.sign(other.col - from.col) === dCol;
+		});
+	}
+
+	function giveHint() {
+		const wrong = values.map((value, index) => value !== puzzle.solution[index] ? index : -1).filter((index) => index >= 0);
+		if (wrong.length === 0) {
+			return;
+		}
+		const index = wrong[Math.floor(Math.random() * wrong.length)];
+		history.push([...values]);
+		values[index] = puzzle.solution[index];
+		for (const other of crossings[index]) {
+			if (puzzle.solution[index] > 0) {
+				values[other] = 0;
+			}
+		}
+		hints++;
+		save();
+		update();
+		const edge = puzzle.edges[index];
+		frame.pulse([islandElements[edge.a], islandElements[edge.b]]);
+	}
+
+	function islandAt(event) {
+		const group = event.target.closest(".island");
+		return group ? Number(group.dataset.index) : null;
+	}
+
+	boardElement.addEventListener("pointerdown", (event) => {
+		const island = islandAt(event);
+		if (island === null || solved) {
+			return;
+		}
+		event.preventDefault();
+		boardElement.setPointerCapture(event.pointerId);
+		gesture = { island, x: event.clientX, y: event.clientY };
+	});
+
+	boardElement.addEventListener("pointerup", (event) => {
+		if (!gesture) {
+			if (islandAt(event) === null && selected !== null) {
+				selected = null;
+				update();
+			}
+			return;
+		}
+		const { island, x, y } = gesture;
+		gesture = null;
+		const cell = boardElement.getBoundingClientRect().width / puzzle.size;
+		const dx = event.clientX - x;
+		const dy = event.clientY - y;
+		if (Math.max(Math.abs(dx), Math.abs(dy)) > cell * 0.4) {
+			const horizontal = Math.abs(dx) > Math.abs(dy);
+			const edge = edgeInDirection(island, horizontal ? 0 : Math.sign(dy), horizontal ? Math.sign(dx) : 0);
+			if (edge >= 0) {
+				cycle(edge);
+			}
+			selected = null;
+		} else if (selected !== null && selected !== island && edgeBetween(selected, island) >= 0) {
+			cycle(edgeBetween(selected, island));
+			selected = null;
+		} else {
+			selected = selected === island ? null : island;
+		}
+		update();
+	});
+
+	boardElement.addEventListener("pointercancel", () => {
+		gesture = null;
+	});
+
+	const frame = Kopfnuss.registerGame({
+		levels: {
+			easy: { de: "7×7, 8 Inseln", en: "7×7, 8 islands" },
+			medium: { de: "9×9, 14 Inseln", en: "9×9, 14 islands" },
+			hard: { de: "11×11, 20 Inseln", en: "11×11, 20 islands" },
+		},
+		tools: ["undo", "reset", "hint"],
+		rules: RULES,
+		start,
+		onTool(name) {
+			if (name === "hint") {
+				giveHint();
+				return;
+			}
+			if (name === "undo") {
+				values = history.pop();
+			} else {
+				history.push([...values]);
+				values = new Array(values.length).fill(0);
+			}
+			selected = null;
+			save();
+			update();
+		},
+		onLanguage: update,
+	});
+})();

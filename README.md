@@ -15,6 +15,7 @@ Ad-free puzzle games for kids, in German and English. Plain HTML, CSS and JavaSc
 - **Mosaik / Mosaic**: fill cells so each number matches the filled cells in its 3×3 block, revealing a picture.
 - **Rohrbruch / Pipe Fix**: turn the pipes until water flows from the source to every house.
 - **Lichter aus / Lights Off**: a tap switches a light and its neighbors; turn all the lights off.
+- **Inselhüpfer / Island Hopper**: connect the islands with one or two bridges each, as many as their numbers say.
 
 ## Local use
 
