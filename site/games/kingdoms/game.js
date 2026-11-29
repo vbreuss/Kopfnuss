@@ -277,6 +277,7 @@
 				id: "autoMarks",
 				type: "toggle",
 				default: false,
+				live: true,
 				label: { de: "× automatisch setzen", en: "Auto-mark ×" },
 				help: {
 					de: "Setzt beim Platzieren einer Krone ein × in ihre Zeile, ihre Spalte, ihr Königreich und alle Nachbarfelder. Wird die Krone entfernt, verschwinden diese × wieder.",

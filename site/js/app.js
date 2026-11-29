@@ -498,6 +498,9 @@
 			current = saved
 				? { level: saved.level, options: saved.options || chosenOptions(), elapsed: saved.elapsed || 0, started: true, over: false }
 				: { level: settings.difficulty, options: chosenOptions(), elapsed: 0, started: false, over: false };
+			for (const option of options.filter((option) => option.live)) {
+				current.options[option.id] = settings[option.id];
+			}
 			runningSince = null;
 			confirming = false;
 			pendingLevel = null;
@@ -671,6 +674,9 @@
 						input.addEventListener("change", () => {
 							settings[option.id] = input.checked;
 							saveSettings();
+							if (option.live) {
+								current.options[option.id] = input.checked;
+							}
 						});
 					} else {
 						input = el("select");
@@ -686,7 +692,9 @@
 					row.append(el("span", "", local(option.label)), input);
 					settingsDialog.append(row);
 				}
-				settingsDialog.append(el("p", "note", t("nextGame")));
+				if (options.some((option) => !option.live)) {
+					settingsDialog.append(el("p", "note", t("nextGame")));
+				}
 			}
 			const languageRow = el("div", "setting general");
 			languageRow.append(el("span", "", t("language")), segmented(LANGUAGES.map((code) => [code, code.toUpperCase()]), language, setLanguage, t("language")));
