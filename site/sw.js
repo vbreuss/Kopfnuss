@@ -1,4 +1,4 @@
-const CACHE = "kopfnuss-v3";
+const CACHE = "kopfnuss-v4";
 const FILES = [
 	"./",
 	"index.html",
@@ -36,6 +36,10 @@ const FILES = [
 	"games/sudoku/style.css",
 	"games/sudoku/generator.js",
 	"games/sudoku/game.js",
+	"games/lueckenlos/index.html",
+	"games/lueckenlos/style.css",
+	"games/lueckenlos/generator.js",
+	"games/lueckenlos/game.js",
 ];
 
 self.addEventListener("install", (event) => {

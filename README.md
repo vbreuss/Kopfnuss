@@ -8,6 +8,9 @@ Ad-free puzzle games for kids, in German and English. Plain HTML, CSS and JavaSc
 - **Zickzack / Zigzag**: draw one line through all numbers that fills the whole grid.
 - **Königreiche / Kingdoms**: place one crown per row, column and kingdom.
 - **Buchstabensalat / Letter Soup**: find the hidden words.
+- **Geheimbild / Secret Picture**: fill in cells by the numbers at the edge to reveal a pixel picture.
+- **Sudoku**: every symbol once in every row, column and box.
+- **Lückenlos / No Gaps**: fill the white cells so every section is a run of numbers without gaps.
 
 ## Local use
 

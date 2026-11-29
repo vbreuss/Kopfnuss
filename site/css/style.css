@@ -17,6 +17,7 @@
 	--green: #16a34a;
 	--blue: #2563eb;
 	--pink: #db2777;
+	--orange: #ea580c;
 	--on-color: #ffffff;
 	--ok: #16a34a;
 	--near: #f2b200;
@@ -46,6 +47,7 @@
 	--green: #3cc463;
 	--blue: #62a0ff;
 	--pink: #f472b6;
+	--orange: #fb923c;
 	--on-color: #151d33;
 	--ok: #2f9e4f;
 	--near: #e0aa10;
@@ -74,6 +76,7 @@
 		--green: #3cc463;
 		--blue: #62a0ff;
 	--pink: #f472b6;
+	--orange: #fb923c;
 		--on-color: #151d33;
 		--ok: #2f9e4f;
 		--near: #e0aa10;
@@ -373,6 +376,14 @@ a.game-tile:focus-visible {
 
 .game-preview .dot-text {
 	fill: var(--bg);
+}
+
+.game-preview .block {
+	fill: var(--ink);
+}
+
+.game-preview .block-text {
+	fill: var(--on-ink);
 }
 
 .game-preview .frame {
