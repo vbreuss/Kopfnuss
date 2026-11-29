@@ -1,0 +1,79 @@
+.beads {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(var(--size), 1fr);
+	width: min(100%, 480px, max(260px, calc(100svh - 300px)));
+	container-type: inline-size;
+	border: 2px solid var(--border);
+	border-radius: 8px;
+	overflow: hidden;
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	border-right: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.cell.drafted {
+	background: color-mix(in srgb, var(--game) 25%, var(--surface));
+}
+
+.number {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 78%;
+	aspect-ratio: 1;
+	border: 2px solid var(--text);
+	border-radius: 50%;
+	font-size: calc(100cqw / var(--size) * 0.42);
+	font-weight: 900;
+	line-height: 1;
+}
+
+.lines {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.lines polyline {
+	fill: none;
+	stroke: var(--text);
+	stroke-opacity: 0.35;
+	stroke-width: 0.12;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.lines polyline.draft {
+	stroke: var(--game);
+	stroke-opacity: 1;
+	stroke-width: 0.3;
+}
+
+.revealed .cell {
+	border-color: transparent;
+	cursor: default;
+}
+
+.revealed .number,
+.revealed .lines {
+	opacity: 0;
+	transition: opacity 0.4s;
+}

@@ -51,6 +51,7 @@ Every game has one color from this palette, set as `color` in `site/js/games.js`
 | Token | Light | Dark | Used by |
 | --- | --- | --- | --- |
 | `red` | `#dc2626` | `#f87171` | Codewort |
+| `vermilion` | `#e03e1a` | `#ff7f5c` | Perlenschnur |
 | `orange` | `#ea580c` | `#fb923c` | Lückenlos |
 | `lime` | `#4d7c0f` | `#a3e635` | Buchstabenrad |
 | `green` | `#16a34a` | `#4ade80` | Königreiche |
