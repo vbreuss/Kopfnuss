@@ -9,6 +9,7 @@
 	container-type: inline-size;
 	border-radius: 8px;
 	overflow: hidden;
+	background: var(--region-border);
 	box-shadow: var(--shadow);
 	touch-action: none;
 	user-select: none;
