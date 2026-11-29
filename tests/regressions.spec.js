@@ -274,6 +274,37 @@ test.describe("pointer and timing", () => {
 		await expect(status).toContainText("3 / 25");
 	});
 
+	test("zigzag: a hint first cuts a wrong line, then adds the next cell", async ({ page }) => {
+		const snake = [0, 1, 2, 3, 4, 9, 8, 7, 6, 5, 10, 11, 12, 13, 14, 19, 18, 17, 16, 15, 20, 21, 22, 23, 24];
+		await open(page, "/games/zigzag/index.html", "de", {
+			"kopfnuss.zigzag.settings": settings("medium"),
+			"kopfnuss.zigzag.game": savedGame("medium", {}, { puzzle: { size: 5, path: snake, checkpoints: { 0: 1, 24: 2 }, count: 2, walls: [] }, path: [0, 1, 2, 7, 6] }),
+		});
+		const cells = page.locator("[data-zone=board] .cell");
+		const status = page.locator(".level-line .status");
+		const hint = page.getByRole("button", { name: "Tipp", exact: true });
+
+		await hint.click();
+		await expect(status).toContainText("3 / 25");
+
+		await expect(hint).toBeEnabled({ timeout: 10000 });
+		await hint.click();
+		await expect(status).toContainText("4 / 25");
+		await expect(cells.nth(3)).toHaveClass(/visited/);
+	});
+
+	test("zigzag: on easy a hint keeps a line that differs from the stored one but can still be finished", async ({ page }) => {
+		const snake = [0, 1, 2, 3, 4, 9, 8, 7, 6, 5, 10, 11, 12, 13, 14, 19, 18, 17, 16, 15, 20, 21, 22, 23, 24];
+		await open(page, "/games/zigzag/index.html", "de", {
+			"kopfnuss.zigzag.settings": settings("easy"),
+			"kopfnuss.zigzag.game": savedGame("easy", {}, { puzzle: { size: 5, path: snake, checkpoints: { 0: 1, 24: 2 }, count: 2, walls: [] }, path: [0, 1, 2, 3, 4, 9, 14] }),
+		});
+
+		await page.getByRole("button", { name: "Tipp", exact: true }).click();
+
+		await expect(page.locator(".level-line .status")).toContainText("8 / 25");
+	});
+
 	test("pipes: reset turns pipes the short way and is off when the pipes look like the start", async ({ page }) => {
 		await open(page, "/games/pipes/index.html", "de", { "kopfnuss.pipes.settings": settings("easy") });
 		const reset = page.getByRole("button", { name: "Von vorne", exact: true });
