@@ -491,6 +491,9 @@
 				const tool = button("tool", undefined, () => definition.onTool(name));
 				tool.append(el("b", "", TOOLS[name]), t(name));
 				tool.disabled = toolButtons[name] ? toolButtons[name].disabled : false;
+				if (toolButtons[name] && toolButtons[name].hasAttribute("aria-pressed")) {
+					tool.setAttribute("aria-pressed", toolButtons[name].getAttribute("aria-pressed"));
+				}
 				toolButtons[name] = tool;
 				toolsElement.append(tool);
 			}
@@ -675,8 +678,11 @@
 			progress(text) {
 				progressElement.textContent = text;
 			},
-			tool(name, enabled) {
+			tool(name, enabled, pressed) {
 				toolButtons[name].disabled = !enabled || current.over;
+				if (pressed !== undefined) {
+					toolButtons[name].setAttribute("aria-pressed", String(pressed));
+				}
 			},
 			message(text) {
 				clearTimeout(toastTimeout);

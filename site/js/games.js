@@ -33,6 +33,17 @@ const GAMES = [
 		},
 	},
 	{
+		id: "sudoku",
+		category: "numbers",
+		color: "brand",
+		icon: '<rect x="5" y="5" width="30" height="30" rx="4" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M20 5v30M5 20h30" stroke="#fff" stroke-width="2.5"/><g fill="#fff" font-family="system-ui,sans-serif" font-size="11" font-weight="800" text-anchor="middle"><text x="12.5" y="16.5">1</text><text x="27.5" y="31.5">2</text></g><circle cx="27.5" cy="12.5" r="2.5" fill="#fff" fill-opacity=".5"/><circle cx="12.5" cy="27.5" r="2.5" fill="#fff" fill-opacity=".5"/>',
+		name: { de: "Sudoku", en: "Sudoku" },
+		description: {
+			de: "Jedes Zeichen genau einmal in jeder Zeile, jeder Spalte und jedem Kasten.",
+			en: "Every symbol exactly once in every row, column and box.",
+		},
+	},
+	{
 		id: "kingdoms",
 		category: "logic",
 		color: "green",

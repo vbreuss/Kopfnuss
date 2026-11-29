@@ -32,6 +32,10 @@ const FILES = [
 	"games/secret-picture/style.css",
 	"games/secret-picture/pictures.js",
 	"games/secret-picture/game.js",
+	"games/sudoku/index.html",
+	"games/sudoku/style.css",
+	"games/sudoku/generator.js",
+	"games/sudoku/game.js",
 ];
 
 self.addEventListener("install", (event) => {
