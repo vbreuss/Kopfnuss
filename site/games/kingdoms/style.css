@@ -34,7 +34,9 @@
 }
 
 .cell.mark {
-	color: rgba(29, 39, 66, 0.55);
+	color: rgba(29, 39, 66, 0.8);
+	font-size: calc(100cqw / var(--size) * 0.6);
+	font-weight: 900;
 }
 
 .cell.conflict {
