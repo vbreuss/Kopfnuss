@@ -10,6 +10,7 @@
 	--brand: #8a5a2b;
 	--ink: #1d2742;
 	--on-ink: #ffffff;
+	--on-brand: #ffffff;
 	--sun: #ffc93c;
 	--red: #dc2626;
 	--orange: #ea580c;
@@ -45,6 +46,7 @@
 	--brand: #d9a066;
 	--ink: #5a3a1e;
 	--on-ink: #fff6ea;
+	--on-brand: #151d33;
 	--sun: #ffd25c;
 	--red: #f87171;
 	--orange: #fb923c;
@@ -79,6 +81,7 @@
 		--brand: #d9a066;
 		--ink: #5a3a1e;
 		--on-ink: #fff6ea;
+		--on-brand: #151d33;
 		--sun: #ffd25c;
 		--red: #f87171;
 		--orange: #fb923c;
@@ -233,6 +236,11 @@ main {
 	flex-direction: column;
 	align-items: flex-end;
 	gap: 8px;
+}
+
+.header-side .segmented {
+	--game: var(--brand);
+	--on-color: var(--on-brand);
 }
 
 @media (max-width: 480px) {

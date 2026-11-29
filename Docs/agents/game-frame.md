@@ -30,7 +30,7 @@ On a 390 × 640 phone, board, tools and input should fit without scrolling. Size
 
 ## Look
 
-- The logo is the walnut with a graduation cap in `site/favicon.svg`. Kopfnuss itself uses its colors: walnut brown (`--brand`), yellow (`--sun`) and ink (`--ink`, black in light and dark brown in dark theme, with `--on-ink` for text on it). Indicators that belong to no single game, like the streak, the "Weiterspielen" card and the tile badges, use only these.
+- The logo is the walnut with a graduation cap in `site/favicon.svg`. Kopfnuss itself uses its colors: walnut brown (`--brand`, with `--on-brand` for text on it, used for example by the language switch on the start page), yellow (`--sun`) and ink (`--ink`, black in light and dark brown in dark theme, with `--on-ink` for text on it). Indicators that belong to no single game, like the streak, the "Weiterspielen" card and the tile badges, use only these.
 - Colors come from tokens in `site/css/style.css`. Each game has its own color from the palette in [AGENTS.md](../../AGENTS.md#game-colors) (`color` in `games.js`), available as `var(--game)` on its page, with `var(--on-color)` for text on it.
 - Icons in the frame (game bar and tools) are drawn as stroke SVGs in `app.js` (`ICONS`, `TOOLS`), never text characters or emoji.
 - Every focusable control gets the shared focus ring (`:focus-visible`, game color).
