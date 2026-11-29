@@ -27,7 +27,7 @@
 			controls: [
 				"Zieh die Linie mit dem Finger oder der Maus.",
 				"Oder tippe auf ein Feld in gerader Linie vor dem Ende, um bis dorthin zu zeichnen.",
-				"Zieh zurück oder tippe auf die Linie, um sie zu kürzen.",
+				"Zieh zurück, um die Linie zu kürzen, oder tippe doppelt auf ein Feld der Linie, um sie bis dorthin zu kürzen.",
 			],
 		},
 		en: {
@@ -41,7 +41,7 @@
 			controls: [
 				"Draw the line with your finger or the mouse.",
 				"Or tap a cell straight ahead of the line end to draw up to it.",
-				"Drag back or tap the line to shorten it.",
+				"Drag back to shorten the line, or double-tap a cell on the line to shorten it to there.",
 			],
 		},
 	};
@@ -55,6 +55,7 @@
 	let line = null;
 	let drawing = false;
 	let pathBefore = null;
+	let lastTap = { index: null, time: 0 };
 
 	function text(key) {
 		return STRINGS[Kopfnuss.language][key];
@@ -146,9 +147,11 @@
 	}
 
 	function moveTo(target) {
-		const position = path.indexOf(target);
-		if (position >= 0) {
-			path.length = position + 1;
+		if (target === path[path.length - 2]) {
+			path.pop();
+			return;
+		}
+		if (path.includes(target)) {
 			return;
 		}
 		const size = puzzle.size;
@@ -184,6 +187,8 @@
 		if (index === null || solved) {
 			return;
 		}
+		const doubleTap = index === lastTap.index && event.timeStamp - lastTap.time < 400;
+		lastTap = { index, time: event.timeStamp };
 		pathBefore = [...path];
 		if (path.length === 0) {
 			if (puzzle.checkpoints[index] !== 1) {
@@ -191,7 +196,11 @@
 			}
 			path.push(index);
 		} else if (path.includes(index)) {
-			moveTo(index);
+			if (doubleTap) {
+				path.length = path.indexOf(index) + 1;
+			} else if (index !== path[path.length - 1]) {
+				return;
+			}
 		} else {
 			moveTo(index);
 			if (path.length === pathBefore.length) {
