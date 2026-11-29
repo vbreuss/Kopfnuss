@@ -131,4 +131,16 @@ const GAMES = [
 			en: "A tap switches a light and its neighbors. Turn all the lights off.",
 		},
 	},
+	{
+		id: "island-hopper",
+		category: "logic",
+		color: "rose",
+		preview: '<path class="frame" d="M45 19H105M45 25H105M35 32V60M112 32V60M118 32V60" stroke-width="2.5"/><g class="on"><circle cx="35" cy="22" r="10"/><circle cx="35" cy="70" r="10"/></g><g class="cell" stroke-width="2"><circle cx="115" cy="22" r="10"/><circle cx="115" cy="70" r="10"/></g><g font-size="12" font-weight="900" text-anchor="middle"><g class="dot-text"><text x="35" y="26">3</text><text x="35" y="74">1</text></g><g class="ink"><text x="115" y="26">4</text><text x="115" y="74">2</text></g></g>',
+		icon: '<circle cx="9" cy="20" r="6" fill="#fff"/><circle cx="31" cy="20" r="6" fill="#fff"/><path d="M15 16.5h10M15 23.5h10" stroke="#fff" stroke-width="2.5"/>',
+		name: { de: "Inselhüpfer", en: "Island Hopper" },
+		description: {
+			de: "Verbinde die Inseln mit Brücken. Jede Zahl sagt, wie viele Brücken dort ankommen.",
+			en: "Connect the islands with bridges. Each number tells how many bridges arrive there.",
+		},
+	},
 ];

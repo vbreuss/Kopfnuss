@@ -61,6 +61,7 @@ Every game has one color from this palette, set as `color` in `site/js/games.js`
 | `violet` | `#7c3aed` | `#a78bfa` | Buchstabensalat |
 | `fuchsia` | `#c026d3` | `#e879f9` | Lichter aus |
 | `pink` | `#db2777` | `#f472b6` | Sudoku |
+| `rose` | `#e11d48` | `#fb7185` | Inselhüpfer |
 
 Choosing a color for a new game:
 
