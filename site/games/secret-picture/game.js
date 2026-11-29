@@ -27,7 +27,7 @@
 				"Die Zahlen am Rand sagen, wie viele Felder in dieser Zeile oder Spalte hintereinander ausgemalt sind.",
 				"Mehrere Zahlen bedeuten mehrere Blöcke, mit mindestens einem leeren Feld dazwischen.",
 				"Die Blöcke kommen in derselben Reihenfolge wie die Zahlen.",
-				"Passt eine Zeile oder Spalte zu ihren Zahlen, werden die Zahlen blasser.",
+				"Eine Zahl wird blasser, wenn ihr Block sicher fertig ist: Die ganze Zeile passt, oder er ist vom Rand her lückenlos mit × abgegrenzt.",
 			],
 			controls: [
 				"Tippe ein Feld an, um es auszumalen, und noch einmal, um es zu löschen.",
@@ -42,7 +42,7 @@
 				"The numbers at the edge tell how many cells in a row or column are filled in one block.",
 				"Several numbers mean several blocks, with at least one empty cell between them.",
 				"The blocks come in the same order as the numbers.",
-				"When a row or column matches its numbers, the numbers fade.",
+				"A number fades when its block is surely done: the whole line matches, or it is closed off with × from the edge without gaps.",
 			],
 			controls: [
 				"Tap a cell to fill it and tap again to clear it.",
@@ -196,9 +196,8 @@
 			cell.classList.toggle("filled", cells[index] === FILLED);
 			cell.classList.toggle("cross", cells[index] === CROSS);
 		});
-		const matches = (a, b) => a.length === b.length && a.every((n, i) => n === b[i]);
-		rowClueElements.forEach((element, r) => element.classList.toggle("done", matches(runs(row(filled, r)), runs(row(solution, r)))));
-		colClueElements.forEach((element, c) => element.classList.toggle("done", matches(runs(column(filled, c)), runs(column(solution, c)))));
+		rowClueElements.forEach((element, r) => markClue(element, row(cells, r), runs(row(solution, r))));
+		colClueElements.forEach((element, c) => markClue(element, column(cells, c), runs(column(solution, c))));
 		const wasSolved = solved;
 		solved = filled.every((value, index) => value === solution[index]);
 		frame.progress(filled.filter(Boolean).length + " / " + solution.filter(Boolean).length);
@@ -208,6 +207,34 @@
 		if (solved && !wasSolved) {
 			reveal();
 		}
+	}
+
+	function settledFromStart(states, clue) {
+		const done = new Array(clue.length).fill(false);
+		let block = 0;
+		let run = 0;
+		for (const state of [...states, CROSS]) {
+			if (state === EMPTY) {
+				break;
+			}
+			if (state === FILLED) {
+				run++;
+			} else if (run > 0) {
+				if (clue[block] !== run) {
+					break;
+				}
+				done[block++] = true;
+				run = 0;
+			}
+		}
+		return done;
+	}
+
+	function markClue(element, states, clue) {
+		const complete = runs(states.map((state) => state === FILLED)).join() === clue.join();
+		const fromStart = settledFromStart(states, clue);
+		const fromEnd = settledFromStart([...states].reverse(), [...clue].reverse()).reverse();
+		[...element.children].forEach((number, i) => number.classList.toggle("done", complete || fromStart[i] || fromEnd[i]));
 	}
 
 	function reveal() {

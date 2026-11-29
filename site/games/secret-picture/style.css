@@ -15,10 +15,13 @@
 	font-weight: 800;
 	line-height: 1;
 	font-variant-numeric: tabular-nums;
+}
+
+.clue span {
 	transition: opacity 0.2s;
 }
 
-.clue.done {
+.clue .done {
 	opacity: 0.3;
 }
 
