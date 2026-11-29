@@ -1,0 +1,322 @@
+(function () {
+	const SIZES = { easy: 8, medium: 10, hard: 12 };
+	const RECENT_KEY = "kopfnuss.secret-picture.recent";
+	const EMPTY = 0;
+	const FILLED = 1;
+	const CROSS = 2;
+	const STRINGS = {
+		de: {
+			picture: "Bild",
+			hints: "Tipps",
+		},
+		en: {
+			picture: "Picture",
+			hints: "Hints",
+		},
+	};
+	const RULES = {
+		de: {
+			goal: "Male die richtigen Felder aus, dann erscheint ein geheimes Bild.",
+			steps: [
+				"Die Zahlen am Rand sagen, wie viele Felder in dieser Zeile oder Spalte hintereinander ausgemalt sind.",
+				"Mehrere Zahlen bedeuten mehrere Blöcke, mit mindestens einem leeren Feld dazwischen.",
+				"Die Blöcke kommen in derselben Reihenfolge wie die Zahlen.",
+				"Passt eine Zeile oder Spalte zu ihren Zahlen, werden die Zahlen blasser.",
+			],
+			controls: [
+				"Tippe einmal zum Ausmalen, zweimal für ein × (sicher leer) und ein drittes Mal zum Löschen.",
+				"Zieh über Felder, um mehrere auf einmal zu ändern.",
+				"Tipp korrigiert ein falsches Feld.",
+			],
+		},
+		en: {
+			goal: "Fill in the right cells and a secret picture appears.",
+			steps: [
+				"The numbers at the edge tell how many cells in a row or column are filled in one block.",
+				"Several numbers mean several blocks, with at least one empty cell between them.",
+				"The blocks come in the same order as the numbers.",
+				"When a row or column matches its numbers, the numbers fade.",
+			],
+			controls: [
+				"Tap once to fill, twice for an × (surely empty) and a third time to clear.",
+				"Drag across cells to change several at once.",
+				"Hint fixes one wrong cell.",
+			],
+		},
+	};
+
+	const boardElement = document.getElementById("board");
+
+	let picture = null;
+	let size = 0;
+	let solution = [];
+	let cells = [];
+	let history = [];
+	let hints = 0;
+	let solved = false;
+	let cellElements = [];
+	let rowClueElements = [];
+	let colClueElements = [];
+	let gesture = null;
+
+	function text(key) {
+		return STRINGS[Kopfnuss.language][key];
+	}
+
+	function readRecent() {
+		try {
+			return JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
+		} catch {
+			return [];
+		}
+	}
+
+	function remember(id) {
+		try {
+			localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...readRecent().filter((recent) => recent !== id)].slice(0, 5)));
+		} catch {
+		}
+	}
+
+	function pickPicture() {
+		const pictures = PICTURES[frame.level];
+		const recent = readRecent();
+		const fresh = pictures.filter((p) => !recent.includes(p.id));
+		const pool = fresh.length > 0 ? fresh : pictures;
+		return pool[Math.floor(Math.random() * pool.length)];
+	}
+
+	function runs(line) {
+		const result = [];
+		let run = 0;
+		for (const filled of line) {
+			if (filled) {
+				run++;
+			} else if (run > 0) {
+				result.push(run);
+				run = 0;
+			}
+		}
+		if (run > 0) {
+			result.push(run);
+		}
+		return result;
+	}
+
+	function row(values, r) {
+		return values.slice(r * size, r * size + size);
+	}
+
+	function column(values, c) {
+		return [...Array(size).keys()].map((r) => values[r * size + c]);
+	}
+
+	function start(saved) {
+		if (saved) {
+			picture = PICTURES[frame.level].find((p) => p.id === saved.pictureId);
+			if (!picture) {
+				return false;
+			}
+			({ cells, history, hints } = saved);
+		} else {
+			picture = pickPicture();
+			remember(picture.id);
+			cells = null;
+			history = [];
+			hints = 0;
+		}
+		size = SIZES[frame.level];
+		solution = picture.rows.join("").split("").map((c) => c !== ".");
+		cells ??= new Array(size * size).fill(EMPTY);
+		solved = false;
+		renderBoard();
+		update();
+	}
+
+	function save() {
+		frame.save({ pictureId: picture.id, cells, history, hints });
+	}
+
+	function clueElement(className, numbers) {
+		const element = document.createElement("div");
+		element.className = className;
+		for (const number of numbers.length > 0 ? numbers : [0]) {
+			const span = document.createElement("span");
+			span.textContent = number;
+			element.append(span);
+		}
+		return element;
+	}
+
+	function renderBoard() {
+		const rowClues = [...Array(size).keys()].map((r) => runs(row(solution, r)));
+		const colClues = [...Array(size).keys()].map((c) => runs(column(solution, c)));
+		boardElement.style.setProperty("--size", size);
+		boardElement.style.setProperty("--row-clue", Math.max(...rowClues.map((clue) => Math.max(clue.length, 1))));
+		boardElement.style.setProperty("--col-clue", Math.max(...colClues.map((clue) => Math.max(clue.length, 1))));
+		boardElement.classList.remove("revealed");
+		boardElement.innerHTML = "";
+		boardElement.append(document.createElement("div"));
+		colClueElements = colClues.map((clue) => clueElement("clue col-clue", clue));
+		boardElement.append(...colClueElements);
+		rowClueElements = [];
+		cellElements = [];
+		for (let r = 0; r < size; r++) {
+			const rowClue = clueElement("clue row-clue", rowClues[r]);
+			rowClueElements.push(rowClue);
+			boardElement.append(rowClue);
+			for (let c = 0; c < size; c++) {
+				const cell = document.createElement("div");
+				cell.className = "cell";
+				cell.dataset.index = r * size + c;
+				cell.classList.toggle("block-right", c % 5 === 4 && c < size - 1);
+				cell.classList.toggle("block-bottom", r % 5 === 4 && r < size - 1);
+				boardElement.append(cell);
+				cellElements.push(cell);
+			}
+		}
+	}
+
+	function update() {
+		const filled = cells.map((state) => state === FILLED);
+		cellElements.forEach((cell, index) => {
+			cell.classList.toggle("filled", cells[index] === FILLED);
+			cell.classList.toggle("cross", cells[index] === CROSS);
+		});
+		const matches = (a, b) => a.length === b.length && a.every((n, i) => n === b[i]);
+		rowClueElements.forEach((element, r) => element.classList.toggle("done", matches(runs(row(filled, r)), runs(row(solution, r)))));
+		colClueElements.forEach((element, c) => element.classList.toggle("done", matches(runs(column(filled, c)), runs(column(solution, c)))));
+		const wasSolved = solved;
+		solved = filled.every((value, index) => value === solution[index]);
+		frame.progress(filled.filter(Boolean).length + " / " + solution.filter(Boolean).length);
+		frame.tool("undo", !solved && history.length > 0);
+		frame.tool("reset", !solved && cells.some((state) => state !== EMPTY));
+		frame.tool("hint", !solved);
+		if (solved && !wasSolved) {
+			reveal();
+		}
+	}
+
+	function reveal() {
+		const colors = picture.rows.join("");
+		cellElements.forEach((cell, index) => {
+			cell.classList.remove("cross");
+			if (solution[index]) {
+				cell.style.setProperty("--color", PALETTE[colors[index]]);
+			}
+		});
+		boardElement.classList.add("revealed");
+		frame.finish({
+			won: true,
+			cells: cellElements,
+			columns: size,
+			stats: [[text("picture"), picture.name[Kopfnuss.language]], [text("hints"), hints]],
+		});
+	}
+
+	function giveHint() {
+		const wrong = cells
+			.map((state, index) => ({ index, fix: solution[index] ? (state === FILLED ? null : FILLED) : (state === FILLED ? CROSS : null) }))
+			.filter((entry) => entry.fix !== null);
+		if (wrong.length === 0) {
+			return;
+		}
+		const { index, fix } = wrong[Math.floor(Math.random() * wrong.length)];
+		history.push([...cells]);
+		cells[index] = fix;
+		hints++;
+		save();
+		update();
+		frame.pulse([cellElements[index]]);
+	}
+
+	function cellAt(x, y) {
+		const element = document.elementFromPoint(x, y);
+		const cell = element && element.closest(".cell");
+		return cell && boardElement.contains(cell) ? Number(cell.dataset.index) : null;
+	}
+
+	function paint(index) {
+		if (!gesture.visited.has(index) && cells[index] === gesture.from) {
+			cells[index] = gesture.to;
+		}
+		gesture.visited.add(index);
+	}
+
+	boardElement.addEventListener("pointerdown", (event) => {
+		const index = cellAt(event.clientX, event.clientY);
+		if (index === null || solved) {
+			return;
+		}
+		event.preventDefault();
+		boardElement.setPointerCapture(event.pointerId);
+		gesture = { from: cells[index], to: (cells[index] + 1) % 3, last: index, before: [...cells], visited: new Set() };
+		paint(index);
+		update();
+	});
+
+	boardElement.addEventListener("pointermove", (event) => {
+		if (!gesture) {
+			return;
+		}
+		const index = cellAt(event.clientX, event.clientY);
+		if (index === null || index === gesture.last) {
+			return;
+		}
+		const fromRow = Math.floor(gesture.last / size);
+		const fromCol = gesture.last % size;
+		const rowDiff = Math.floor(index / size) - fromRow;
+		const colDiff = index % size - fromCol;
+		const steps = Math.max(Math.abs(rowDiff), Math.abs(colDiff));
+		for (let step = 1; step <= steps; step++) {
+			paint(Math.round(fromRow + rowDiff * step / steps) * size + Math.round(fromCol + colDiff * step / steps));
+		}
+		gesture.last = index;
+		update();
+	});
+
+	boardElement.addEventListener("pointerup", () => {
+		if (!gesture) {
+			return;
+		}
+		if (cells.some((state, index) => state !== gesture.before[index])) {
+			history.push(gesture.before);
+			save();
+		}
+		gesture = null;
+		update();
+	});
+
+	boardElement.addEventListener("pointercancel", () => {
+		if (gesture) {
+			cells = gesture.before;
+			gesture = null;
+			update();
+		}
+	});
+
+	const frame = Kopfnuss.registerGame({
+		levels: {
+			easy: { de: "8×8", en: "8×8" },
+			medium: { de: "10×10", en: "10×10" },
+			hard: { de: "12×12", en: "12×12" },
+		},
+		tools: ["undo", "reset", "hint"],
+		rules: RULES,
+		start,
+		onTool(name) {
+			if (name === "hint") {
+				giveHint();
+				return;
+			}
+			if (name === "undo") {
+				cells = history.pop();
+			} else {
+				history.push(cells);
+				cells = new Array(cells.length).fill(EMPTY);
+			}
+			save();
+			update();
+		},
+	});
+})();
