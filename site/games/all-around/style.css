@@ -1,4 +1,4 @@
-.mosaic {
+.all-around {
 	display: grid;
 	grid-template-columns: repeat(var(--size), 1fr);
 	width: min(100%, 480px, max(260px, calc(100svh - 300px)));

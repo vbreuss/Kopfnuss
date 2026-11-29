@@ -55,7 +55,7 @@ Every game has one color from this palette, set as `color` in `site/js/games.js`
 | `lime` | `#4d7c0f` | `#a3e635` | Buchstabenrad |
 | `green` | `#16a34a` | `#4ade80` | Königreiche |
 | `teal` | `#0d9488` | `#2dd4bf` | Zickzack |
-| `cyan` | `#0891b2` | `#22d3ee` | Mosaik |
+| `cyan` | `#0891b2` | `#22d3ee` | Rundherum |
 | `blue` | `#2563eb` | `#60a5fa` | Rohrbruch |
 | `indigo` | `#4f46e5` | `#818cf8` | Geheimbild |
 | `violet` | `#7c3aed` | `#a78bfa` | Buchstabensalat |

@@ -1,4 +1,4 @@
-const CACHE = "kopfnuss-v10";
+const CACHE = "kopfnuss-v11";
 const FILES = [
 	"./",
 	"index.html",
@@ -44,10 +44,10 @@ const FILES = [
 	"games/lueckenlos/style.css",
 	"games/lueckenlos/generator.js",
 	"games/lueckenlos/game.js",
-	"games/mosaic/index.html",
-	"games/mosaic/style.css",
-	"games/mosaic/generator.js",
-	"games/mosaic/game.js",
+	"games/all-around/index.html",
+	"games/all-around/style.css",
+	"games/all-around/generator.js",
+	"games/all-around/game.js",
 	"games/letter-wheel/index.html",
 	"games/letter-wheel/style.css",
 	"games/letter-wheel/puzzles.js",

@@ -12,7 +12,7 @@ Ad-free puzzle games for kids, in German and English. Plain HTML, CSS and JavaSc
 - **Geheimbild / Secret Picture**: fill in cells by the numbers at the edge to reveal a pixel picture.
 - **Sudoku**: every symbol once in every row, column and box.
 - **Lückenlos / No Gaps**: fill the white cells so every section is a run of numbers without gaps.
-- **Mosaik / Mosaic**: fill cells so each number matches the filled cells in its 3×3 block, revealing a picture.
+- **Rundherum / All Around**: fill cells so each number matches the filled cells in its 3×3 block, revealing a picture.
 - **Rohrbruch / Pipe Fix**: turn the pipes until water flows from the source to every house.
 - **Lichter aus / Lights Off**: a tap switches a light and its neighbors; turn all the lights off.
 - **Inselhüpfer / Island Hopper**: connect the islands with one or two bridges each, as many as their numbers say.

@@ -1,6 +1,19 @@
 (function () {
+	for (const part of ["settings", "game", "stats", "recent"]) {
+		try {
+			const old = localStorage.getItem("kopfnuss.mosaic." + part);
+			if (old !== null) {
+				if (localStorage.getItem("kopfnuss.all-around." + part) === null) {
+					localStorage.setItem("kopfnuss.all-around." + part, old);
+				}
+				localStorage.removeItem("kopfnuss.mosaic." + part);
+			}
+		} catch {
+		}
+	}
+
 	const LEVELS = { easy: 0.6, medium: 0.45, hard: 0 };
-	const RECENT_KEY = "kopfnuss.mosaic.recent";
+	const RECENT_KEY = "kopfnuss.all-around.recent";
 	const EMPTY = 0;
 	const FILLED = 1;
 	const CROSS = 2;
@@ -90,7 +103,7 @@
 		}
 		while (pool.length > 0) {
 			const candidate = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-			const generated = generateMosaic(candidate.rows.length, solutionOf(candidate), LEVELS[frame.level]);
+			const generated = generateAllAround(candidate.rows.length, solutionOf(candidate), LEVELS[frame.level]);
 			if (generated) {
 				picture = candidate;
 				clues = generated;
@@ -115,7 +128,7 @@
 		}
 		size = picture.rows.length;
 		solution = solutionOf(picture);
-		neighborhoods = mosaicNeighborhoods(size);
+		neighborhoods = allAroundNeighborhoods(size);
 		cells ??= new Array(size * size).fill(EMPTY);
 		solved = false;
 		renderBoard();
