@@ -1,5 +1,7 @@
 (function () {
-	const SIZES = { easy: 8, medium: 10, hard: 12 };
+	const SIZES = { easy: 10, medium: 15, hard: 20 };
+	const ZOOM_BELOW = 24;
+	const MAX_CELL = 36;
 	const RECENT_KEY = "kopfnuss.secret-picture.recent";
 	const EMPTY = 0;
 	const FILLED = 1;
@@ -11,6 +13,7 @@
 			mode: "Beim Tippen",
 			fill: "Ausmalen",
 			cross: "Kreuz",
+			zoom: "Vergrößern",
 		},
 		en: {
 			picture: "Picture",
@@ -18,6 +21,7 @@
 			mode: "Tapping",
 			fill: "Fill",
 			cross: "Cross",
+			zoom: "Zoom in",
 		},
 	};
 	const RULES = {
@@ -33,6 +37,7 @@
 				"Tippe ein Feld an, um es auszumalen, und noch einmal, um es zu löschen.",
 				"Stellst du den Schalter unten auf ×, setzt ein Tippen stattdessen ein × (sicher leer).",
 				"Zieh über Felder, um mehrere auf einmal zu ändern.",
+				"Große Bilder vergrößerst du mit der Lupe oder mit zwei Fingern. Mit zwei Fingern verschiebst du das Bild auch.",
 				"Tipp löscht zuerst ein falsches Feld. Ist alles richtig, zeigt er ein Feld, das schon aus einer Zeile oder Spalte folgt, und lässt deren Zahlen aufleuchten.",
 			],
 		},
@@ -48,6 +53,7 @@
 				"Tap a cell to fill it and tap again to clear it.",
 				"Set the switch at the bottom to ×, and a tap sets an × (surely empty) instead.",
 				"Drag across cells to change several at once.",
+				"Zoom into big pictures with the magnifier or with two fingers. Two fingers also move the picture around.",
 				"Hint first clears a wrong cell. If everything is right, it shows a cell that already follows from one row or column and makes its numbers light up.",
 			],
 		},
@@ -55,6 +61,10 @@
 
 	const boardElement = document.getElementById("board");
 	const modeElement = document.getElementById("mode");
+	const zoomElement = document.getElementById("zoom");
+	const gridElement = document.createElement("div");
+	gridElement.className = "nonogram-grid";
+	boardElement.append(gridElement);
 
 	let picture = null;
 	let size = 0;
@@ -68,6 +78,13 @@
 	let colClueElements = [];
 	let gesture = null;
 	let crossMode = false;
+	let rowClueCount = 1;
+	let colClueCount = 1;
+	let fitCell = 0;
+	let zoom = 1;
+	let pinch = null;
+	let blocked = false;
+	const pointers = new Map();
 
 	function text(key) {
 		return STRINGS[Kopfnuss.language][key];
@@ -89,7 +106,7 @@
 	}
 
 	function pickPicture() {
-		const pictures = PICTURES[frame.level];
+		const pictures = NONOGRAMS[frame.level];
 		const recent = readRecent();
 		const fresh = pictures.filter((p) => !recent.includes(p.id));
 		const pool = fresh.length > 0 ? fresh : pictures;
@@ -123,7 +140,7 @@
 
 	function start(saved) {
 		if (saved) {
-			picture = PICTURES[frame.level].find((p) => p.id === saved.pictureId);
+			picture = NONOGRAMS[frame.level].find((p) => p.id === saved.pictureId);
 			if (!picture) {
 				return false;
 			}
@@ -140,8 +157,10 @@
 		cells ??= new Array(size * size).fill(EMPTY);
 		solved = false;
 		crossMode = false;
+		zoom = 1;
 		renderMode();
 		renderBoard();
+		layout();
 		update();
 	}
 
@@ -163,31 +182,81 @@
 	function renderBoard() {
 		const rowClues = [...Array(size).keys()].map((r) => runs(row(solution, r)));
 		const colClues = [...Array(size).keys()].map((c) => runs(column(solution, c)));
-		boardElement.style.setProperty("--size", size);
-		boardElement.style.setProperty("--row-clue", Math.max(...rowClues.map((clue) => Math.max(clue.length, 1))));
-		boardElement.style.setProperty("--col-clue", Math.max(...colClues.map((clue) => Math.max(clue.length, 1))));
+		rowClueCount = Math.max(...rowClues.map((clue) => Math.max(clue.length, 1)));
+		colClueCount = Math.max(...colClues.map((clue) => Math.max(clue.length, 1)));
 		boardElement.classList.remove("revealed");
-		boardElement.innerHTML = "";
-		boardElement.append(document.createElement("div"));
+		gridElement.innerHTML = "";
+		const corner = document.createElement("div");
+		corner.className = "corner";
+		gridElement.append(corner);
 		colClueElements = colClues.map((clue) => clueElement("clue col-clue", clue));
-		boardElement.append(...colClueElements);
+		gridElement.append(...colClueElements);
 		rowClueElements = [];
 		cellElements = [];
 		const block = size % 5 === 0 ? 5 : 4;
 		for (let r = 0; r < size; r++) {
 			const rowClue = clueElement("clue row-clue", rowClues[r]);
 			rowClueElements.push(rowClue);
-			boardElement.append(rowClue);
+			gridElement.append(rowClue);
 			for (let c = 0; c < size; c++) {
 				const cell = document.createElement("div");
 				cell.className = "cell";
 				cell.dataset.index = r * size + c;
 				cell.classList.toggle("block-right", c % block === block - 1 && c < size - 1);
 				cell.classList.toggle("block-bottom", r % block === block - 1 && r < size - 1);
-				boardElement.append(cell);
+				gridElement.append(cell);
 				cellElements.push(cell);
 			}
 		}
+	}
+
+	function clueFont(cell) {
+		return Math.max(10, Math.min(0.48 * cell, Math.max(14, 0.48 * fitCell)));
+	}
+
+	function clueTrack(count, font) {
+		return count * font * 1.3 + 8;
+	}
+
+	function layout() {
+		const width = Math.min(boardElement.parentElement.clientWidth, 660);
+		const height = Math.max(innerHeight - 335, 160);
+		let font = 16;
+		for (let i = 0; i < 4; i++) {
+			fitCell = Math.floor(Math.min(64, (width - clueTrack(rowClueCount, font)) / size, (height - clueTrack(colClueCount, font)) / size));
+			font = Math.max(10, 0.48 * fitCell);
+		}
+		const maxZoom = Math.max(1, MAX_CELL / fitCell);
+		zoom = Math.min(Math.max(zoom, 1), maxZoom);
+		const zoomable = fitCell < ZOOM_BELOW && !solved;
+		zoomElement.hidden = !zoomable;
+		zoomElement.setAttribute("aria-pressed", String(zoom > 1));
+		boardElement.style.width = (zoomable ? width : clueTrack(rowClueCount, font) + size * fitCell + 1) + "px";
+		boardElement.style.height = (zoomable ? height : clueTrack(colClueCount, font) + size * fitCell + 1) + "px";
+		applyZoom();
+	}
+
+	function applyZoom() {
+		const cell = fitCell * zoom;
+		const font = clueFont(cell);
+		gridElement.style.setProperty("--cell", cell + "px");
+		gridElement.style.setProperty("--clue-font", font + "px");
+		gridElement.style.gridTemplateColumns = clueTrack(rowClueCount, font) + "px repeat(" + size + ", " + cell + "px)";
+		gridElement.style.gridTemplateRows = clueTrack(colClueCount, font) + "px repeat(" + size + ", " + cell + "px)";
+		boardElement.style.scrollPadding = clueTrack(colClueCount, font) + "px 0 0 " + clueTrack(rowClueCount, font) + "px";
+	}
+
+	function setZoom(value, x = boardElement.clientWidth / 2, y = boardElement.clientHeight / 2) {
+		const before = { cell: fitCell * zoom, font: clueFont(fitCell * zoom) };
+		const u = (boardElement.scrollLeft + x - clueTrack(rowClueCount, before.font)) / before.cell;
+		const v = (boardElement.scrollTop + y - clueTrack(colClueCount, before.font)) / before.cell;
+		zoom = Math.min(Math.max(value, 1), Math.max(1, MAX_CELL / fitCell));
+		applyZoom();
+		const cell = fitCell * zoom;
+		const font = clueFont(cell);
+		boardElement.scrollLeft = clueTrack(rowClueCount, font) + u * cell - x;
+		boardElement.scrollTop = clueTrack(colClueCount, font) + v * cell - y;
+		zoomElement.setAttribute("aria-pressed", String(zoom > 1));
 	}
 
 	function update() {
@@ -247,6 +316,8 @@
 			}
 		});
 		boardElement.classList.add("revealed");
+		zoom = 1;
+		layout();
 		frame.finish({
 			won: true,
 			cells: cellElements,
@@ -316,6 +387,9 @@
 		hints++;
 		save();
 		update();
+		if (zoom > 1) {
+			cellElements[index].scrollIntoView({ block: "nearest", inline: "nearest" });
+		}
 		frame.pulse(element ? [cellElements[index], element] : [cellElements[index]]);
 	}
 
@@ -326,7 +400,17 @@
 			button.title = text(button.dataset.mode);
 			button.setAttribute("aria-pressed", String((button.dataset.mode === "cross") === crossMode));
 		}
+		zoomElement.setAttribute("aria-label", text("zoom"));
+		zoomElement.title = text("zoom");
 	}
+
+	zoomElement.addEventListener("click", () => setZoom(zoom > 1 ? 1 : 32 / fitCell));
+
+	addEventListener("resize", () => {
+		if (picture) {
+			layout();
+		}
+	});
 
 	modeElement.addEventListener("click", (event) => {
 		const button = event.target.closest("button");
@@ -349,13 +433,43 @@
 		gesture.visited.add(index);
 	}
 
+	function fingers() {
+		const [a, b] = [...pointers.values()];
+		const box = boardElement.getBoundingClientRect();
+		return { x: (a.x + b.x) / 2 - box.left, y: (a.y + b.y) / 2 - box.top, distance: Math.hypot(a.x - b.x, a.y - b.y) };
+	}
+
+	function releasePointer(event) {
+		pointers.delete(event.pointerId);
+		if (pointers.size < 2) {
+			pinch = null;
+		}
+		if (pointers.size === 0) {
+			blocked = false;
+		}
+	}
+
 	boardElement.addEventListener("pointerdown", (event) => {
-		const index = cellAt(event.clientX, event.clientY);
-		if (index === null || solved) {
+		if (solved) {
 			return;
 		}
+		pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 		event.preventDefault();
 		boardElement.setPointerCapture(event.pointerId);
+		if (pointers.size === 2 && !zoomElement.hidden) {
+			if (gesture) {
+				cells = gesture.before;
+				gesture = null;
+				update();
+			}
+			pinch = { ...fingers(), zoom };
+			blocked = true;
+			return;
+		}
+		const index = cellAt(event.clientX, event.clientY);
+		if (index === null || pointers.size > 1 || blocked) {
+			return;
+		}
 		const mark = crossMode ? CROSS : FILLED;
 		gesture = { from: cells[index], to: cells[index] === mark ? EMPTY : mark, last: index, before: [...cells], visited: new Set() };
 		paint(index);
@@ -363,6 +477,18 @@
 	});
 
 	boardElement.addEventListener("pointermove", (event) => {
+		if (pointers.has(event.pointerId)) {
+			pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+		}
+		if (pinch) {
+			const now = fingers();
+			boardElement.scrollLeft += pinch.x - now.x;
+			boardElement.scrollTop += pinch.y - now.y;
+			setZoom(pinch.zoom * now.distance / pinch.distance, now.x, now.y);
+			pinch.x = now.x;
+			pinch.y = now.y;
+			return;
+		}
 		if (!gesture) {
 			return;
 		}
@@ -382,7 +508,8 @@
 		update();
 	});
 
-	boardElement.addEventListener("pointerup", () => {
+	boardElement.addEventListener("pointerup", (event) => {
+		releasePointer(event);
 		if (!gesture) {
 			return;
 		}
@@ -394,7 +521,8 @@
 		update();
 	});
 
-	boardElement.addEventListener("pointercancel", () => {
+	boardElement.addEventListener("pointercancel", (event) => {
+		releasePointer(event);
 		if (gesture) {
 			cells = gesture.before;
 			gesture = null;
@@ -404,9 +532,9 @@
 
 	const frame = Kopfnuss.registerGame({
 		levels: {
-			easy: { de: "8×8", en: "8×8" },
-			medium: { de: "10×10", en: "10×10" },
-			hard: { de: "12×12", en: "12×12" },
+			easy: { de: "10×10", en: "10×10" },
+			medium: { de: "15×15", en: "15×15" },
+			hard: { de: "20×20", en: "20×20" },
 		},
 		tools: ["undo", "reset", "hint"],
 		rules: RULES,

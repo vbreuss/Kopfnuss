@@ -1,4 +1,4 @@
-const CACHE = "kopfnuss-v14";
+const CACHE = "kopfnuss-v15";
 const FILES = [
 	"./",
 	"index.html",
@@ -35,6 +35,7 @@ const FILES = [
 	"games/secret-picture/index.html",
 	"games/secret-picture/style.css",
 	"games/secret-picture/pictures.js",
+	"games/secret-picture/nonograms.js",
 	"games/secret-picture/game.js",
 	"games/sudoku/index.html",
 	"games/sudoku/style.css",

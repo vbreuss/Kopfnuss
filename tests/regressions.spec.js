@@ -2,6 +2,7 @@ const { test, expect } = require("@playwright/test");
 const { PLAYABLE, evaluate, open } = require("./site");
 
 const PICTURES = evaluate("games/secret-picture/pictures.js", "PICTURES");
+const NONOGRAMS = evaluate("games/secret-picture/nonograms.js", "NONOGRAMS", { PICTURES });
 const CODEWORDS = evaluate("games/codeword/words.js", "CODEWORDS");
 const ANSWER = CODEWORDS.de[4].find((word) => /^[A-Z]+$/.test(word));
 
@@ -13,8 +14,8 @@ function settings(level) {
 	return { difficulty: level, seenRules: true };
 }
 
-function almostSolvedPicture() {
-	for (const picture of PICTURES.easy) {
+function almostSolvedPicture(pictures) {
+	for (const picture of pictures) {
 		const size = picture.rows.length;
 		const solution = picture.rows.join("").split("").map((c) => c !== ".");
 		const target = solution.findIndex((filled, index) => filled && index % size < size - 1 && !solution[index + 1]);
@@ -26,7 +27,7 @@ function almostSolvedPicture() {
 }
 
 async function openAlmostSolvedPicture(page, id) {
-	const { picture, solution, target, cells } = almostSolvedPicture();
+	const { picture, solution, target, cells } = almostSolvedPicture(id === "secret-picture" ? NONOGRAMS.easy : PICTURES.easy);
 	const state = id === "secret-picture"
 		? { pictureId: picture.id, cells, history: [], hints: 0 }
 		: { pictureId: picture.id, clues: cells.map(() => null), cells, history: [], hints: 0 };
@@ -287,7 +288,7 @@ test("codeword: giving up asks first and then shows the solution", async ({ page
 
 test("secret-picture: a number fades once its block is settled from the edge", async ({ page }) => {
 	const blocks = (line) => line.join("").split(/0+/).filter(Boolean).map((run) => run.length);
-	const { picture, r } = PICTURES.easy.flatMap((picture) => picture.rows.map((rowText, r) => ({ picture, r, line: [...rowText].map((c) => c === "." ? 0 : 1) })))
+	const { picture, r } = NONOGRAMS.easy.flatMap((picture) => picture.rows.map((rowText, r) => ({ picture, r, line: [...rowText].map((c) => c === "." ? 0 : 1) })))
 		.find(({ line }) => blocks(line).length >= 3);
 	const size = picture.rows.length;
 	const line = [...picture.rows[r]].map((c) => c !== ".");
@@ -403,6 +404,35 @@ test("frame: a switch pressed with the keyboard keeps the settings open", async 
 
 	await expect(page.getByRole("dialog")).toBeVisible();
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("secret-picture: every picture has the level's size and can be solved by logic alone", async ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const { undecidedCells } = require("./nonogram");
+	const sizes = { easy: 10, medium: 15, hard: 20 };
+	for (const [level, size] of Object.entries(sizes)) {
+		const ids = NONOGRAMS[level].map((picture) => picture.id);
+		expect(new Set(ids).size, `${level} picture ids must be unique`).toBe(ids.length);
+		for (const picture of NONOGRAMS[level]) {
+			expect(picture.rows.map((row) => row.length), `${level} ${picture.id} must be ${size}×${size}`).toEqual(new Array(size).fill(size));
+			expect(undecidedCells(picture.rows), `${level} ${picture.id} must have one solution that needs no guessing`).toBe(0);
+		}
+	}
+});
+
+test("secret-picture: big boards on a phone zoom in and back out", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 640 });
+	await open(page, "/games/secret-picture/index.html", "de", { "kopfnuss.secret-picture.settings": settings("hard") });
+	const zoom = page.locator("#zoom");
+	const cellWidth = () => page.locator("[data-zone=board] .cell").first().evaluate((cell) => cell.getBoundingClientRect().width);
+	const before = await cellWidth();
+
+	await zoom.click();
+	await expect(zoom).toHaveAttribute("aria-pressed", "true");
+	expect(await cellWidth(), "zoomed cells must be big enough to tap").toBeGreaterThanOrEqual(30);
+
+	await zoom.click();
+	expect(await cellWidth()).toBeCloseTo(before, 0);
 });
 
 for (const id of ["secret-picture", "all-around"]) {
