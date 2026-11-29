@@ -10,6 +10,7 @@
 	display: flex;
 	justify-content: center;
 	gap: 4px;
+	min-height: 38px;
 }
 
 .slots span {
@@ -25,10 +26,9 @@
 	font-weight: 900;
 }
 
-.slots.done span {
-	border-color: var(--ok);
-	background: var(--ok);
-	color: var(--on-color);
+.slots.hinting span {
+	border-style: dashed;
+	border-color: var(--game);
 }
 
 .attempt {
