@@ -140,7 +140,7 @@
 		} else {
 			const themeIds = Object.keys(themes);
 			const theme = frame.options.theme in themes ? frame.options.theme : themeIds[randomInt(themeIds.length)];
-			game = { ...generate(themes[theme].words, LEVELS[frame.level], FILLER[language]), theme };
+			game = { ...generate(pickWordForms(themes[theme].words, LEVELS[frame.level].size), LEVELS[frame.level], FILLER[language]), theme };
 		}
 		dragStart = null;
 		tapStart = null;

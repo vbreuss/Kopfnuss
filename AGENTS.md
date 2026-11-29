@@ -20,6 +20,7 @@ Every game runs inside the shared game frame and follows the same layout, contro
 - Every game has exactly three levels, `easy`, `medium` and `hard`. New players start on `easy`, and the last chosen level is remembered per game.
 - Rules use the same template in every game: goal, steps, controls, then levels and options, which the frame adds.
 - Every text exists in German and English.
+- Words for people in the themed word lists (`site/games/letter-soup/words.js`) list both forms, like `"Lehrer/Lehrerin"`. Games pick one form per word and game with `pickWordForms`, which also drops words with a form too long for the board, so both forms come up equally often. Characters with a fixed gender (Prinzessin, König, Hexe) keep one form.
 
 ## Constraints
 
