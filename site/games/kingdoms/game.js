@@ -8,10 +8,16 @@
 		de: {
 			crowns: "Kronen",
 			crownsTitle: "Kronen",
+			mode: "Beim Tippen",
+			crown: "Krone",
+			mark: "Kreuz",
 		},
 		en: {
 			crowns: "crowns",
 			crownsTitle: "Crowns",
+			mode: "Tapping",
+			crown: "Crown",
+			mark: "Cross",
 		},
 	};
 	const RULES = {
@@ -24,7 +30,8 @@
 				"Kronen, die sich im Weg stehen, werden rot umrandet.",
 			],
 			controls: [
-				"Tippe einmal für ein ×, zweimal für eine Krone und ein drittes Mal zum Löschen.",
+				"Tippe ein Feld an, um eine Krone zu setzen, und noch einmal, um sie zu löschen.",
+				"Stellst du den Schalter unten auf ×, setzt ein Tippen stattdessen ein ×.",
 				"Zieh über Felder, um mehrere × zu setzen oder zu löschen.",
 			],
 		},
@@ -37,13 +44,15 @@
 				"Crowns that get in each other's way get a red border.",
 			],
 			controls: [
-				"Tap once for an ×, twice for a crown and a third time to clear.",
+				"Tap a cell to place a crown and tap again to remove it.",
+				"Set the switch at the bottom to ×, and a tap sets an × instead.",
 				"Drag across cells to set or clear several × at once.",
 			],
 		},
 	};
 
 	const gridElement = document.getElementById("grid");
+	const modeElement = document.getElementById("mode");
 
 	let puzzle = null;
 	let colors = [];
@@ -53,6 +62,7 @@
 	let solved = false;
 	let cellElements = [];
 	let gesture = null;
+	let markMode = false;
 
 	function text(key) {
 		return STRINGS[Kopfnuss.language][key];
@@ -70,6 +80,8 @@
 			history = [];
 		}
 		solved = false;
+		markMode = false;
+		renderMode();
 		renderGrid();
 		update();
 	}
@@ -183,6 +195,23 @@
 		}
 	}
 
+	function renderMode() {
+		modeElement.setAttribute("aria-label", text("mode"));
+		for (const button of modeElement.querySelectorAll("button")) {
+			button.setAttribute("aria-label", text(button.dataset.mode));
+			button.title = text(button.dataset.mode);
+			button.setAttribute("aria-pressed", String((button.dataset.mode === "mark") === markMode));
+		}
+	}
+
+	modeElement.addEventListener("click", (event) => {
+		const button = event.target.closest("button");
+		if (button) {
+			markMode = button.dataset.mode === "mark";
+			renderMode();
+		}
+	});
+
 	function cellAt(x, y) {
 		const element = document.elementFromPoint(x, y);
 		const cell = element && element.closest(".cell");
@@ -244,7 +273,8 @@
 		if (!gesture.dragged) {
 			const index = gesture.start;
 			const before = cells[index];
-			cells[index] = (before + 1) % 3;
+			const mark = markMode ? MARK : CROWN;
+			cells[index] = before === mark ? EMPTY : mark;
 			auto[index] = false;
 			if (frame.options.autoMarks && (cells[index] === CROWN || before === CROWN)) {
 				autoMark(index, cells[index] === CROWN);
@@ -299,6 +329,9 @@
 			save();
 			update();
 		},
-		onLanguage: update,
+		onLanguage() {
+			renderMode();
+			update();
+		},
 	});
 })();
