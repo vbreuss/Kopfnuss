@@ -285,6 +285,34 @@ test("codeword: giving up asks first and then shows the solution", async ({ page
 	await expect(page.locator(".end-card")).toContainText(ANSWER);
 });
 
+test("secret-picture: a number fades once its block is settled from the edge", async ({ page }) => {
+	const blocks = (line) => line.join("").split(/0+/).filter(Boolean).map((run) => run.length);
+	const { picture, r } = PICTURES.easy.flatMap((picture) => picture.rows.map((rowText, r) => ({ picture, r, line: [...rowText].map((c) => c === "." ? 0 : 1) })))
+		.find(({ line }) => blocks(line).length >= 3);
+	const size = picture.rows.length;
+	const line = [...picture.rows[r]].map((c) => c !== ".");
+	const firstEnd = line.indexOf(true) + blocks(line.map(Number))[0];
+	const lastStart = line.lastIndexOf(true) + 1 - blocks(line.map(Number)).at(-1);
+	const cells = new Array(size * size).fill(0);
+	line.forEach((filled, c) => {
+		if (c <= firstEnd || c >= lastStart - 1) {
+			cells[r * size + c] = filled ? 1 : 2;
+		}
+	});
+	await open(page, "/games/secret-picture/index.html", "de", {
+		"kopfnuss.secret-picture.settings": settings("easy"),
+		"kopfnuss.secret-picture.game": savedGame("easy", {}, { pictureId: picture.id, cells, history: [], hints: 0 }),
+	});
+	const numbers = page.locator(".row-clue").nth(r).locator("span");
+	const count = await numbers.count();
+
+	await expect(numbers.first(), "the first block is closed off with × from the start").toHaveClass("done");
+	await expect(numbers.last(), "the last block is closed off with × from the end").toHaveClass("done");
+	for (let i = 1; i < count - 1; i++) {
+		await expect(numbers.nth(i), "blocks behind empty cells are not settled yet").not.toHaveClass("done");
+	}
+});
+
 test("kingdoms: lines between kingdoms are as thick as the outer border", async ({ page }) => {
 	await open(page, "/games/kingdoms/index.html", "de", { "kopfnuss.kingdoms.settings": settings("easy") });
 	const lines = await page.locator("[data-zone=board] .cell").evaluateAll((cells) => {
