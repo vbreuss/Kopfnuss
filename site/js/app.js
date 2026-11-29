@@ -554,6 +554,7 @@
 		tip.hidden = true;
 		tip.append(tipText, tipClose);
 		play.append(toast, tip);
+		play.addEventListener("pointerdown", () => toast.hidden = true, { capture: true });
 		play.classList.toggle("with-side", Boolean(play.querySelector("[data-zone=side]")));
 		document.body.append(rulesDialog, settingsDialog, endDialog);
 

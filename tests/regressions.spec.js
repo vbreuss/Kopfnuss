@@ -95,6 +95,19 @@ test.describe("pointer and timing", () => {
 		});
 	}
 
+	test("bead-string: a message about a wrong string goes away with the next touch on the board", async ({ page }) => {
+		await open(page, "/games/bead-string/index.html", "de", { "kopfnuss.bead-string.settings": settings("easy") });
+		const clue = page.locator("[data-zone=board] .cell:has(.number)").first();
+		await clue.click();
+		await expect(page.locator(".toast")).toBeVisible();
+
+		const [x, y] = await centerOf(clue);
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await expect(page.locator(".toast"), "the message must not cover the board while the next move starts").toBeHidden({ timeout: 500 });
+		await page.mouse.up();
+	});
+
 	test("island-hopper: hinted islands pulse in place", async ({ page }) => {
 		await open(page, "/games/island-hopper/index.html", "de", { "kopfnuss.island-hopper.settings": settings("easy") });
 		await expect(page.locator(".island").first()).toBeVisible();
