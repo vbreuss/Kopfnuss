@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Kopfnuss</title>
+	<link rel="icon" href="../../favicon.svg">
+	<link rel="stylesheet" href="../../css/style.css">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body data-root="../../" data-game="letter-wheel">
+	<main>
+		<div class="play">
+			<div class="wheel-board" data-zone="board">
+				<div class="slots" id="slots" role="img"></div>
+				<div class="attempt" id="attempt" aria-live="polite"></div>
+				<div class="wheel" id="wheel">
+					<svg viewBox="0 0 100 100" aria-hidden="true"><polyline id="line"/></svg>
+					<button class="center" id="center" type="button"></button>
+				</div>
+			</div>
+			<ul class="found-list" id="found" data-zone="side"></ul>
+		</div>
+	</main>
+	<script src="../../js/games.js"></script>
+	<script src="../../js/app.js"></script>
+	<script src="puzzles.js"></script>
+	<script src="game.js"></script>
+</body>
+</html>

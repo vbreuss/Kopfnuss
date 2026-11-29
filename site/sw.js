@@ -1,4 +1,4 @@
-const CACHE = "kopfnuss-v6";
+const CACHE = "kopfnuss-v7";
 const FILES = [
 	"./",
 	"index.html",
@@ -48,6 +48,10 @@ const FILES = [
 	"games/mosaic/style.css",
 	"games/mosaic/generator.js",
 	"games/mosaic/game.js",
+	"games/letter-wheel/index.html",
+	"games/letter-wheel/style.css",
+	"games/letter-wheel/puzzles.js",
+	"games/letter-wheel/game.js",
 ];
 
 self.addEventListener("install", (event) => {
