@@ -27,6 +27,12 @@
 	cursor: pointer;
 }
 
+.crown {
+	width: 62%;
+	height: 62%;
+	fill: currentColor;
+}
+
 .cell.mark {
 	color: rgba(29, 39, 66, 0.55);
 }
