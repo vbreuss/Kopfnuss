@@ -56,7 +56,7 @@ Every game has one color from this palette, set as `color` in `site/js/games.js`
 | `green` | `#16a34a` | `#4ade80` | Königreiche |
 | `teal` | `#0d9488` | `#2dd4bf` | Zickzack |
 | `cyan` | `#0891b2` | `#22d3ee` | Mosaik |
-| `blue` | `#2563eb` | `#60a5fa` | free |
+| `blue` | `#2563eb` | `#60a5fa` | Rohrbruch |
 | `indigo` | `#4f46e5` | `#818cf8` | Geheimbild |
 | `violet` | `#7c3aed` | `#a78bfa` | Buchstabensalat |
 | `fuchsia` | `#c026d3` | `#e879f9` | free |

@@ -1,0 +1,81 @@
+.pipes {
+	display: grid;
+	grid-template-columns: repeat(var(--size), 1fr);
+	width: min(100%, 480px, max(260px, calc(100svh - 300px)));
+	border: 2px solid var(--border);
+	border-radius: var(--radius);
+	overflow: hidden;
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: manipulation;
+}
+
+.cell {
+	aspect-ratio: 1;
+	padding: 0;
+	border: 0;
+	border-right: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
+	background: transparent;
+	cursor: pointer;
+}
+
+.cell svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.pipe {
+	transform-origin: 50% 50%;
+	transition: transform 0.18s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pipe {
+		transition: none;
+	}
+}
+
+.pipe line {
+	stroke: var(--muted);
+	stroke-width: 24;
+}
+
+.pipe circle {
+	fill: var(--muted);
+}
+
+.wet .pipe line {
+	stroke: var(--game);
+}
+
+.wet .pipe circle {
+	fill: var(--game);
+}
+
+.source {
+	fill: var(--game);
+}
+
+.drop {
+	fill: var(--on-color);
+}
+
+.house {
+	fill: var(--muted);
+}
+
+.window {
+	fill: var(--surface);
+}
+
+.wet .house {
+	fill: var(--game);
+}
+
+.wet .window {
+	fill: var(--on-color);
+}
