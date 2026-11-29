@@ -161,6 +161,7 @@
 		boardElement.append(...colClueElements);
 		rowClueElements = [];
 		cellElements = [];
+		const block = size % 5 === 0 ? 5 : 4;
 		for (let r = 0; r < size; r++) {
 			const rowClue = clueElement("clue row-clue", rowClues[r]);
 			rowClueElements.push(rowClue);
@@ -169,8 +170,8 @@
 				const cell = document.createElement("div");
 				cell.className = "cell";
 				cell.dataset.index = r * size + c;
-				cell.classList.toggle("block-right", c % 5 === 4 && c < size - 1);
-				cell.classList.toggle("block-bottom", r % 5 === 4 && r < size - 1);
+				cell.classList.toggle("block-right", c % block === block - 1 && c < size - 1);
+				cell.classList.toggle("block-bottom", r % block === block - 1 && r < size - 1);
 				boardElement.append(cell);
 				cellElements.push(cell);
 			}
