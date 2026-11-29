@@ -158,7 +158,7 @@ const GAMES = [
 	{
 		id: "word-grid",
 		category: "words",
-		color: "emerald",
+		color: "teal",
 		preview: '<g class="cell"><rect x="50" y="5" width="20" height="20" rx="3"/><rect x="30" y="25" width="20" height="20" rx="3"/><rect x="50" y="25" width="20" height="20" rx="3"/><rect x="70" y="25" width="20" height="20" rx="3"/><rect x="90" y="25" width="20" height="20" rx="3"/><rect x="110" y="25" width="20" height="20" rx="3"/><rect x="50" y="45" width="20" height="20" rx="3"/><rect x="50" y="65" width="20" height="20" rx="3"/></g><g class="mark"><rect x="110" y="45" width="20" height="20" rx="3"/><rect x="110" y="65" width="20" height="20" rx="3"/></g><g class="ink" font-size="12" font-weight="900" text-anchor="middle"><text x="60" y="20">B</text><text x="40" y="40">K</text><text x="60" y="40">A</text><text x="80" y="40">T</text><text x="100" y="40">Z</text><text x="120" y="40">E</text><text x="60" y="60">U</text><text x="60" y="80">M</text></g><g class="pick" font-size="12" font-weight="900" text-anchor="middle"><text x="120" y="60">I</text><text x="120" y="80">S</text></g>',
 		icon: '<g fill="#fff"><rect x="4" y="15.5" width="9" height="9" rx="2"/><rect x="15.5" y="15.5" width="9" height="9" rx="2"/><rect x="27" y="15.5" width="9" height="9" rx="2"/><rect x="15.5" y="4" width="9" height="9" rx="2" fill-opacity=".6"/><rect x="15.5" y="27" width="9" height="9" rx="2" fill-opacity=".6"/></g>',
 		name: { de: "Wortgitter", en: "Word Grid" },
@@ -170,7 +170,7 @@ const GAMES = [
 	{
 		id: "fruit-math",
 		category: "numbers",
-		color: "purple",
+		color: "indigo",
 		preview: '<g class="on"><circle cx="34" cy="18" r="8"/><circle cx="64" cy="18" r="8"/><circle cx="94" cy="18" r="8"/><circle cx="34" cy="46" r="8"/></g><g class="mark"><path d="M64 37L72 46L64 55L56 46Z"/><path d="M34 65L42 74L34 83L26 74Z"/></g><g class="ink" font-size="14" font-weight="900" text-anchor="middle"><text x="49" y="23">+</text><text x="79" y="23">+</text><text x="110" y="23">=</text><text x="130" y="23">12</text><text x="49" y="51">+</text><text x="80" y="51">=</text><text x="98" y="51">9</text><text x="50" y="79">=</text></g><text class="pick" x="68" y="80" font-size="16" font-weight="900" text-anchor="middle">?</text>',
 		icon: '<circle cx="11" cy="15" r="7" fill="#fff"/><path d="M11 8c0-3 2-5 5-5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="11" cy="31" r="5" fill="#fff" fill-opacity=".6"/><path d="M27 9v10M22 14h10M21 27h13M21 32h13" stroke="#fff" stroke-width="2.5"/>',
 		name: { de: "Obstrechnen", en: "Fruit Math" },

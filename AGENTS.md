@@ -54,17 +54,15 @@ Every game has one color from this palette, set as `color` in `site/js/games.js`
 | `orange` | `#ea580c` | `#fb923c` | Lückenlos, Perlenschnur |
 | `lime` | `#4d7c0f` | `#a3e635` | Buchstabenrad, Inselhüpfer |
 | `green` | `#16a34a` | `#4ade80` | Königreiche |
-| `emerald` | `#059669` | `#34d399` | Wortgitter |
-| `teal` | `#0d9488` | `#2dd4bf` | Zickzack |
+| `teal` | `#0d9488` | `#2dd4bf` | Zickzack, Wortgitter |
 | `cyan` | `#0891b2` | `#22d3ee` | Rundherum |
 | `blue` | `#2563eb` | `#60a5fa` | Rohrbruch |
-| `indigo` | `#4f46e5` | `#818cf8` | Geheimbild |
+| `indigo` | `#4f46e5` | `#818cf8` | Geheimbild, Obstrechnen |
 | `violet` | `#7c3aed` | `#a78bfa` | Buchstabensalat |
-| `purple` | `#9333ea` | `#c084fc` | Obstrechnen |
 | `fuchsia` | `#c026d3` | `#e879f9` | Lichter aus |
 | `pink` | `#db2777` | `#f472b6` | Sudoku |
 
-The palette is complete: its eleven hues are as many as can be told apart at a glance. Hues squeezed in between (an earlier vermilion and rose next to red) looked like the same color and were removed.
+The palette is complete: its eleven hues are as many as can be told apart at a glance. Hues squeezed in between (an earlier vermilion and rose next to red, emerald between green and teal, purple between violet and fuchsia) looked like the same color and were removed.
 
 Choosing a color for a new game:
 
