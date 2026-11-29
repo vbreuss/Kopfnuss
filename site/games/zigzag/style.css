@@ -35,6 +35,12 @@
 	pointer-events: none;
 }
 
+.line .wall {
+	stroke: var(--text);
+	stroke-width: 0.1;
+	stroke-linecap: round;
+}
+
 .line polyline {
 	fill: none;
 	stroke: var(--game);

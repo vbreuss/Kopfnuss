@@ -1,8 +1,8 @@
 (function () {
 	const LEVELS = {
-		easy: { size: 5, count: 7 },
-		medium: { size: 6, count: 8 },
-		hard: { size: 7, count: 9 },
+		easy: { size: 5, count: 7, unique: false },
+		medium: { size: 6, count: 8, unique: true },
+		hard: { size: 7, count: 9, unique: true },
 	};
 	const SVG = "http://www.w3.org/2000/svg";
 	const STRINGS = {
@@ -21,6 +21,7 @@
 			steps: [
 				"Die Linie beginnt bei der 1 und endet bei der höchsten Zahl.",
 				"Sie läuft waagrecht oder senkrecht von Feld zu Feld, nie schräg.",
+				"Dicke Striche sind Mauern, die Linie kommt nicht durch sie hindurch. Mit ihnen gibt es nur eine Lösung.",
 				"Jedes Feld wird genau einmal benutzt.",
 			],
 			controls: [
@@ -34,6 +35,7 @@
 			steps: [
 				"The line starts at 1 and ends at the highest number.",
 				"It moves across or down from cell to cell, never diagonally.",
+				"Thick lines are walls the line can't cross. With them there is only one solution.",
 				"Every cell is used exactly once.",
 			],
 			controls: [
@@ -62,8 +64,8 @@
 		if (saved) {
 			({ puzzle, path } = saved);
 		} else {
-			const { size, count } = LEVELS[frame.level];
-			puzzle = generateZigzag(size, count);
+			const { size, count, unique } = LEVELS[frame.level];
+			puzzle = generateZigzag(size, count, unique);
 			path = [];
 		}
 		solved = false;
@@ -92,6 +94,19 @@
 		const svg = document.createElementNS(SVG, "svg");
 		svg.setAttribute("viewBox", "0 0 " + size + " " + size);
 		svg.classList.add("line");
+		for (const wall of puzzle.walls || []) {
+			const [a, b] = wall.split("-").map(Number);
+			const vertical = b - a === 1;
+			const x = vertical ? b % size : a % size;
+			const y = vertical ? Math.floor(a / size) : Math.floor(b / size);
+			const segment = document.createElementNS(SVG, "line");
+			segment.classList.add("wall");
+			segment.setAttribute("x1", x);
+			segment.setAttribute("y1", y);
+			segment.setAttribute("x2", vertical ? x : x + 1);
+			segment.setAttribute("y2", vertical ? y + 1 : y);
+			svg.append(segment);
+		}
 		line = document.createElementNS(SVG, "polyline");
 		svg.append(line);
 		boardElement.append(svg);
@@ -120,7 +135,7 @@
 		const { size, checkpoints, count } = puzzle;
 		const end = path[path.length - 1];
 		const distance = Math.abs(Math.floor(index / size) - Math.floor(end / size)) + Math.abs(index % size - end % size);
-		if (distance !== 1 || path.includes(index) || checkpoints[end] === count) {
+		if (distance !== 1 || path.includes(index) || checkpoints[end] === count || (puzzle.walls || []).includes(zigzagEdge(end, index))) {
 			return false;
 		}
 		if (index in checkpoints && checkpoints[index] !== nextNumber()) {
@@ -206,8 +221,8 @@
 	const frame = Kopfnuss.registerGame({
 		levels: {
 			easy: { de: "5×5", en: "5×5" },
-			medium: { de: "6×6", en: "6×6" },
-			hard: { de: "7×7", en: "7×7" },
+			medium: { de: "6×6, mit Mauern", en: "6×6, with walls" },
+			hard: { de: "7×7, mit Mauern", en: "7×7, with walls" },
 		},
 		tools: ["reset"],
 		rules: RULES,
