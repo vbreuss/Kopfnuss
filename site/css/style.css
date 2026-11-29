@@ -923,7 +923,8 @@ a.game-tile:focus-visible {
 	color: var(--game);
 }
 
-.toast {
+.toast,
+.tip {
 	position: absolute;
 	top: 8px;
 	left: 50%;
@@ -937,6 +938,40 @@ a.game-tile:focus-visible {
 	text-align: center;
 	transform: translateX(-50%);
 	pointer-events: none;
+}
+
+.tip {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	width: max-content;
+	padding-right: 6px;
+	text-align: left;
+	pointer-events: auto;
+}
+
+.tip[hidden] {
+	display: none;
+}
+
+.tip-close {
+	flex: none;
+	width: 28px;
+	height: 28px;
+	margin: -4px 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 1.3rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.hinted {
+	outline: 3px solid var(--game);
+	outline-offset: -3px;
 }
 
 dialog {

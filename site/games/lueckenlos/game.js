@@ -279,7 +279,7 @@
 		selected = target;
 		save();
 		update();
-		frame.pulse([cellElements[target]]);
+		frame.hint([cellElements[target]]);
 	}
 
 	function select(index) {

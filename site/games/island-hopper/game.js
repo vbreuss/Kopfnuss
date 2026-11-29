@@ -202,7 +202,8 @@
 			return;
 		}
 		const index = wrong[Math.floor(Math.random() * wrong.length)];
-		history.push([...values]);
+		const before = [...values];
+		history.push(before);
 		values[index] = puzzle.solution[index];
 		for (const other of crossings[index]) {
 			if (puzzle.solution[index] > 0) {
@@ -212,8 +213,8 @@
 		hints++;
 		save();
 		update();
-		const edge = puzzle.edges[index];
-		frame.pulse([islandElements[edge.a], islandElements[edge.b]]);
+		const islands = values.flatMap((value, edge) => value !== before[edge] ? [puzzle.edges[edge].a, puzzle.edges[edge].b] : []);
+		frame.hint([...new Set(islands)].map((island) => islandElements[island]));
 	}
 
 	function islandAt(event) {

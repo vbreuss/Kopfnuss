@@ -122,10 +122,7 @@
 		hints++;
 		save();
 		update();
-		frame.pulse(changed.map((cell) => cellElements[cell]));
-		if (!solved) {
-			frame.message(text(reason));
-		}
+		frame.hint(changed.map((cell) => cellElements[cell]), text(reason));
 	}
 
 	boardElement.addEventListener("click", (event) => {

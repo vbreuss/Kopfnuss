@@ -200,7 +200,7 @@
 			hints++;
 			save();
 			update();
-			frame.pulse([slotsElement.children[revealed - 1]]);
+			frame.hint([slotsElement.children[revealed - 1]]);
 			return;
 		}
 		if (!hintWord || found.includes(hintWord) || hintShown >= hintWord.length - 1) {
@@ -214,7 +214,7 @@
 		hints++;
 		save();
 		update();
-		frame.pulse([slotsElement.children[hintShown - 1]]);
+		frame.hint([slotsElement.children[hintShown - 1]]);
 	}
 
 	function renderWheel() {

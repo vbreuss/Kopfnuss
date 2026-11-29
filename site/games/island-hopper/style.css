@@ -60,6 +60,19 @@
 	fill: var(--on-color);
 }
 
+.island.hinted {
+	outline: none;
+}
+
+.island.hinted .disc {
+	stroke: var(--game);
+	stroke-width: 0.14;
+}
+
+.island.done.hinted .disc {
+	stroke: var(--text);
+}
+
 .island.over .disc {
 	stroke: var(--bad);
 	stroke-width: 0.1;

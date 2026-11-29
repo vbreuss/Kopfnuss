@@ -225,13 +225,14 @@
 		const w = words.indexOf(puzzle.slots[s].word);
 		const next = placed.map((word) => word === w ? -1 : word);
 		next[s] = w;
+		const moved = placed.map((word, slot) => word !== next[slot] ? slot : -1).filter((slot) => slot >= 0);
 		change(next);
 		hints++;
 		save();
 		const free = next.findIndex((word) => word < 0);
 		selected = free < 0 ? null : free;
 		update();
-		frame.pulse(puzzle.slots[s].cells.map((cell) => cellElements[cell]));
+		frame.hint([...new Set(moved.flatMap((slot) => puzzle.slots[slot].cells))].map((cell) => cellElements[cell]));
 	}
 
 	boardElement.addEventListener("click", (event) => {

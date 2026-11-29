@@ -9,10 +9,48 @@
 		de: {
 			crowns: "Kronen",
 			crownsTitle: "Kronen",
+			hints: "Tipps",
+			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
+			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
+			lastRow: "In dieser Zeile ist nur noch dieses Feld frei. Hier muss die Krone hin.",
+			lastColumn: "In dieser Spalte ist nur noch dieses Feld frei. Hier muss die Krone hin.",
+			lastKingdom: "In diesem Königreich ist nur noch dieses Feld frei. Hier muss die Krone hin.",
+			kingdomInRow: "Alle freien Felder dieses Königreichs liegen in einer Zeile. Seine Krone steht also in dieser Zeile, und hier kann keine stehen.",
+			kingdomInColumn: "Alle freien Felder dieses Königreichs liegen in einer Spalte. Seine Krone steht also in dieser Spalte, und hier kann keine stehen.",
+			rowInKingdom: "Alle freien Felder dieser Zeile liegen in einem Königreich. Dessen Krone steht also in dieser Zeile, und hier kann keine stehen.",
+			columnInKingdom: "Alle freien Felder dieser Spalte liegen in einem Königreich. Dessen Krone steht also in dieser Spalte, und hier kann keine stehen.",
+			kingdomInRowMany: "Diese {0} Königreiche haben nur in {0} Zeilen freie Felder. Ihre Kronen füllen diese Zeilen, also kann hier keine stehen.",
+			kingdomInColumnMany: "Diese {0} Königreiche haben nur in {0} Spalten freie Felder. Ihre Kronen füllen diese Spalten, also kann hier keine stehen.",
+			rowInKingdomMany: "Die freien Felder dieser {0} Zeilen liegen in nur {0} Königreichen. Deren Kronen stehen also in diesen Zeilen, und hier kann keine stehen.",
+			columnInKingdomMany: "Die freien Felder dieser {0} Spalten liegen in nur {0} Königreichen. Deren Kronen stehen also in diesen Spalten, und hier kann keine stehen.",
+			blockRow: "Eine Krone hier würde jedes freie Feld dieser Zeile sperren. Hier kann also keine stehen.",
+			blockColumn: "Eine Krone hier würde jedes freie Feld dieser Spalte sperren. Hier kann also keine stehen.",
+			blockKingdom: "Eine Krone hier würde jedes freie Feld dieses Königreichs sperren. Hier kann also keine stehen.",
+			tryOut: "Probier es aus: Mit einer Krone hier bleibt nach ein paar Kronen, die dann sicher sind, in einer Zeile, Spalte oder einem Königreich kein Feld frei.",
+			reveal: "Hier steht eine Krone.",
 		},
 		en: {
 			crowns: "crowns",
 			crownsTitle: "Crowns",
+			hints: "Hints",
+			wrong: "These cells were wrong and are empty again.",
+			wrongOne: "This cell was wrong and is empty again.",
+			lastRow: "This is the only free cell left in this row. The crown goes here.",
+			lastColumn: "This is the only free cell left in this column. The crown goes here.",
+			lastKingdom: "This is the only free cell left in this kingdom. The crown goes here.",
+			kingdomInRow: "All free cells of this kingdom are in one row. Its crown is in that row, so none can go here.",
+			kingdomInColumn: "All free cells of this kingdom are in one column. Its crown is in that column, so none can go here.",
+			rowInKingdom: "All free cells of this row are in one kingdom. That kingdom's crown is in this row, so none can go here.",
+			columnInKingdom: "All free cells of this column are in one kingdom. That kingdom's crown is in this column, so none can go here.",
+			kingdomInRowMany: "These {0} kingdoms only have free cells in {0} rows. Their crowns fill those rows, so none can go here.",
+			kingdomInColumnMany: "These {0} kingdoms only have free cells in {0} columns. Their crowns fill those columns, so none can go here.",
+			rowInKingdomMany: "The free cells of these {0} rows are in just {0} kingdoms. Those crowns are in these rows, so none can go here.",
+			columnInKingdomMany: "The free cells of these {0} columns are in just {0} kingdoms. Those crowns are in these columns, so none can go here.",
+			blockRow: "A crown here would block every free cell of this row. So none can go here.",
+			blockColumn: "A crown here would block every free cell of this column. So none can go here.",
+			blockKingdom: "A crown here would block every free cell of this kingdom. So none can go here.",
+			tryOut: "Try it: with a crown here, after a few crowns that are then certain, a row, column or kingdom has no free cell left.",
+			reveal: "A crown goes here.",
 		},
 	};
 	const RULES = {
@@ -27,6 +65,7 @@
 			controls: [
 				"Tippe einmal für ein ×, zweimal für eine Krone und ein drittes Mal zum Löschen.",
 				"Zieh über Felder, um mehrere × zu setzen oder zu löschen.",
+				"Tipp macht falsche Felder leer oder setzt ein Feld, das du schon herausfinden kannst, und erklärt warum.",
 			],
 		},
 		en: {
@@ -40,6 +79,7 @@
 			controls: [
 				"Tap once for an ×, twice for a crown and a third time to clear.",
 				"Drag across cells to set or clear several × at once.",
+				"Hint clears wrong cells or fills in a cell you can already work out, and explains why.",
 			],
 		},
 	};
@@ -54,21 +94,24 @@
 	let solved = false;
 	let cellElements = [];
 	let gesture = null;
+	let hints = 0;
 
-	function text(key) {
-		return STRINGS[Kopfnuss.language][key];
+	function text(key, value) {
+		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
 	}
 
 	function start(saved) {
 		if (saved) {
 			({ puzzle, colors, cells, history } = saved);
 			auto = saved.auto || cells.map(() => false);
+			hints = saved.hints || 0;
 		} else {
 			puzzle = generateKingdoms(LEVELS[frame.level]);
 			colors = shuffled(COLORS);
 			cells = new Array(puzzle.size * puzzle.size).fill(EMPTY);
 			auto = cells.map(() => false);
 			history = [];
+			hints = 0;
 		}
 		solved = false;
 		renderGrid();
@@ -76,7 +119,50 @@
 	}
 
 	function save() {
-		frame.save({ puzzle, colors, cells, auto, history });
+		frame.save({ puzzle, colors, cells, auto, history, hints });
+	}
+
+	function giveHint() {
+		const { size, regions, crowns } = puzzle;
+		const before = snapshot();
+		const isCrown = (index) => crowns[Math.floor(index / size)] === index % size;
+		const wrong = cells.map((state, index) => (state === CROWN && !isCrown(index)) || (state === MARK && isCrown(index)) ? index : -1).filter((index) => index >= 0);
+		let message;
+		let reasonCells = [];
+		if (wrong.length > 0) {
+			for (const index of wrong) {
+				const was = cells[index];
+				cells[index] = EMPTY;
+				auto[index] = false;
+				if (was === CROWN) {
+					autoMark(index, false);
+				}
+			}
+			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
+		} else {
+			const hint = kingdomsHint(size, regions, cells) || revealCrown();
+			cells[hint.index] = hint.crown ? CROWN : MARK;
+			auto[hint.index] = false;
+			if (hint.crown && frame.options.autoMarks) {
+				autoMark(hint.index, true);
+			}
+			message = text(hint.reason + (hint.count > 1 ? "Many" : ""), hint.count);
+			reasonCells = hint.cells;
+		}
+		history.push(before);
+		hints++;
+		save();
+		update();
+		if (!solved) {
+			frame.pulse(reasonCells.map((index) => cellElements[index]));
+			frame.hint(cells.map((state, index) => state !== before.cells[index] ? cellElements[index] : null), message);
+		}
+	}
+
+	function revealCrown() {
+		const row = puzzle.crowns.findIndex((col, r) => cells[r * puzzle.size + col] !== CROWN);
+		const index = row * puzzle.size + puzzle.crowns[row];
+		return { index, crown: true, reason: "reveal", cells: [index] };
 	}
 
 	function snapshot() {
@@ -187,8 +273,9 @@
 		frame.progress(count + " / " + puzzle.size + " " + text("crowns"));
 		frame.tool("undo", !solved && history.length > 0);
 		frame.tool("reset", !solved && cells.some((state) => state !== EMPTY));
+		frame.tool("hint", !solved);
 		if (solved && !wasSolved) {
-			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[text("crownsTitle"), puzzle.size]] });
+			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[text("crownsTitle"), puzzle.size], [text("hints"), hints]] });
 		}
 	}
 
@@ -297,10 +384,14 @@
 				},
 			},
 		],
-		tools: ["undo", "reset"],
+		tools: ["undo", "reset", "hint"],
 		rules: RULES,
 		start,
 		onTool(name) {
+			if (name === "hint") {
+				giveHint();
+				return;
+			}
 			if (name === "undo") {
 				restore(history.pop());
 			} else {
