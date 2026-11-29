@@ -28,6 +28,10 @@ const FILES = [
 	"games/letter-soup/style.css",
 	"games/letter-soup/game.js",
 	"games/letter-soup/words.js",
+	"games/secret-picture/index.html",
+	"games/secret-picture/style.css",
+	"games/secret-picture/pictures.js",
+	"games/secret-picture/game.js",
 ];
 
 self.addEventListener("install", (event) => {

@@ -43,4 +43,15 @@ const GAMES = [
 			en: "Every kingdom, row and column gets exactly one crown.",
 		},
 	},
+	{
+		id: "secret-picture",
+		category: "logic",
+		color: "blue",
+		icon: '<g fill="#fff"><rect x="5" y="7" width="8" height="8" rx="1.5"/><rect x="16" y="7" width="8" height="8" rx="1.5" fill-opacity=".35"/><rect x="27" y="7" width="8" height="8" rx="1.5"/><rect x="5" y="18" width="8" height="8" rx="1.5"/><rect x="16" y="18" width="8" height="8" rx="1.5"/><rect x="27" y="18" width="8" height="8" rx="1.5"/><rect x="16" y="29" width="8" height="8" rx="1.5"/></g>',
+		name: { de: "Geheimbild", en: "Secret Picture" },
+		description: {
+			de: "Male nach den Zahlen am Rand aus und entdecke ein verstecktes Bild.",
+			en: "Fill in cells by the numbers at the edge and discover a hidden picture.",
+		},
+	},
 ];
