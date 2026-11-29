@@ -169,7 +169,7 @@
 
 	function knownWords() {
 		const language = Kopfnuss.language;
-		const themed = Object.values(WORDS[language]).flatMap((theme) => theme.words);
+		const themed = Object.values(WORDS[language]).flatMap((theme) => theme.words.flatMap((word) => word.split("/")));
 		const answers = Object.values(CODEWORDS[language]).flat();
 		return new Set([...themed, ...answers].map((word) => word.toUpperCase()));
 	}

@@ -18,35 +18,35 @@ const WORDS = {
 		},
 		jobs: {
 			name: "Berufe",
-			words: ["Bäcker", "Köchin", "Pilotin", "Lehrer", "Gärtnerin", "Tischler", "Friseurin", "Maler", "Förster", "Tierärztin", "Feuerwehr", "Polizist", "Richterin", "Bauer", "Fischer", "Zahnarzt", "Mechaniker", "Astronautin", "Forscher", "Verkäuferin", "Bauarbeiter", "Elektriker", "Musikerin", "Sängerin", "Tänzer", "Schauspielerin", "Journalist", "Architektin", "Programmierer", "Krankenpfleger", "Bibliothekarin", "Postbote", "Kapitän", "Imker", "Zirkusartist"],
+			words: ["Bäcker/Bäckerin", "Koch/Köchin", "Pilot/Pilotin", "Lehrer/Lehrerin", "Gärtner/Gärtnerin", "Tischler/Tischlerin", "Friseur/Friseurin", "Maler/Malerin", "Förster/Försterin", "Tierarzt/Tierärztin", "Feuerwehr", "Polizist/Polizistin", "Richter/Richterin", "Bauer/Bäuerin", "Fischer/Fischerin", "Zahnarzt/Zahnärztin", "Mechaniker/Mechanikerin", "Astronaut/Astronautin", "Forscher/Forscherin", "Verkäufer/Verkäuferin", "Bauarbeiter/Bauarbeiterin", "Elektriker/Elektrikerin", "Musiker/Musikerin", "Sänger/Sängerin", "Tänzer/Tänzerin", "Schauspieler/Schauspielerin", "Journalist/Journalistin", "Architekt/Architektin", "Programmierer/Programmiererin", "Krankenpfleger/Krankenpflegerin", "Bibliothekar/Bibliothekarin", "Postbote/Postbotin", "Kapitän/Kapitänin", "Imker/Imkerin", "Zirkusartist/Zirkusartistin"],
 		},
 		school: {
 			name: "Schule",
-			words: ["Heft", "Buch", "Stift", "Lineal", "Radierer", "Schere", "Kleber", "Tafel", "Pause", "Klasse", "Schultasche", "Mathe", "Deutsch", "Englisch", "Musik", "Kunst", "Turnhalle", "Zeugnis", "Ferien", "Hausaufgabe", "Pinsel", "Zirkel", "Atlas", "Globus", "Spitzer", "Füller", "Mäppchen", "Geodreieck", "Kreide", "Direktorin", "Schüler", "Schulhof", "Diktat", "Aufsatz", "Stundenplan", "Bücherei", "Erdkunde", "Sachkunde", "Biologie"],
+			words: ["Heft", "Buch", "Stift", "Lineal", "Radierer", "Schere", "Kleber", "Tafel", "Pause", "Klasse", "Schultasche", "Mathe", "Deutsch", "Englisch", "Musik", "Kunst", "Turnhalle", "Zeugnis", "Ferien", "Hausaufgabe", "Pinsel", "Zirkel", "Atlas", "Globus", "Spitzer", "Füller", "Mäppchen", "Geodreieck", "Kreide", "Direktor/Direktorin", "Schüler/Schülerin", "Schulhof", "Diktat", "Aufsatz", "Stundenplan", "Bücherei", "Erdkunde", "Sachkunde", "Biologie"],
 		},
 		space: {
 			name: "Weltall",
-			words: ["Planet", "Erde", "Mars", "Venus", "Jupiter", "Saturn", "Merkur", "Neptun", "Uranus", "Rakete", "Komet", "Mond", "Sonne", "Stern", "Galaxie", "Astronaut", "Satellit", "Meteor", "Teleskop", "Raumschiff", "Umlaufbahn", "Krater", "Schwerkraft", "Alien", "Asteroid", "Milchstraße", "Raumstation", "Weltraum", "Pluto", "Lichtjahr", "Kosmonaut", "Sonde", "Countdown", "Schwerelos"],
+			words: ["Planet", "Erde", "Mars", "Venus", "Jupiter", "Saturn", "Merkur", "Neptun", "Uranus", "Rakete", "Komet", "Mond", "Sonne", "Stern", "Galaxie", "Astronaut/Astronautin", "Satellit", "Meteor", "Teleskop", "Raumschiff", "Umlaufbahn", "Krater", "Schwerkraft", "Alien", "Asteroid", "Milchstraße", "Raumstation", "Weltraum", "Pluto", "Lichtjahr", "Kosmonaut/Kosmonautin", "Sonde", "Countdown", "Schwerelos"],
 		},
 		music: {
 			name: "Musik",
-			words: ["Gitarre", "Klavier", "Geige", "Trommel", "Flöte", "Trompete", "Harfe", "Cello", "Orgel", "Bass", "Lied", "Chor", "Konzert", "Note", "Takt", "Melodie", "Rhythmus", "Band", "Bühne", "Sänger", "Mikrofon", "Xylophon", "Tuba", "Saxophon", "Akkordeon", "Mundharmonika", "Klarinette", "Posaune", "Triangel", "Schlagzeug", "Dirigent", "Orchester", "Kopfhörer", "Lautsprecher", "Tamburin", "Oper", "Ukulele"],
+			words: ["Gitarre", "Klavier", "Geige", "Trommel", "Flöte", "Trompete", "Harfe", "Cello", "Orgel", "Bass", "Lied", "Chor", "Konzert", "Note", "Takt", "Melodie", "Rhythmus", "Band", "Bühne", "Sänger/Sängerin", "Mikrofon", "Xylophon", "Tuba", "Saxophon", "Akkordeon", "Mundharmonika", "Klarinette", "Posaune", "Triangel", "Schlagzeug", "Dirigent/Dirigentin", "Orchester", "Kopfhörer", "Lautsprecher", "Tamburin", "Oper", "Ukulele"],
 		},
 		pirates: {
 			name: "Piraten",
-			words: ["Schatz", "Insel", "Kapitän", "Papagei", "Kanone", "Säbel", "Flagge", "Anker", "Segel", "Karte", "Truhe", "Gold", "Fernrohr", "Holzbein", "Augenklappe", "Schiff", "Welle", "Hafen", "Matrose", "Kompass", "Münze", "Planke", "Mast", "Bucht", "Beute", "Strickleiter", "Ruder", "Fass", "Meuterei", "Kajüte", "Totenkopf"],
+			words: ["Schatz", "Insel", "Kapitän/Kapitänin", "Papagei", "Kanone", "Säbel", "Flagge", "Anker", "Segel", "Karte", "Truhe", "Gold", "Fernrohr", "Holzbein", "Augenklappe", "Schiff", "Welle", "Hafen", "Matrose/Matrosin", "Kompass", "Münze", "Planke", "Mast", "Bucht", "Beute", "Strickleiter", "Ruder", "Fass", "Meuterei", "Kajüte", "Totenkopf"],
 		},
 		dinosaurs: {
 			name: "Dinosaurier",
-			words: ["Dino", "Fossil", "Knochen", "Vulkan", "Urzeit", "Saurier", "Kralle", "Zahn", "Schwanz", "Panzer", "Horn", "Farn", "Nest", "Meteorit", "Skelett", "Forscher", "Museum", "Spur", "Riese", "Tyrannosaurus", "Triceratops", "Stegosaurus", "Pteranodon", "Brachiosaurus", "Ausgrabung", "Bernstein", "Fleischfresser", "Sumpf", "Eierschale", "Urwald"],
+			words: ["Dino", "Fossil", "Knochen", "Vulkan", "Urzeit", "Saurier", "Kralle", "Zahn", "Schwanz", "Panzer", "Horn", "Farn", "Nest", "Meteorit", "Skelett", "Forscher/Forscherin", "Museum", "Spur", "Riese", "Tyrannosaurus", "Triceratops", "Stegosaurus", "Pteranodon", "Brachiosaurus", "Ausgrabung", "Bernstein", "Fleischfresser", "Sumpf", "Eierschale", "Urwald"],
 		},
 		fairytales: {
 			name: "Märchen",
-			words: ["Prinzessin", "Königin", "Drache", "Hexe", "Zauberer", "Fee", "Zwerg", "Riese", "Schloss", "Turm", "Krone", "Zauberstab", "Einhorn", "Frosch", "Spiegel", "Wald", "Apfel", "Kutsche", "Ritter", "Kobold", "Elfe", "Zaubertrank", "Fluch", "Wunsch", "Troll", "Bohnenranke", "Glasschuh", "Lebkuchenhaus", "Wolf", "Spindel"],
+			words: ["Prinzessin", "Königin", "Drache", "Hexe", "Zauberer/Zauberin", "Fee", "Zwerg", "Riese", "Schloss", "Turm", "Krone", "Zauberstab", "Einhorn", "Frosch", "Spiegel", "Wald", "Apfel", "Kutsche", "Ritter", "Kobold", "Elfe", "Zaubertrank", "Fluch", "Wunsch", "Troll", "Bohnenranke", "Glasschuh", "Lebkuchenhaus", "Wolf", "Spindel"],
 		},
 		ocean: {
 			name: "Unter Wasser",
-			words: ["Hai", "Wal", "Delfin", "Qualle", "Krake", "Seestern", "Muschel", "Koralle", "Krebs", "Seepferdchen", "Robbe", "Schildkröte", "Taucher", "Riff", "Welle", "Sand", "Algen", "Perle", "Rochen", "Hummer", "Tintenfisch", "Garnele", "Seeigel", "Aal", "Kugelfisch", "Schnorchel", "Flosse", "Plankton", "Muräne", "Seegras"],
+			words: ["Hai", "Wal", "Delfin", "Qualle", "Krake", "Seestern", "Muschel", "Koralle", "Krebs", "Seepferdchen", "Robbe", "Schildkröte", "Taucher/Taucherin", "Riff", "Welle", "Sand", "Algen", "Perle", "Rochen", "Hummer", "Tintenfisch", "Garnele", "Seeigel", "Aal", "Kugelfisch", "Schnorchel", "Flosse", "Plankton", "Muräne", "Seegras"],
 		},
 		weather: {
 			name: "Wetter",
@@ -74,15 +74,15 @@ const WORDS = {
 		},
 		party: {
 			name: "Geburtstag",
-			words: ["Kuchen", "Kerze", "Geschenk", "Torte", "Party", "Gäste", "Spiel", "Musik", "Tanzen", "Konfetti", "Girlande", "Einladung", "Luftballon", "Krone", "Limonade", "Überraschung", "Schleife", "Muffin", "Lied", "Feier", "Freunde", "Geburtstag", "Papierhut", "Schatzsuche", "Pizza", "Popcorn", "Glückwunsch", "Lachen", "Sackhüpfen", "Topfschlagen"],
+			words: ["Kuchen", "Kerze", "Geschenk", "Torte", "Party", "Gäste", "Spiel", "Musik", "Tanzen", "Konfetti", "Girlande", "Einladung", "Luftballon", "Krone", "Limonade", "Überraschung", "Schleife", "Muffin", "Lied", "Feier", "Freunde/Freundinnen", "Geburtstag", "Papierhut", "Schatzsuche", "Pizza", "Popcorn", "Glückwunsch", "Lachen", "Sackhüpfen", "Topfschlagen"],
 		},
 		circus: {
 			name: "Zirkus",
-			words: ["Clown", "Zelt", "Manege", "Artist", "Akrobat", "Jongleur", "Zauberer", "Löwe", "Elefant", "Pferd", "Trapez", "Trommel", "Popcorn", "Applaus", "Direktor", "Einrad", "Kostüm", "Seiltänzerin", "Pudel", "Scheinwerfer", "Kanone", "Tusch", "Vorhang", "Zuschauer", "Dompteur", "Stelzen", "Feuerspucker", "Ticket", "Wohnwagen", "Trampolin"],
+			words: ["Clown", "Zelt", "Manege", "Artist/Artistin", "Akrobat/Akrobatin", "Jongleur/Jongleurin", "Zauberer/Zauberin", "Löwe", "Elefant", "Pferd", "Trapez", "Trommel", "Popcorn", "Applaus", "Direktor/Direktorin", "Einrad", "Kostüm", "Seiltänzer/Seiltänzerin", "Pudel", "Scheinwerfer", "Kanone", "Tusch", "Vorhang", "Zuschauer/Zuschauerin", "Dompteur/Dompteurin", "Stelzen", "Feuerspucker/Feuerspuckerin", "Ticket", "Wohnwagen", "Trampolin"],
 		},
 		knights: {
 			name: "Ritterburg",
-			words: ["Ritter", "Burg", "Schwert", "Schild", "Rüstung", "Helm", "Lanze", "Pferd", "Turnier", "Graben", "Zugbrücke", "Turm", "Fahne", "Wappen", "König", "Prinzessin", "Knappe", "Kerker", "Mauer", "Drache", "Bogen", "Festmahl", "Armbrust", "Katapult", "Thron", "Kettenhemd", "Visier", "Hofnarr", "Schmied", "Fackel"],
+			words: ["Ritter", "Burg", "Schwert", "Schild", "Rüstung", "Helm", "Lanze", "Pferd", "Turnier", "Graben", "Zugbrücke", "Turm", "Fahne", "Wappen", "König", "Prinzessin", "Knappe", "Kerker", "Mauer", "Drache", "Bogen", "Festmahl", "Armbrust", "Katapult", "Thron", "Kettenhemd", "Visier", "Hofnarr", "Schmied/Schmiedin", "Fackel"],
 		},
 		insects: {
 			name: "Krabbeltiere",
@@ -90,7 +90,7 @@ const WORDS = {
 		},
 		farm: {
 			name: "Bauernhof",
-			words: ["Kuh", "Schwein", "Schaf", "Ziege", "Pferd", "Huhn", "Hahn", "Küken", "Ente", "Gans", "Esel", "Hund", "Katze", "Traktor", "Scheune", "Stall", "Stroh", "Milch", "Feld", "Zaun", "Bauer", "Mais", "Weizen", "Kalb", "Lamm", "Ferkel", "Fohlen", "Mistgabel", "Futter", "Weide"],
+			words: ["Kuh", "Schwein", "Schaf", "Ziege", "Pferd", "Huhn", "Hahn", "Küken", "Ente", "Gans", "Esel", "Hund", "Katze", "Traktor", "Scheune", "Stall", "Stroh", "Milch", "Feld", "Zaun", "Bauer/Bäuerin", "Mais", "Weizen", "Kalb", "Lamm", "Ferkel", "Fohlen", "Mistgabel", "Futter", "Weide"],
 		},
 		jungle: {
 			name: "Dschungel",
@@ -114,7 +114,7 @@ const WORDS = {
 		},
 		detective: {
 			name: "Detektiv",
-			words: ["Lupe", "Rätsel", "Hinweis", "Geheimnis", "Detektiv", "Fingerabdruck", "Verdacht", "Zeuge", "Täter", "Alibi", "Code", "Notizbuch", "Taschenlampe", "Fußspur", "Beweis", "Versteck", "Schlüssel", "Tresor", "Kamera", "Ermittler", "Verkleidung", "Geheimschrift", "Spion", "Tarnung", "Diebstahl", "Fall", "Verhör", "Indiz", "Akte", "Funkgerät"],
+			words: ["Lupe", "Rätsel", "Hinweis", "Geheimnis", "Detektiv/Detektivin", "Fingerabdruck", "Verdacht", "Zeuge/Zeugin", "Täter/Täterin", "Alibi", "Code", "Notizbuch", "Taschenlampe", "Fußspur", "Beweis", "Versteck", "Schlüssel", "Tresor", "Kamera", "Ermittler/Ermittlerin", "Verkleidung", "Geheimschrift", "Spion/Spionin", "Tarnung", "Diebstahl", "Fall", "Verhör", "Indiz", "Akte", "Funkgerät"],
 		},
 	},
 	en: {
@@ -136,7 +136,7 @@ const WORDS = {
 		},
 		jobs: {
 			name: "Jobs",
-			words: ["Baker", "Cook", "Pilot", "Doctor", "Teacher", "Gardener", "Carpenter", "Hairdresser", "Painter", "Ranger", "Vet", "Firefighter", "Police", "Judge", "Farmer", "Fisher", "Dentist", "Mechanic", "Astronaut", "Scientist", "Cashier", "Builder", "Electrician", "Musician", "Singer", "Dancer", "Actor", "Journalist", "Architect", "Programmer", "Nurse", "Librarian", "Postman", "Captain", "Beekeeper"],
+			words: ["Baker", "Cook", "Pilot", "Doctor", "Teacher", "Gardener", "Carpenter", "Hairdresser", "Painter", "Ranger", "Vet", "Firefighter", "Police", "Judge", "Farmer", "Fisher", "Dentist", "Mechanic", "Astronaut", "Scientist", "Cashier", "Builder", "Electrician", "Musician", "Singer", "Dancer", "Actor/Actress", "Journalist", "Architect", "Programmer", "Nurse", "Librarian", "Postman/Postwoman", "Captain", "Beekeeper"],
 		},
 		school: {
 			name: "School",
@@ -236,3 +236,10 @@ const WORDS = {
 		},
 	},
 };
+
+function pickWordForms(words, maxLength) {
+	return words
+		.map((word) => word.split("/"))
+		.filter((forms) => forms.every((form) => form.length <= maxLength))
+		.map((forms) => forms[Math.floor(Math.random() * forms.length)]);
+}

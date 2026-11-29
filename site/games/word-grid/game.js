@@ -82,7 +82,7 @@
 			const { count, maxSize } = LEVELS[frame.level];
 			puzzle = null;
 			for (let attempt = 0; !puzzle; attempt++) {
-				puzzle = generateWordGrid(themes()[theme].words, Math.max(4, count - Math.floor(attempt / 2)), maxSize);
+				puzzle = generateWordGrid(pickWordForms(themes()[theme].words, maxSize), Math.max(4, count - Math.floor(attempt / 2)), maxSize);
 				if (!puzzle && (frame.options.theme === "random" || attempt >= 6)) {
 					theme = ids[Math.floor(Math.random() * ids.length)];
 				}
