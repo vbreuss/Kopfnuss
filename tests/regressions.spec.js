@@ -276,6 +276,19 @@ test("kingdoms: lines between kingdoms are as thick as the outer border", async 
 	expect(lines, "every line is either the thin line inside a kingdom or the thick line of the outer border").toEqual([1, 3]);
 });
 
+test("start page: word previews switch to English words", async ({ page }) => {
+	await open(page, "/index.html", "de");
+	const preview = (id) => page.locator(`a.game-tile[href="games/${id}/index.html"] .game-preview`);
+	await expect(preview("letter-wheel")).toContainText("BLUME");
+
+	await page.getByRole("button", { name: "EN", exact: true }).click();
+
+	await expect(preview("codeword")).toHaveText("BEAR");
+	await expect(preview("letter-soup")).toContainText("MTIGERP");
+	await expect(preview("letter-wheel")).toContainText("PLANE");
+	await expect(preview("word-grid")).toHaveText("FTIGERSHAT");
+});
+
 test("fruit-math: the message doesn't cover the equations or the answers", async ({ page }) => {
 	await open(page, "/games/fruit-math/index.html", "de", { "kopfnuss.fruit-math.settings": settings("easy") });
 	await page.getByRole("button", { name: "Prüfen", exact: true }).click();
