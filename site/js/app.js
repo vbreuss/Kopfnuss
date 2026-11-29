@@ -957,7 +957,7 @@
 			stats.append(timeItem);
 			for (const [label, value] of result.stats || []) {
 				const item = el("div");
-				item.append(el("strong", "", String(value)), label);
+				item.append(el("strong", String(value).length > 6 ? "long" : "", String(value)), label);
 				stats.append(item);
 			}
 			const daysValue = el("strong", "", String(grew && !calm ? days - 1 : days));
@@ -980,7 +980,7 @@
 			const room = innerHeight - endDialog.offsetHeight - 76 -Math.max(box.top, 0);
 			if (box.height > room) {
 				board.style.transformOrigin = "50% 0";
-				board.style.scale = String(Math.max(0.6, room / box.height));
+				board.style.scale = String(Math.max(0.45, room / box.height));
 			}
 			if (result.won) {
 				board.classList.add("won-lift");

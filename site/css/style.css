@@ -1290,14 +1290,16 @@ dialog summary {
 }
 
 .stats {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
 	margin-top: 16px;
 }
 
 .stats div {
 	position: relative;
+	flex: 1 1 72px;
+	min-width: min-content;
 	padding: 8px 4px 6px;
 	border-radius: 16px;
 	background: var(--sky);
@@ -1315,6 +1317,12 @@ dialog summary {
 	font-size: 1.5rem;
 	font-weight: 900;
 	font-variant-numeric: tabular-nums;
+	line-height: 1.25;
+}
+
+.stats .long {
+	padding-block: 4px;
+	font-size: 1.05rem;
 }
 
 .confetti {
