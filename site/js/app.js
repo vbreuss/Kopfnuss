@@ -307,7 +307,7 @@
 	function gamePreview(game) {
 		const preview = el("span", "game-preview");
 		preview.setAttribute("aria-hidden", "true");
-		preview.innerHTML = '<svg viewBox="0 0 160 90">' + game.preview + "</svg>";
+		preview.innerHTML = '<svg viewBox="0 0 160 90">' + (typeof game.preview === "string" ? game.preview : local(game.preview)) + "</svg>";
 		return preview;
 	}
 
