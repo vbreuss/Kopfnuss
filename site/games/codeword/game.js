@@ -3,6 +3,8 @@
 	const LENGTHS = { easy: 4, medium: 5, hard: 6 };
 	const ENTER = "ENTER";
 	const BACK = "BACK";
+	const LEFT = "LEFT";
+	const RIGHT = "RIGHT";
 	const KEYBOARDS = {
 		de: [[..."QWERTZUIOPÜ"], [..."ASDFGHJKLÖÄ"], [ENTER, ..."YXCVBNM", BACK]],
 		en: [[..."QWERTYUIOP"], [..."ASDFGHJKL"], [ENTER, ..."ZXCVBNM", BACK]],
@@ -47,7 +49,9 @@
 			],
 			controls: [
 				"Tippe auf die Tasten unten oder nutze deine Tastatur.",
-				"⌫ löscht den letzten Buchstaben.",
+				"Tippe auf ein Feld der Zeile oder nutze ← →, um dort einen Buchstaben einzusetzen.",
+				"⌫ löscht den markierten Buchstaben oder den davor.",
+				"Weißt du kein Wort mehr, zeigt dir „Aufgeben“ die Lösung.",
 			],
 		},
 		en: {
@@ -60,7 +64,9 @@
 			],
 			controls: [
 				"Tap the keys below or use your keyboard.",
-				"⌫ deletes the last letter.",
+				"Tap a cell in the row or use ← → to put a letter there.",
+				"⌫ deletes the marked letter or the one before it.",
+				"If you can't think of a word, “Give up” shows you the solution.",
 			],
 		},
 	};
@@ -139,7 +145,7 @@
 			if (saved.language !== language) {
 				return false;
 			}
-			game = { ...saved, current: "", busy: false, over: false };
+			game = { ...saved, current: new Array(saved.length).fill(""), cursor: 0, busy: false, over: false };
 		} else {
 			const length = LENGTHS[frame.level];
 			const words = CODEWORDS[language][length];
@@ -149,7 +155,8 @@
 				length,
 				guesses: [],
 				keys: {},
-				current: "",
+				current: new Array(length).fill(""),
+				cursor: 0,
 				busy: false,
 				over: false,
 			};
@@ -174,7 +181,8 @@
 		boardElement.innerHTML = "";
 		for (let row = 0; row < MAX_GUESSES; row++) {
 			const guess = game.guesses[row];
-			const word = guess ? guess.word : row === game.guesses.length ? game.current : "";
+			const editing = row === game.guesses.length && !game.over;
+			const word = guess ? guess.word : editing ? game.current : "";
 			for (let i = 0; i < game.length; i++) {
 				const tile = document.createElement("div");
 				tile.className = "tile";
@@ -183,6 +191,14 @@
 					tile.classList.add(guess.result[i]);
 				} else if (word[i]) {
 					tile.classList.add("filled");
+				}
+				if (editing) {
+					tile.classList.add("editable");
+					tile.classList.toggle("cursor", i === game.cursor);
+					tile.addEventListener("click", () => {
+						game.cursor = i;
+						renderBoard();
+					});
 				}
 				boardElement.append(tile);
 			}
@@ -223,16 +239,22 @@
 			submit();
 			return;
 		}
-		if (key === BACK) {
-			game.current = game.current.slice(0, -1);
-		} else if (game.current.length < game.length) {
-			game.current += key;
+		if (key === LEFT || key === RIGHT) {
+			game.cursor = Math.min(Math.max(game.cursor + (key === LEFT ? -1 : 1), 0), game.length - 1);
+		} else if (key === BACK) {
+			if (!game.current[game.cursor] && game.cursor > 0) {
+				game.cursor--;
+			}
+			game.current[game.cursor] = "";
+		} else {
+			game.current[game.cursor] = key;
+			game.cursor = Math.min(game.cursor + 1, game.length - 1);
 		}
 		renderBoard();
 	}
 
 	async function submit() {
-		const word = game.current;
+		const word = game.current.join("");
 		if (word.length < game.length) {
 			frame.message(text("tooShort"));
 			return;
@@ -246,7 +268,7 @@
 		current.busy = true;
 		const dictionary = await loadDictionary(current.language, current.length);
 		current.busy = false;
-		if (current !== game) {
+		if (current !== game || game.over) {
 			return;
 		}
 		if (dictionary && !dictionary.has(word) && !CODEWORDS[game.language][game.length].includes(word)) {
@@ -260,15 +282,17 @@
 				game.keys[word[i]] = state;
 			}
 		});
-		game.current = "";
+		game.current = new Array(game.length).fill("");
+		game.cursor = 0;
+		if (word === game.answer || game.guesses.length === MAX_GUESSES) {
+			game.over = true;
+		}
 		render();
 		const stats = [[text("tries"), game.guesses.length + "/" + MAX_GUESSES]];
 		if (word === game.answer) {
-			game.over = true;
 			const row = [...boardElement.children].slice((game.guesses.length - 1) * game.length, game.guesses.length * game.length);
 			frame.finish({ won: true, cells: row, stats });
 		} else if (game.guesses.length === MAX_GUESSES) {
-			game.over = true;
 			frame.finish({ won: false, solution: game.answer, stats });
 		} else {
 			save();
@@ -284,6 +308,8 @@
 			press(ENTER);
 		} else if (event.key === "Backspace") {
 			press(BACK);
+		} else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+			press(event.key === "ArrowLeft" ? LEFT : RIGHT);
 		} else if (KEYBOARDS[game.language].flat().includes(letter)) {
 			press(letter);
 		} else {
@@ -310,8 +336,14 @@
 				},
 			},
 		],
+		tools: ["giveUp"],
 		rules: RULES,
 		start,
+		onTool() {
+			game.over = true;
+			renderBoard();
+			frame.finish({ won: false, solution: game.answer, stats: [[text("tries"), game.guesses.length + "/" + MAX_GUESSES]] });
+		},
 		onLanguage() {
 			frame.restart();
 		},

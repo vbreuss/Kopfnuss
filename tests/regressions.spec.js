@@ -153,6 +153,26 @@ test.describe("pointer and timing", () => {
 		await expect(page.locator(".end-card")).toBeVisible();
 	});
 
+	test("codeword: letters can be typed at any position", async ({ page }) => {
+		await open(page, "/games/codeword/index.html", "de", {
+			"kopfnuss.codeword.settings": settings("easy"),
+			"kopfnuss.codeword.game": savedGame("easy", { strict: false }, { answer: ANSWER, language: "de", length: 4, guesses: [], keys: {} }),
+		});
+		const tiles = page.locator("[data-zone=board] .tile");
+		await tiles.nth(2).click();
+		await page.keyboard.type(ANSWER.slice(2));
+		await expect(tiles.nth(0), "the letters before the tapped cell stay empty").toHaveText("");
+		await page.keyboard.press("ArrowLeft");
+		await page.keyboard.press("ArrowLeft");
+		await page.keyboard.press("ArrowLeft");
+		await page.keyboard.type("Q");
+		await page.keyboard.press("Backspace");
+		await page.keyboard.type(ANSWER.slice(0, 2));
+		await page.keyboard.press("Enter");
+
+		await expect(page.locator(".end-card")).toBeVisible();
+	});
+
 	for (const tap of [false, true]) {
 		test(`letter-soup: ${tap ? "a tap on the start and the end" : "a drag after a stray tap"} finds the word`, async ({ page }) => {
 			await open(page, "/games/letter-soup/index.html", "de", { "kopfnuss.letter-soup.settings": settings("easy") });
@@ -250,6 +270,19 @@ test("codeword: the progress and the end card count a win correctly", async ({ p
 
 	await expect(page.locator(".level-line .status")).toContainText("Versuch 1/6");
 	await expect(page.locator(".end-card")).toContainText("1Tag in Folge");
+});
+
+test("codeword: giving up asks first and then shows the solution", async ({ page }) => {
+	await open(page, "/games/codeword/index.html", "de", {
+		"kopfnuss.codeword.settings": settings("easy"),
+		"kopfnuss.codeword.game": savedGame("easy", { strict: true }, { answer: ANSWER, language: "de", length: 4, guesses: [], keys: {} }),
+	});
+	await page.locator(".tools .tool", { hasText: "Aufgeben" }).click();
+	await expect(page.locator(".end-card"), "giving up must ask first").toBeHidden();
+
+	await page.locator(".game-bar button", { hasText: "Aufgeben" }).click();
+
+	await expect(page.locator(".end-card")).toContainText(ANSWER);
 });
 
 test("kingdoms: lines between kingdoms are as thick as the outer border", async ({ page }) => {

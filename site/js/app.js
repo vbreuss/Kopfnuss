@@ -9,6 +9,7 @@
 		notes: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
 		reset: '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 3.5V9h5.5"/>',
 		hint: '<path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7v.5h6V16c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 2.5z"/>',
+		giveUp: '<path d="M5.5 21.5V3.5"/><path d="M5.5 4h12l-2.5 4.5 2.5 4.5h-12"/>',
 	};
 	const ICONS = {
 		back: '<path d="M15 5l-7 7 7 7"/>',
@@ -97,6 +98,8 @@
 			notes: "Notizen",
 			reset: "Von vorne",
 			hint: "Tipp",
+			giveUp: "Aufgeben",
+			confirmGiveUp: "Aufgeben und die Lösung sehen?",
 		},
 		en: {
 			pageTitle: "Kopfnuss · Puzzles for kids",
@@ -154,6 +157,8 @@
 			notes: "Notes",
 			reset: "Start over",
 			hint: "Hint",
+			giveUp: "Give up",
+			confirmGiveUp: "Give up and see the solution?",
 		},
 	};
 
@@ -654,6 +659,20 @@
 		function renderBar() {
 			bar.innerHTML = "";
 			bar.classList.toggle("confirm", confirming);
+			if (confirming === "giveUp") {
+				bar.append(
+					el("span", "", t("confirmGiveUp")),
+					button("button", t("giveUp"), () => {
+						confirming = false;
+						renderBar();
+						definition.onTool("giveUp");
+					}),
+					button("button secondary", t("keepPlaying"), () => {
+						confirming = false;
+						renderBar();
+					}));
+				return;
+			}
 			if (confirming) {
 				bar.append(
 					el("span", "", t("confirm")),
@@ -712,6 +731,11 @@
 					continue;
 				}
 				const tool = button("tool", undefined, () => {
+					if (name === "giveUp") {
+						confirming = "giveUp";
+						renderBar();
+						return;
+					}
 					if (name === "hint") {
 						current.hints += 1;
 					}
