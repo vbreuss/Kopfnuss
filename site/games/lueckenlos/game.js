@@ -8,10 +8,24 @@
 		de: {
 			hints: "Tipps",
 			erase: "Löschen",
+			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
+			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
+			single: "Hier passt nur noch die {0}. Alle anderen Zahlen stehen schon in dieser Zeile oder Spalte.",
+			sure: "Dieser Abschnitt braucht sicher die {0}, egal wo seine Reihe anfängt. Und die {0} passt nur in dieses Feld.",
+			run: "Hier passt nur noch die {0}. Andere Zahlen stehen schon in Zeile oder Spalte, würden eine Lücke in den Abschnitt reißen oder werden von einem anderen Abschnitt gebraucht.",
+			tryOut: "Probier es aus: Jede andere Zahl führt hier nach ein paar sicheren Zügen zu einem Widerspruch. Also gehört die {0} hierher.",
+			reveal: "Hier gehört die {0} hin.",
 		},
 		en: {
 			hints: "Hints",
 			erase: "Erase",
+			wrong: "These cells were wrong and are empty again.",
+			wrongOne: "This cell was wrong and is empty again.",
+			single: "Only {0} fits here. All other numbers are already in this row or column.",
+			sure: "This section surely needs a {0}, wherever its run starts. And {0} only fits in this cell.",
+			run: "Only {0} fits here. Other numbers are already in the row or column, would leave a gap in the section, or are needed by another section.",
+			tryOut: "Try it: every other number here leads to a contradiction after a few sure steps. So {0} goes here.",
+			reveal: "{0} goes here.",
 		},
 	};
 	const RULES = {
@@ -28,7 +42,7 @@
 				"Tippe auf ein weißes Feld und dann auf eine Zahl unter dem Gitter.",
 				"Mit Notizen merkst du dir mehrere Möglichkeiten in einem Feld.",
 				"Mit der Tastatur: Ziffern, Pfeiltasten, Rücktaste zum Löschen und N für Notizen.",
-				"Tipp füllt das gewählte oder ein zufälliges Feld richtig aus.",
+				"Tipp macht falsche Felder leer oder füllt ein Feld, das du schon herausfinden kannst, und erklärt warum.",
 			],
 		},
 		en: {
@@ -44,7 +58,7 @@
 				"Tap a white cell, then a number below the grid.",
 				"Use notes to remember several options in one cell.",
 				"With a keyboard: digits, arrow keys, Backspace to erase and N for notes.",
-				"Hint fills the selected cell or a random one correctly.",
+				"Hint clears wrong cells or fills in a cell you can already work out, and explains why.",
 			],
 		},
 	};
@@ -65,8 +79,8 @@
 	let cellElements = [];
 	let padButtons = [];
 
-	function text(key) {
-		return STRINGS[Kopfnuss.language][key];
+	function text(key, value) {
+		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
 	}
 
 	function start(saved) {
@@ -264,22 +278,26 @@
 	}
 
 	function giveHint() {
-		const wrong = (index) => !puzzle.black[index] && values[index] !== puzzle.solution[index];
-		let target = selected !== null && wrong(selected) ? selected : null;
-		if (target === null) {
-			const candidates = values.map((_, index) => index).filter(wrong);
-			if (candidates.length === 0) {
-				return;
-			}
-			target = candidates[Math.floor(Math.random() * candidates.length)];
+		const before = snapshot();
+		const wrong = values.map((value, index) => !puzzle.black[index] && value !== 0 && value !== puzzle.solution[index] ? index : -1).filter((index) => index >= 0);
+		let message;
+		let reasonCells = [];
+		if (wrong.length > 0) {
+			wrong.forEach((index) => place(index, 0));
+			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
+		} else {
+			const empty = values.findIndex((value, index) => !puzzle.black[index] && value === 0);
+			const hint = lueckenlosHint(puzzle.size, puzzle.black, puzzle.clues, values) || { index: empty, value: puzzle.solution[empty], reason: "reveal", cells: [empty] };
+			place(hint.index, hint.value);
+			selected = hint.index;
+			message = text(hint.reason, hint.value);
+			reasonCells = hint.cells;
 		}
-		history.push(snapshot());
-		place(target, puzzle.solution[target]);
+		history.push(before);
 		hints++;
-		selected = target;
 		save();
 		update();
-		frame.hint([cellElements[target]]);
+		frame.hint(values.map((value, index) => value !== before.values[index] ? cellElements[index] : null), message, reasonCells.map((index) => cellElements[index]));
 	}
 
 	function select(index) {

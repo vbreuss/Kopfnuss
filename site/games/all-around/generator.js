@@ -39,6 +39,31 @@ function allAroundDeduce(size, clues, neighborhoods) {
 	return grid;
 }
 
+/**
+ * Finds one cell that follows from a single number, where known is true for filled, false for surely empty and null for open.
+ * A 0 comes first, then a number whose cells are all there, then a number that needs every open cell around it.
+ */
+function allAroundHint(clues, neighborhoods, known) {
+	const found = { zero: [], satisfied: [], needsAll: [] };
+	clues.forEach((clue, index) => {
+		if (clue === null) {
+			return;
+		}
+		const cells = neighborhoods[index];
+		const open = cells.filter((cell) => known[cell] === null);
+		const filled = cells.filter((cell) => known[cell] === true).length;
+		if (open.length === 0) {
+			return;
+		}
+		const reason = clue === 0 ? "zero" : filled === clue ? "satisfied" : filled + open.length === clue ? "needsAll" : null;
+		if (reason) {
+			found[reason].push({ index: open[0], fill: reason === "needsAll", reason, clue: index });
+		}
+	});
+	const best = Object.values(found).find((steps) => steps.length > 0);
+	return best ? best[Math.floor(Math.random() * best.length)] : null;
+}
+
 function generateAllAround(size, solution, keep) {
 	const neighborhoods = allAroundNeighborhoods(size);
 	const clues = neighborhoods.map((cells) => cells.filter((cell) => solution[cell]).length);

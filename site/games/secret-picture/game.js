@@ -14,6 +14,14 @@
 			fill: "Ausmalen",
 			cross: "Kreuz",
 			zoom: "Vergrößern",
+			lineRow: "Zeile",
+			lineColumn: "Spalte",
+			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
+			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
+			zero: "Die 0 heißt: In dieser {0} bleibt alles leer.",
+			done: "Alle Blöcke dieser {0} sind schon ausgemalt. Der Rest bleibt leer.",
+			overlapFill: "Wie du die Blöcke dieser {0} auch legst, dieses Feld ist immer dabei.",
+			overlapEmpty: "Wie du die Blöcke dieser {0} auch legst, dieses Feld ist nie dabei. Es bleibt leer.",
 		},
 		en: {
 			picture: "Picture",
@@ -22,6 +30,14 @@
 			fill: "Fill",
 			cross: "Cross",
 			zoom: "Zoom in",
+			lineRow: "row",
+			lineColumn: "column",
+			wrong: "These cells were wrong and are empty again.",
+			wrongOne: "This cell was wrong and is empty again.",
+			zero: "The 0 means everything in this {0} stays empty.",
+			done: "All blocks of this {0} are already filled in. The rest stays empty.",
+			overlapFill: "However you place the blocks of this {0}, this cell is always part of one.",
+			overlapEmpty: "However you place the blocks of this {0}, this cell is never part of one, so it stays empty.",
 		},
 	};
 	const RULES = {
@@ -38,7 +54,7 @@
 				"Stellst du den Schalter unten auf ×, setzt ein Tippen stattdessen ein × (sicher leer).",
 				"Zieh über Felder, um mehrere auf einmal zu ändern.",
 				"Große Bilder vergrößerst du mit der Lupe oder mit zwei Fingern. Mit zwei Fingern verschiebst du das Bild auch.",
-				"Tipp löscht zuerst ein falsches Feld. Ist alles richtig, zeigt er ein Feld, das schon aus einer Zeile oder Spalte folgt, und lässt deren Zahlen aufleuchten.",
+				"Tipp löscht zuerst alle falschen Felder. Ist alles richtig, setzt er ein Feld, das schon aus einer Zeile oder Spalte folgt, lässt deren Zahlen aufleuchten und erklärt warum.",
 			],
 		},
 		en: {
@@ -54,7 +70,7 @@
 				"Set the switch at the bottom to ×, and a tap sets an × (surely empty) instead.",
 				"Drag across cells to change several at once.",
 				"Zoom into big pictures with the magnifier or with two fingers. Two fingers also move the picture around.",
-				"Hint first clears a wrong cell. If everything is right, it shows a cell that already follows from one row or column and makes its numbers light up.",
+				"Hint first clears all wrong cells. If everything is right, it fills in a cell that already follows from one row or column, makes its numbers light up and explains why.",
 			],
 		},
 	};
@@ -86,8 +102,8 @@
 	let blocked = false;
 	const pointers = new Map();
 
-	function text(key) {
-		return STRINGS[Kopfnuss.language][key];
+	function text(key, value) {
+		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
 	}
 
 	function readRecent() {
@@ -113,22 +129,7 @@
 		return pool[Math.floor(Math.random() * pool.length)];
 	}
 
-	function runs(line) {
-		const result = [];
-		let run = 0;
-		for (const filled of line) {
-			if (filled) {
-				run++;
-			} else if (run > 0) {
-				result.push(run);
-				run = 0;
-			}
-		}
-		if (run > 0) {
-			result.push(run);
-		}
-		return result;
-	}
+	const runs = nonogramRuns;
 
 	function row(values, r) {
 		return values.slice(r * size, r * size + size);
@@ -326,74 +327,29 @@
 		});
 	}
 
-	function lineOptions(clue, known) {
-		const length = known.length;
-		const canFill = new Array(length).fill(false);
-		const canEmpty = new Array(length).fill(false);
-		const line = new Array(length).fill(false);
-		function place(block, start) {
-			if (block === clue.length) {
-				if (known.slice(start).includes(true)) {
-					return;
-				}
-				line.forEach((filled, i) => filled ? canFill[i] = true : canEmpty[i] = true);
-				return;
-			}
-			const run = clue[block];
-			for (let at = start; at + run <= length; at++) {
-				if (at > start && known[at - 1] === true) {
-					break;
-				}
-				if (known.slice(at, at + run).includes(false) || known[at + run] === true) {
-					continue;
-				}
-				line.fill(true, at, at + run);
-				place(block + 1, at + run + 1);
-				line.fill(false, at, at + run);
-			}
-		}
-		place(0, 0);
-		return { canFill, canEmpty };
-	}
-
-	function deductions() {
-		const known = cells.map((state) => state === FILLED ? true : state === CROSS ? false : null);
-		const lines = [
-			...rowClueElements.map((element, r) => ({ element, indexes: [...Array(size).keys()].map((c) => r * size + c) })),
-			...colClueElements.map((element, c) => ({ element, indexes: [...Array(size).keys()].map((r) => r * size + c) })),
-		];
-		return lines.flatMap(({ element, indexes }) => {
-			const clue = runs(indexes.map((index) => solution[index]));
-			const { canFill, canEmpty } = lineOptions(clue, indexes.map((index) => known[index]));
-			return indexes
-				.map((index, i) => ({ index, element, fix: known[index] !== null ? null : !canEmpty[i] ? FILLED : !canFill[i] ? CROSS : null }))
-				.filter((entry) => entry.fix !== null);
-		});
-	}
-
 	function giveHint() {
-		const mistakes = cells
-			.map((state, index) => ({ index, fix: state === FILLED && !solution[index] || state === CROSS && solution[index] ? EMPTY : null }))
-			.filter((entry) => entry.fix !== null);
-		const found = mistakes.length > 0 ? [] : deductions();
-		const fills = found.filter((entry) => entry.fix === FILLED);
-		const candidates = mistakes.length > 0 ? mistakes : fills.length > 0 ? fills : found;
-		if (candidates.length === 0) {
-			return;
+		const before = [...cells];
+		const mistakes = cells.map((state, index) => state === FILLED && !solution[index] || state === CROSS && solution[index] ? index : -1).filter((index) => index >= 0);
+		let message;
+		let clue = null;
+		if (mistakes.length > 0) {
+			mistakes.forEach((index) => cells[index] = EMPTY);
+			message = text(mistakes.length === 1 ? "wrongOne" : "wrong");
+		} else {
+			const step = nonogramHint(size, solution, cells.map((state) => state === FILLED ? true : state === CROSS ? false : null));
+			cells[step.index] = step.fill ? FILLED : CROSS;
+			message = text(step.reason, text("line" + step.kind));
+			clue = (step.kind === "Row" ? rowClueElements : colClueElements)[step.line];
 		}
-		const { index, fix, element } = candidates[Math.floor(Math.random() * candidates.length)];
-		history.push([...cells]);
-		cells[index] = fix;
+		const changed = cells.map((state, index) => state !== before[index] ? cellElements[index] : null).filter(Boolean);
+		history.push(before);
 		hints++;
 		save();
 		update();
 		if (zoom > 1) {
-			cellElements[index].scrollIntoView({ block: "nearest", inline: "nearest" });
+			changed[0].scrollIntoView({ block: "nearest", inline: "nearest" });
 		}
-		if (element) {
-			frame.pulse([element]);
-		}
-		frame.hint([cellElements[index]]);
+		frame.hint(changed, message, clue ? [clue] : []);
 	}
 
 	function renderMode() {

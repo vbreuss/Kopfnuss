@@ -97,3 +97,89 @@ function generateSudoku(size, givens) {
 	}
 	return { size, solution, givens: grid };
 }
+
+/**
+ * Finds the simplest next step from the filled values (0 for empty): a box, row or column with one empty cell,
+ * a symbol with only one place in a box, row or column, a cell with only one symbol left, or a cell where every
+ * other symbol leads to a contradiction after a few forced steps.
+ */
+function sudokuHint(size, values, peers) {
+	const simple = sudokuSimpleHint(size, values, peers);
+	if (simple) {
+		return simple.contradiction ? null : simple;
+	}
+	const symbols = [...Array(size).keys()].map((k) => k + 1);
+	const fits = (index, value) => values[index] === 0 && !peers[index].some((peer) => values[peer] === value);
+	const fails = (index, value) => {
+		const state = [...values];
+		state[index] = value;
+		for (;;) {
+			const step = sudokuSimpleHint(size, state, peers);
+			if (!step) {
+				return false;
+			}
+			if (step.contradiction) {
+				return true;
+			}
+			state[step.index] = step.value;
+		}
+	};
+	const order = values.map((_, index) => index).filter((index) => values[index] === 0);
+	const options = order.map((index) => symbols.filter((value) => fits(index, value)));
+	const byCount = order.map((index, i) => i).sort((a, b) => options[a].length - options[b].length);
+	for (const i of byCount) {
+		const left = options[i].filter((value) => !fails(order[i], value));
+		if (left.length === 1) {
+			return { index: order[i], value: left[0], reason: "tryOut", cells: [order[i]] };
+		}
+	}
+	return null;
+}
+
+function sudokuSimpleHint(size, values, peers) {
+	const [boxRows, boxCols] = sudokuBox(size);
+	const symbols = [...Array(size).keys()].map((k) => k + 1);
+	const units = [];
+	for (let i = 0; i < size; i++) {
+		const boxRow = Math.floor(i / (size / boxCols)) * boxRows;
+		const boxCol = (i % (size / boxCols)) * boxCols;
+		units.push(
+			{ kind: "Box", cells: symbols.map((k) => (boxRow + Math.floor((k - 1) / boxCols)) * size + boxCol + (k - 1) % boxCols) },
+			{ kind: "Row", cells: symbols.map((k) => i * size + k - 1) },
+			{ kind: "Column", cells: symbols.map((k) => (k - 1) * size + i) },
+		);
+	}
+	const fits = (index, value) => values[index] === 0 && !peers[index].some((peer) => values[peer] === value);
+
+	for (const unit of units) {
+		const empty = unit.cells.filter((index) => values[index] === 0);
+		if (empty.length === 1) {
+			const value = symbols.find((v) => !unit.cells.some((index) => values[index] === v));
+			return { index: empty[0], value, reason: "last" + unit.kind, cells: unit.cells };
+		}
+	}
+	for (const unit of units) {
+		for (const value of symbols) {
+			if (unit.cells.some((index) => values[index] === value)) {
+				continue;
+			}
+			const places = unit.cells.filter((index) => fits(index, value));
+			if (places.length === 0) {
+				return { contradiction: true };
+			}
+			if (places.length === 1) {
+				return { index: places[0], value, reason: "only" + unit.kind, cells: unit.cells };
+			}
+		}
+	}
+	for (let index = 0; index < values.length; index++) {
+		const options = symbols.filter((value) => fits(index, value));
+		if (values[index] === 0 && options.length === 0) {
+			return { contradiction: true };
+		}
+		if (options.length === 1) {
+			return { index, value: options[0], reason: "single", cells: peers[index].filter((peer) => values[peer] !== 0) };
+		}
+	}
+	return null;
+}

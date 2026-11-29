@@ -890,7 +890,7 @@
 			settingsDialog.append(el("h3", "", t("general")), languageRow, themeRow, soundRow, actions);
 		}
 
-		function showHint(cells, text) {
+		function showHint(cells, text, reasons = []) {
 			clearHint();
 			if (current.over) {
 				wave(cells.filter(Boolean));
@@ -904,15 +904,21 @@
 				tipClose.setAttribute("aria-label", t("closeTip"));
 				tip.style.top = "";
 				tip.hidden = false;
-				const box = tip.getBoundingClientRect();
-				const covers = hinted.some((cell) => {
-					const rect = cell.getBoundingClientRect();
-					return rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right;
-				});
-				if (covers) {
+				const covers = (elements) => {
+					const box = tip.getBoundingClientRect();
+					return elements.some((element) => {
+						const rect = element.getBoundingClientRect();
+						return rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right;
+					});
+				};
+				if (covers(hinted) || covers(reasons)) {
 					tip.style.top = board.offsetTop + board.offsetHeight - tip.offsetHeight - 8 + "px";
+					if (covers(hinted)) {
+						tip.style.top = "";
+					}
 				}
 			}
+			wave(reasons);
 			wave(hinted);
 		}
 
@@ -1204,8 +1210,8 @@
 			pulse(cells) {
 				wave(cells);
 			},
-			hint(cells, text) {
-				showHint(cells, text);
+			hint(cells, text, reasons) {
+				showHint(cells, text, reasons);
 			},
 			finish(result) {
 				if (current.over) {

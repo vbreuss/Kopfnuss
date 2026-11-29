@@ -9,6 +9,12 @@
 			hints: "Tipps",
 			mismatch: "Eine Schnur mit {0} Perlen endet bei einer gleichen {0} in derselben Farbe.",
 			drag: "Zieh von dieser {0} über die Felder zur anderen {0} in derselben Farbe.",
+			wrong: "Diese Schnüre waren falsch und sind jetzt weg.",
+			wrongOne: "Diese Schnur war falsch und ist jetzt weg.",
+			onlyPath: "Diese {0} kann nur noch auf einem Weg mit der anderen {0} verbunden werden.",
+			blocks: "Jeder andere Weg dieser {0} würde einer anderen Zahl den letzten Weg versperren.",
+			single: "Eine 1 ist eine Schnur aus einer einzigen Perle.",
+			reveal: "Diese Schnur gehört zur Lösung.",
 		},
 		en: {
 			strings: "strings",
@@ -16,6 +22,12 @@
 			hints: "Hints",
 			mismatch: "A string of {0} beads ends at a matching {0} in the same color.",
 			drag: "Drag from this {0} across the cells to the other {0} of the same color.",
+			wrong: "These strings were wrong and are gone now.",
+			wrongOne: "This string was wrong and is gone now.",
+			onlyPath: "This {0} can only be connected to the other {0} in one way now.",
+			blocks: "Any other way for this {0} would block the last way for another number.",
+			single: "A 1 is a string of a single bead.",
+			reveal: "This string is part of the solution.",
 		},
 	};
 	const RULES = {
@@ -32,7 +44,7 @@
 			controls: [
 				"Zieh von einer Zahl über die Felder zur passenden Zahl.",
 				"Tippe auf eine 1, um sie zu setzen, und auf eine Schnur, um sie zu entfernen.",
-				"Tipp legt eine Schnur richtig.",
+				"Tipp entfernt falsche Schnüre oder legt eine Schnur, die du schon herausfinden kannst, und erklärt warum.",
 			],
 		},
 		en: {
@@ -48,7 +60,7 @@
 			controls: [
 				"Drag from a number across the cells to its matching number.",
 				"Tap a 1 to place it, and tap a string to remove it.",
-				"Hint places one string correctly.",
+				"Hint removes wrong strings or places a string you can already work out, and explains why.",
 			],
 		},
 	};
@@ -274,18 +286,25 @@
 	}
 
 	function giveHint() {
-		const placed = new Set(strings.map((string) => [...string].sort((a, b) => a - b).join(",")));
-		const missing = solution.filter((chain) => !placed.has([...chain].sort((a, b) => a - b).join(",")));
-		if (missing.length === 0) {
-			return;
+		const correct = new Set(solution.map(chainKey));
+		const wrong = strings.filter((string) => !correct.has(chainKey(string)));
+		let changed;
+		let message;
+		if (wrong.length > 0) {
+			commit(strings.filter((string) => correct.has(chainKey(string))));
+			changed = wrong.flat();
+			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
+		} else {
+			const placed = new Set(strings.map(chainKey));
+			const hint = chainsHint(size, clues, walls, strings) || { path: solution.find((chain) => !placed.has(chainKey(chain))), reason: "reveal" };
+			commit([...strings, [...hint.path]]);
+			changed = hint.path;
+			message = text(hint.reason, hint.value);
 		}
-		const chain = missing[Math.floor(Math.random() * missing.length)];
-		const removed = strings.filter((string) => string.some((cell) => chain.includes(cell))).flat();
-		commit([...strings.filter((string) => !string.some((cell) => chain.includes(cell))), [...chain]]);
 		hints++;
 		save();
 		update();
-		frame.hint([...new Set([...removed, ...chain])].map((cell) => cellElements[cell]));
+		frame.hint(changed.map((cell) => cellElements[cell]), message);
 	}
 
 	function cellAt(x, y) {
