@@ -119,4 +119,16 @@ const GAMES = [
 			en: "Turn the pipes until water flows from the source to every house.",
 		},
 	},
+	{
+		id: "lights-off",
+		category: "logic",
+		color: "fuchsia",
+		preview: '<g class="cell"><rect x="42" y="7" width="16" height="16" rx="4"/><rect x="82" y="7" width="16" height="16" rx="4"/><rect x="102" y="7" width="16" height="16" rx="4"/><rect x="102" y="27" width="16" height="16" rx="4"/><rect x="42" y="47" width="16" height="16" rx="4"/><rect x="82" y="47" width="16" height="16" rx="4"/><rect x="102" y="47" width="16" height="16" rx="4"/><rect x="42" y="67" width="16" height="16" rx="4"/><rect x="62" y="67" width="16" height="16" rx="4"/><rect x="82" y="67" width="16" height="16" rx="4"/></g><g class="on"><rect x="62" y="7" width="16" height="16" rx="4"/><rect x="42" y="27" width="16" height="16" rx="4"/><rect x="62" y="27" width="16" height="16" rx="4"/><rect x="82" y="27" width="16" height="16" rx="4"/><rect x="62" y="47" width="16" height="16" rx="4"/><rect x="102" y="67" width="16" height="16" rx="4"/></g>',
+		icon: '<path d="M20 5a10 10 0 0 0-6 18v4h12v-4A10 10 0 0 0 20 5z" fill="#fff"/><rect x="15" y="29" width="10" height="3" rx="1.5" fill="#fff" fill-opacity=".7"/><rect x="16" y="33" width="8" height="3" rx="1.5" fill="#fff" fill-opacity=".7"/>',
+		name: { de: "Lichter aus", en: "Lights Off" },
+		description: {
+			de: "Ein Tipp schaltet ein Licht und seine Nachbarn um. Mach alle Lichter aus.",
+			en: "A tap switches a light and its neighbors. Turn all the lights off.",
+		},
+	},
 ];
