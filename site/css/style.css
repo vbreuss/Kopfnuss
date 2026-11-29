@@ -551,22 +551,45 @@ a.game-tile:focus-visible {
 	margin-left: auto;
 }
 
-.segmented .level-icon .on {
-	fill: currentColor;
+.level-switch {
+	gap: 2px;
 }
 
-.level-line .segmented button {
-	min-width: 56px;
+.level-switch button {
+	display: flex;
+	align-items: center;
 	justify-content: center;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	cursor: pointer;
 }
 
-.level-line .level-icon svg {
-	width: 18px;
-	height: 18px;
+.level-switch svg {
+	width: 28px;
+	height: 28px;
 }
 
-.segmented .level-icon .seam {
-	stroke: none;
+@media (max-width: 480px) {
+	.level-group {
+		gap: 6px;
+	}
+
+	.level-label {
+		font-size: 0.85rem;
+	}
+
+	.level-switch button {
+		width: 28px;
+	}
+
+	.level-switch svg {
+		width: 22px;
+		height: 22px;
+	}
 }
 
 .game-name {
@@ -763,15 +786,27 @@ a.game-tile:focus-visible {
 	gap: 10px;
 }
 
+.level-label {
+	display: grid;
+}
+
+.level-label > * {
+	grid-area: 1 / 1;
+	transition: opacity 0.2s;
+}
+
 .level-hint {
 	color: var(--game);
 	font-weight: 900;
 	opacity: 0;
-	transition: opacity 0.2s;
 }
 
 .level-hint.show {
 	opacity: 1;
+}
+
+.level-label:has(.level-hint.show) .level-name {
+	opacity: 0;
 }
 
 .level-line .status {
