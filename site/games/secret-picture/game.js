@@ -47,7 +47,7 @@
 				"Die Zahlen am Rand sagen, wie viele Felder in dieser Zeile oder Spalte hintereinander ausgemalt sind.",
 				"Mehrere Zahlen bedeuten mehrere Blöcke, mit mindestens einem leeren Feld dazwischen.",
 				"Die Blöcke kommen in derselben Reihenfolge wie die Zahlen.",
-				"Eine Zahl wird blasser, wenn ihr Block sicher fertig ist: Die ganze Zeile passt, oder er ist vom Rand her lückenlos mit × abgegrenzt.",
+				"Eine Zahl wird blasser, wenn ihr Block sicher fertig ist: Er ist ganz ausgemalt und kann nach deinen Feldern und × nirgends sonst liegen.",
 			],
 			controls: [
 				"Tippe ein Feld an, um es auszumalen, und noch einmal, um es zu löschen.",
@@ -63,7 +63,7 @@
 				"The numbers at the edge tell how many cells in a row or column are filled in one block.",
 				"Several numbers mean several blocks, with at least one empty cell between them.",
 				"The blocks come in the same order as the numbers.",
-				"A number fades when its block is surely done: the whole line matches, or it is closed off with × from the edge without gaps.",
+				"A number fades when its block is surely done: it is completely filled and, given your cells and ×, can't be anywhere else.",
 			],
 			controls: [
 				"Tap a cell to fill it and tap again to clear it.",
@@ -245,6 +245,7 @@
 		gridElement.style.gridTemplateColumns = clueTrack(rowClueCount, font) + "px repeat(" + size + ", " + cell + "px)";
 		gridElement.style.gridTemplateRows = clueTrack(colClueCount, font) + "px repeat(" + size + ", " + cell + "px)";
 		boardElement.style.scrollPadding = clueTrack(colClueCount, font) + "px 0 0 " + clueTrack(rowClueCount, font) + "px";
+		boardElement.classList.toggle("zoomed", zoom > 1);
 	}
 
 	function setZoom(value, x = boardElement.clientWidth / 2, y = boardElement.clientHeight / 2) {
@@ -279,32 +280,10 @@
 		}
 	}
 
-	function settledFromStart(states, clue) {
-		const done = new Array(clue.length).fill(false);
-		let block = 0;
-		let run = 0;
-		for (const state of [...states, CROSS]) {
-			if (state === EMPTY) {
-				break;
-			}
-			if (state === FILLED) {
-				run++;
-			} else if (run > 0) {
-				if (clue[block] !== run) {
-					break;
-				}
-				done[block++] = true;
-				run = 0;
-			}
-		}
-		return done;
-	}
-
 	function markClue(element, states, clue) {
 		const complete = runs(states.map((state) => state === FILLED)).join() === clue.join();
-		const fromStart = settledFromStart(states, clue);
-		const fromEnd = settledFromStart([...states].reverse(), [...clue].reverse()).reverse();
-		[...element.children].forEach((number, i) => number.classList.toggle("done", complete || fromStart[i] || fromEnd[i]));
+		const settled = nonogramSettledBlocks(clue, states.map((state) => state === FILLED ? true : state === CROSS ? false : null));
+		[...element.children].forEach((number, i) => number.classList.toggle("done", complete || settled[i]));
 	}
 
 	function reveal() {

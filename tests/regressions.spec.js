@@ -314,6 +314,32 @@ test("secret-picture: a number fades once its block is settled from the edge", a
 	}
 });
 
+test("secret-picture: a number fades once its block can only be in one place", ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const { nonogramSettledBlocks } = evaluate("games/secret-picture/nonograms.js", "({ nonogramSettledBlocks })", { PICTURES: {} });
+	const line = (marks) => [...marks].map((c) => c === "#" ? true : c === "x" ? false : null);
+
+	expect(nonogramSettledBlocks([1, 5, 2], line("........##")), "a 2 at the end has no room to be part of the 5").toEqual([false, false, true]);
+	expect(nonogramSettledBlocks([1, 5, 2], line("........##xx")), "× behind the 2 closes it off just like the edge").toEqual([false, false, true]);
+	expect(nonogramSettledBlocks([1, 5, 2], line("....##....")), "a 2 in the middle could still be part of the 5").toEqual([false, false, false]);
+	expect(nonogramSettledBlocks([1, 5, 2], line("#x........")), "a block settled from the edge still fades").toEqual([true, false, false]);
+	expect(nonogramSettledBlocks([1, 5, 2], line("........#.")), "a block that is only partly filled doesn't fade").toEqual([false, false, false]);
+});
+
+test.describe("secret-picture on a scaled desktop screen", () => {
+	test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.25 });
+
+	test("secret-picture: a board that fits never shows scrollbars", async ({ page, isMobile }) => {
+		test.skip(isMobile, "desktop layout");
+		await open(page, "/games/secret-picture/index.html", "de", { "kopfnuss.secret-picture.settings": settings("hard") });
+		const board = page.locator(".nonogram");
+		await board.locator(".cell").last().click();
+
+		expect(await board.evaluate((element) => getComputedStyle(element).overflow), "rounding left the content a pixel too big, and scrollbars then hid the last row and column").toBe("hidden");
+		expect(await board.evaluate((element) => element.offsetWidth - element.clientWidth)).toBe(0);
+	});
+});
+
 test("kingdoms: lines between kingdoms are as thick as the outer border", async ({ page }) => {
 	await open(page, "/games/kingdoms/index.html", "de", { "kopfnuss.kingdoms.settings": settings("easy") });
 	const lines = await page.locator("[data-zone=board] .cell").evaluateAll((cells) => {
