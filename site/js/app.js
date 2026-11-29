@@ -125,4 +125,9 @@
 	};
 
 	render();
+
+	if ("serviceWorker" in navigator) {
+		navigator.serviceWorker.register(root + "sw.js").catch(() => {
+		});
+	}
 })();

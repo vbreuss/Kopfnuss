@@ -4,6 +4,22 @@
 	--absent: #8b8178;
 }
 
+.controls label.checkbox {
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	color: var(--text);
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+.checkbox input {
+	width: 22px;
+	height: 22px;
+	accent-color: var(--accent);
+}
+
 .codeword {
 	display: flex;
 	flex-direction: column;

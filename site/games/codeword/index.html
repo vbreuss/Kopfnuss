@@ -15,9 +15,10 @@
 		<h1 data-game-name></h1>
 		<div class="controls">
 			<label><span data-text="difficulty"></span><select id="difficulty"></select></label>
+			<label class="checkbox"><input type="checkbox" id="strict"><span data-text="strict"></span></label>
 			<button class="button" id="new-game" type="button" data-text="newGame"></button>
 		</div>
-		<p class="help" data-text="help"></p>
+		<p class="help"><span data-text="help"></span> <span data-text="strictHelp"></span></p>
 		<div class="codeword">
 			<div class="board" id="board"></div>
 			<p class="message" id="message" role="status" hidden></p>

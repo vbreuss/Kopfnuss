@@ -15,11 +15,19 @@
 			easy: "Leicht (4 Buchstaben)",
 			medium: "Mittel (5 Buchstaben)",
 			hard: "Schwer (6 Buchstaben)",
+			strict: "Streng",
 			newGame: "Neues Spiel",
 			help: "Errate das Wort in 6 Versuchen. Grün: richtig. Gelb: kommt vor, aber an einer anderen Stelle. Grau: kommt nicht vor.",
+			strictHelp: "Streng: Jeder Versuch muss alle gefundenen Buchstaben verwenden und darf keine grauen enthalten.",
 			enter: "Eingabe",
 			back: "Löschen",
 			tooShort: "Zu wenig Buchstaben",
+			unknownWord: "Dieses Wort kenne ich nicht",
+			mustBe: "An Stelle {0} muss ein {1} stehen",
+			notHere: "{0} kann nicht an Stelle {1} stehen",
+			mustContain: "Das Wort muss ein {0} enthalten",
+			mustContainTimes: "Das Wort muss {1}× {0} enthalten",
+			notInWord: "{0} kommt nicht im Wort vor",
 			won: "Super! Du hast das Wort erraten.",
 			lost: "Schade! Das Wort war: ",
 		},
@@ -28,21 +36,31 @@
 			easy: "Easy (4 letters)",
 			medium: "Medium (5 letters)",
 			hard: "Hard (6 letters)",
+			strict: "Strict",
 			newGame: "New game",
 			help: "Guess the word in 6 tries. Green: correct. Yellow: in the word, but in another spot. Gray: not in the word.",
+			strictHelp: "Strict: every guess must use all letters found so far and no gray ones.",
 			enter: "Enter",
 			back: "Delete",
 			tooShort: "Not enough letters",
+			unknownWord: "I don't know this word",
+			mustBe: "Spot {0} must be {1}",
+			notHere: "{0} can't be in spot {1}",
+			mustContain: "The word must contain {0}",
+			mustContainTimes: "The word must contain {0} {1} times",
+			notInWord: "{0} is not in the word",
 			won: "Great! You guessed the word.",
 			lost: "Too bad! The word was: ",
 		},
 	};
 
 	const difficultySelect = document.getElementById("difficulty");
+	const strictCheckbox = document.getElementById("strict");
 	const boardElement = document.getElementById("board");
 	const keyboardElement = document.getElementById("keyboard");
 	const messageElement = document.getElementById("message");
 
+	const dictionaries = {};
 	let settings = loadSettings();
 	let game = null;
 	let messageTimeout = null;
@@ -55,7 +73,7 @@
 			}
 		} catch {
 		}
-		return { difficulty: "medium" };
+		return { difficulty: "medium", strict: false };
 	}
 
 	function saveSettings() {
@@ -65,8 +83,17 @@
 		}
 	}
 
-	function text(key) {
-		return STRINGS[Kopfnuss.language][key];
+	function text(key, ...values) {
+		return values.reduce((result, value, i) => result.replace("{" + i + "}", value), STRINGS[Kopfnuss.language][key]);
+	}
+
+	function loadDictionary(language, length) {
+		const key = language + "-" + length;
+		dictionaries[key] ??= fetch("dictionary/" + key + ".txt")
+			.then((response) => response.ok ? response.text() : Promise.reject())
+			.then((content) => new Set(content.split(/\r?\n/)))
+			.catch(() => null);
+		return dictionaries[key];
 	}
 
 	function score(guess, answer) {
@@ -88,17 +115,51 @@
 		return result;
 	}
 
+	function strictViolation(word) {
+		const required = {};
+		for (const guess of game.guesses) {
+			const counts = {};
+			for (let i = 0; i < word.length; i++) {
+				const letter = guess.word[i];
+				if (guess.result[i] === "correct" && word[i] !== letter) {
+					return text("mustBe", i + 1, letter);
+				}
+				if (guess.result[i] === "present" && word[i] === letter) {
+					return text("notHere", letter, i + 1);
+				}
+				if (guess.result[i] !== "absent") {
+					counts[letter] = (counts[letter] || 0) + 1;
+				}
+			}
+			for (const letter in counts) {
+				required[letter] = Math.max(required[letter] || 0, counts[letter]);
+			}
+		}
+		for (const letter in required) {
+			const count = [...word].filter((l) => l === letter).length;
+			if (count < required[letter]) {
+				return required[letter] === 1 ? text("mustContain", letter) : text("mustContainTimes", letter, required[letter]);
+			}
+		}
+		const excluded = [...word].find((letter) => game.keys[letter] === "absent");
+		return excluded ? text("notInWord", excluded) : null;
+	}
+
 	function newGame() {
+		const language = Kopfnuss.language;
 		const length = DIFFICULTIES[settings.difficulty];
-		const words = CODEWORDS[Kopfnuss.language][length];
+		const words = CODEWORDS[language][length];
 		game = {
 			answer: words[Math.floor(Math.random() * words.length)],
+			language,
 			length,
 			guesses: [],
 			current: "",
 			keys: {},
+			busy: false,
 			over: false,
 		};
+		loadDictionary(language, length);
 		showMessage("");
 		render();
 	}
@@ -130,7 +191,7 @@
 
 	function renderKeyboard() {
 		keyboardElement.innerHTML = "";
-		for (const keys of KEYBOARDS[Kopfnuss.language]) {
+		for (const keys of KEYBOARDS[game.language]) {
 			const row = document.createElement("div");
 			row.className = "keyboard-row";
 			for (const key of keys) {
@@ -159,12 +220,12 @@
 		messageElement.textContent = message;
 		messageElement.hidden = !message;
 		if (temporary) {
-			messageTimeout = setTimeout(() => showMessage(""), 1500);
+			messageTimeout = setTimeout(() => showMessage(""), 2000);
 		}
 	}
 
 	function press(key) {
-		if (game.over) {
+		if (game.over || game.busy) {
 			return;
 		}
 		if (key === ENTER) {
@@ -179,12 +240,28 @@
 		renderBoard();
 	}
 
-	function submit() {
-		if (game.current.length < game.length) {
+	async function submit() {
+		const word = game.current;
+		if (word.length < game.length) {
 			showMessage(text("tooShort"), true);
 			return;
 		}
-		const word = game.current;
+		const violation = settings.strict ? strictViolation(word) : null;
+		if (violation) {
+			showMessage(violation, true);
+			return;
+		}
+		const current = game;
+		current.busy = true;
+		const dictionary = await loadDictionary(current.language, current.length);
+		current.busy = false;
+		if (current !== game) {
+			return;
+		}
+		if (dictionary && !dictionary.has(word) && !CODEWORDS[game.language][game.length].includes(word)) {
+			showMessage(text("unknownWord"), true);
+			return;
+		}
 		const result = score(word, game.answer);
 		game.guesses.push({ word, result });
 		result.forEach((state, i) => {
@@ -199,6 +276,8 @@
 		} else if (game.guesses.length === MAX_GUESSES) {
 			game.over = true;
 			showMessage(text("lost") + game.answer);
+		} else {
+			showMessage("");
 		}
 		render();
 	}
@@ -212,10 +291,11 @@
 			difficultySelect.append(new Option(text(id), id));
 		}
 		difficultySelect.value = settings.difficulty;
+		strictCheckbox.checked = Boolean(settings.strict);
 	}
 
 	document.addEventListener("keydown", (event) => {
-		if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest("select, button")) {
+		if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest("select, button, input")) {
 			return;
 		}
 		const letter = event.key.toUpperCase();
@@ -223,7 +303,7 @@
 			press(ENTER);
 		} else if (event.key === "Backspace") {
 			press(BACK);
-		} else if (KEYBOARDS[Kopfnuss.language].flat().includes(letter)) {
+		} else if (KEYBOARDS[game.language].flat().includes(letter)) {
 			press(letter);
 		} else {
 			return;
@@ -236,6 +316,12 @@
 		saveSettings();
 		difficultySelect.blur();
 		newGame();
+	});
+
+	strictCheckbox.addEventListener("change", () => {
+		settings.strict = strictCheckbox.checked;
+		saveSettings();
+		strictCheckbox.blur();
 	});
 
 	document.getElementById("new-game").addEventListener("click", (event) => {
