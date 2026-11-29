@@ -1,4 +1,4 @@
-function mosaicNeighborhoods(size) {
+function allAroundNeighborhoods(size) {
 	return [...Array(size * size).keys()].map((index) => {
 		const row = Math.floor(index / size);
 		const col = index % size;
@@ -12,7 +12,7 @@ function mosaicNeighborhoods(size) {
 	});
 }
 
-function mosaicDeduce(size, clues, neighborhoods) {
+function allAroundDeduce(size, clues, neighborhoods) {
 	const grid = new Array(size * size).fill(null);
 	let changed = true;
 	while (changed) {
@@ -39,10 +39,10 @@ function mosaicDeduce(size, clues, neighborhoods) {
 	return grid;
 }
 
-function generateMosaic(size, solution, keep) {
-	const neighborhoods = mosaicNeighborhoods(size);
+function generateAllAround(size, solution, keep) {
+	const neighborhoods = allAroundNeighborhoods(size);
 	const clues = neighborhoods.map((cells) => cells.filter((cell) => solution[cell]).length);
-	const solvable = () => mosaicDeduce(size, clues, neighborhoods).every((value, index) => value === solution[index]);
+	const solvable = () => allAroundDeduce(size, clues, neighborhoods).every((value, index) => value === solution[index]);
 	if (!solvable()) {
 		return null;
 	}
