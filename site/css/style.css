@@ -13,20 +13,16 @@
 	--on-brand: #ffffff;
 	--sun: #ffc93c;
 	--red: #dc2626;
-	--vermilion: #e03e1a;
 	--orange: #ea580c;
 	--lime: #4d7c0f;
 	--green: #16a34a;
-	--emerald: #059669;
 	--teal: #0d9488;
 	--cyan: #0891b2;
 	--blue: #2563eb;
 	--indigo: #4f46e5;
 	--violet: #7c3aed;
-	--purple: #9333ea;
 	--fuchsia: #c026d3;
 	--pink: #db2777;
-	--rose: #e11d48;
 	--on-color: #ffffff;
 	--ok: #16a34a;
 	--near: #f2b200;
@@ -52,20 +48,16 @@
 	--on-brand: #151d33;
 	--sun: #ffd25c;
 	--red: #f87171;
-	--vermilion: #ff7f5c;
 	--orange: #fb923c;
 	--lime: #a3e635;
 	--green: #4ade80;
-	--emerald: #34d399;
 	--teal: #2dd4bf;
 	--cyan: #22d3ee;
 	--blue: #60a5fa;
 	--indigo: #818cf8;
 	--violet: #a78bfa;
-	--purple: #c084fc;
 	--fuchsia: #e879f9;
 	--pink: #f472b6;
-	--rose: #fb7185;
 	--on-color: #151d33;
 	--ok: #2f9e4f;
 	--near: #e0aa10;
@@ -90,20 +82,16 @@
 		--on-brand: #151d33;
 		--sun: #ffd25c;
 		--red: #f87171;
-		--vermilion: #ff7f5c;
 		--orange: #fb923c;
 		--lime: #a3e635;
 		--green: #4ade80;
-		--emerald: #34d399;
 		--teal: #2dd4bf;
 		--cyan: #22d3ee;
 		--blue: #60a5fa;
 		--indigo: #818cf8;
 		--violet: #a78bfa;
-		--purple: #c084fc;
 		--fuchsia: #e879f9;
 		--pink: #f472b6;
-		--rose: #fb7185;
 		--on-color: #151d33;
 		--ok: #2f9e4f;
 		--near: #e0aa10;
@@ -388,7 +376,7 @@ main {
 	right: -14px;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-pointer: fine) {
 	.row-arrow:not([hidden]) {
 		display: grid;
 	}

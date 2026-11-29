@@ -2,7 +2,7 @@
 	display: grid;
 	grid-template-columns: repeat(var(--size), 1fr);
 	gap: 8px;
-	width: min(100%, 420px, max(260px, calc(100svh - 300px)));
+	width: min(100%, 560px, max(260px, calc(100svh - 300px)));
 	padding: 10px;
 	border-radius: var(--radius);
 	background: var(--surface);

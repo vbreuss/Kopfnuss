@@ -3,7 +3,7 @@
 	flex-direction: column;
 	align-items: center;
 	gap: 12px;
-	width: min(100%, 360px);
+	width: min(100%, 480px);
 }
 
 .slots {
@@ -41,8 +41,9 @@
 
 .wheel {
 	position: relative;
-	width: min(100%, 300px, max(210px, calc(100svh - 430px)));
+	width: min(100%, 420px, max(210px, calc(100svh - 420px)));
 	aspect-ratio: 1;
+	container-type: inline-size;
 	border-radius: 50%;
 	background: color-mix(in srgb, var(--game) 12%, var(--surface));
 	box-shadow: var(--shadow);
@@ -88,7 +89,7 @@
 	background: var(--surface);
 	box-shadow: var(--shadow);
 	color: var(--text);
-	font-size: 1.6rem;
+	font-size: clamp(1.3rem, 9cqw, 2.4rem);
 	font-weight: 900;
 }
 
@@ -102,7 +103,7 @@
 	left: 50%;
 	background: transparent;
 	color: var(--game);
-	font-size: 1.8rem;
+	font-size: clamp(1.4rem, 10cqw, 2.6rem);
 	font-weight: 900;
 }
 
@@ -112,15 +113,10 @@
 	align-content: start;
 	justify-content: center;
 	gap: 6px;
+	width: min(100%, 560px);
 	margin: 0;
 	padding: 0;
 	list-style: none;
-}
-
-@media (min-width: 900px) {
-	.found-list {
-		justify-content: start;
-	}
 }
 
 @media (max-width: 899px) {

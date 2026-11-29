@@ -134,7 +134,7 @@ const GAMES = [
 	{
 		id: "island-hopper",
 		category: "logic",
-		color: "rose",
+		color: "lime",
 		preview: '<path class="frame" d="M45 19H105M45 25H105M35 32V60M112 32V60M118 32V60" stroke-width="2.5"/><g class="on"><circle cx="35" cy="22" r="10"/><circle cx="35" cy="70" r="10"/></g><g class="cell" stroke-width="2"><circle cx="115" cy="22" r="10"/><circle cx="115" cy="70" r="10"/></g><g font-size="12" font-weight="900" text-anchor="middle"><g class="dot-text"><text x="35" y="26">3</text><text x="35" y="74">1</text></g><g class="ink"><text x="115" y="26">4</text><text x="115" y="74">2</text></g></g>',
 		icon: '<circle cx="9" cy="20" r="6" fill="#fff"/><circle cx="31" cy="20" r="6" fill="#fff"/><path d="M15 16.5h10M15 23.5h10" stroke="#fff" stroke-width="2.5"/>',
 		name: { de: "Inselhüpfer", en: "Island Hopper" },
@@ -146,7 +146,7 @@ const GAMES = [
 	{
 		id: "bead-string",
 		category: "logic",
-		color: "vermilion",
+		color: "orange",
 		preview: '<g class="cell"><rect x="20" y="5" width="20" height="20"/><rect x="40" y="5" width="20" height="20"/><rect x="60" y="5" width="20" height="20"/><rect x="80" y="5" width="20" height="20"/><rect x="100" y="5" width="20" height="20"/><rect x="120" y="5" width="20" height="20"/><rect x="20" y="25" width="20" height="20"/><rect x="40" y="25" width="20" height="20"/><rect x="60" y="25" width="20" height="20"/><rect x="80" y="25" width="20" height="20"/><rect x="100" y="25" width="20" height="20"/><rect x="120" y="25" width="20" height="20"/><rect x="20" y="45" width="20" height="20"/><rect x="40" y="45" width="20" height="20"/><rect x="60" y="45" width="20" height="20"/><rect x="80" y="45" width="20" height="20"/><rect x="100" y="45" width="20" height="20"/><rect x="120" y="45" width="20" height="20"/><rect x="20" y="65" width="20" height="20"/><rect x="40" y="65" width="20" height="20"/><rect x="60" y="65" width="20" height="20"/><rect x="80" y="65" width="20" height="20"/><rect x="100" y="65" width="20" height="20"/><rect x="120" y="65" width="20" height="20"/></g><g class="mark"><rect x="40" y="5" width="20" height="20"/><rect x="60" y="5" width="20" height="20"/><rect x="60" y="25" width="20" height="20"/><rect x="80" y="25" width="20" height="20"/><rect x="120" y="45" width="20" height="20"/></g><polyline class="line" points="50,15 70,15 70,35 90,35" stroke-width="3"/><g class="pick"><circle cx="50" cy="15" r="8"/><circle cx="90" cy="35" r="8"/><circle cx="130" cy="55" r="8"/></g><g class="cell" stroke-width="2"><circle cx="50" cy="75" r="8"/><circle cx="90" cy="75" r="8"/></g><g font-size="11" font-weight="900" text-anchor="middle"><g class="dot-text"><text x="50" y="19">4</text><text x="90" y="39">4</text><text x="130" y="59">1</text></g><g class="ink"><text x="50" y="79">3</text><text x="90" y="79">3</text></g></g>',
 		icon: '<path d="M5 30C12 15 28 25 35 10" fill="none" stroke="#fff" stroke-width="2.5"/><g fill="#fff"><circle cx="8" cy="25" r="4.5"/><circle cx="20" cy="20" r="4.5"/><circle cx="32" cy="14" r="4.5"/></g>',
 		name: { de: "Perlenschnur", en: "Bead String" },
@@ -158,7 +158,7 @@ const GAMES = [
 	{
 		id: "word-grid",
 		category: "words",
-		color: "emerald",
+		color: "teal",
 		preview: '<g class="cell"><rect x="50" y="5" width="20" height="20" rx="3"/><rect x="30" y="25" width="20" height="20" rx="3"/><rect x="50" y="25" width="20" height="20" rx="3"/><rect x="70" y="25" width="20" height="20" rx="3"/><rect x="90" y="25" width="20" height="20" rx="3"/><rect x="110" y="25" width="20" height="20" rx="3"/><rect x="50" y="45" width="20" height="20" rx="3"/><rect x="50" y="65" width="20" height="20" rx="3"/></g><g class="mark"><rect x="110" y="45" width="20" height="20" rx="3"/><rect x="110" y="65" width="20" height="20" rx="3"/></g><g class="ink" font-size="12" font-weight="900" text-anchor="middle"><text x="60" y="20">B</text><text x="40" y="40">K</text><text x="60" y="40">A</text><text x="80" y="40">T</text><text x="100" y="40">Z</text><text x="120" y="40">E</text><text x="60" y="60">U</text><text x="60" y="80">M</text></g><g class="pick" font-size="12" font-weight="900" text-anchor="middle"><text x="120" y="60">I</text><text x="120" y="80">S</text></g>',
 		icon: '<g fill="#fff"><rect x="4" y="15.5" width="9" height="9" rx="2"/><rect x="15.5" y="15.5" width="9" height="9" rx="2"/><rect x="27" y="15.5" width="9" height="9" rx="2"/><rect x="15.5" y="4" width="9" height="9" rx="2" fill-opacity=".6"/><rect x="15.5" y="27" width="9" height="9" rx="2" fill-opacity=".6"/></g>',
 		name: { de: "Wortgitter", en: "Word Grid" },
@@ -170,7 +170,7 @@ const GAMES = [
 	{
 		id: "fruit-math",
 		category: "numbers",
-		color: "purple",
+		color: "indigo",
 		preview: '<g class="on"><circle cx="34" cy="18" r="8"/><circle cx="64" cy="18" r="8"/><circle cx="94" cy="18" r="8"/><circle cx="34" cy="46" r="8"/></g><g class="mark"><path d="M64 37L72 46L64 55L56 46Z"/><path d="M34 65L42 74L34 83L26 74Z"/></g><g class="ink" font-size="14" font-weight="900" text-anchor="middle"><text x="49" y="23">+</text><text x="79" y="23">+</text><text x="110" y="23">=</text><text x="130" y="23">12</text><text x="49" y="51">+</text><text x="80" y="51">=</text><text x="98" y="51">9</text><text x="50" y="79">=</text></g><text class="pick" x="68" y="80" font-size="16" font-weight="900" text-anchor="middle">?</text>',
 		icon: '<circle cx="11" cy="15" r="7" fill="#fff"/><path d="M11 8c0-3 2-5 5-5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="11" cy="31" r="5" fill="#fff" fill-opacity=".6"/><path d="M27 9v10M22 14h10M21 27h13M21 32h13" stroke="#fff" stroke-width="2.5"/>',
 		name: { de: "Obstrechnen", en: "Fruit Math" },

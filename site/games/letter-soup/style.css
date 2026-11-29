@@ -1,7 +1,7 @@
 .grid {
 	display: grid;
 	grid-template-columns: repeat(var(--size), 1fr);
-	width: min(100%, 560px);
+	width: min(100%, 640px, max(300px, calc(100svh - 240px)));
 	container-type: inline-size;
 	padding: 6px;
 	border: 2px solid var(--border);

@@ -13,7 +13,7 @@ From top to bottom, always in this order. A game may leave out the optional zone
 5. **Input** (game, optional): `data-zone="input"`, for example a letter keyboard or a number pad, always at the bottom.
 6. **Side panel** (game, optional): `data-zone="side"`, for example a word list. Right of the board from 900 px, below it on phones.
 
-On a 390 × 640 phone, board, tools and input should fit without scrolling. Size boards with `min(100%, <max>, <height-based limit>)`, as the existing games do.
+On a 390 × 640 phone, board, tools and input should fit without scrolling, and on a desktop the board should use the space instead of leaving half the screen empty. Size boards with `min(100%, <max>, max(<minimum>, calc(100svh - <chrome>)))`, as the existing games do: a `<max>` of about 600 to 640 px for square boards, a `<minimum>` of about 260 px, and a `<chrome>` of about 300 px (360 px when the game has a number pad or keyboard below the board).
 
 ## Interaction rules
 
