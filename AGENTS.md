@@ -23,7 +23,7 @@ Every game runs inside the shared game frame and follows the same layout, contro
 
 ## Constraints
 
-- No build step, no frameworks, no npm packages at runtime.
+- No build step, no frameworks, no npm packages at runtime. npm is only for the tests.
 - No requests to other hosts: no CDNs, no web fonts, no analytics. The site must work offline and must not leak visitor data.
 - Everything is stored in `localStorage` on the device only. Wrap every access in `try`/`catch` (the frame's helpers already do).
 - Kids use phones: everything must work with touch, at 390 px wide, and fit board, tools and input on one screen where possible.
@@ -77,7 +77,9 @@ When a game takes a token, update the "Used by" column.
 
 ## Testing
 
-There are no automated tests. Serve `site/` over HTTP (for example `npx serve site`), because the Codeword dictionary and the service worker need it, then check:
+Run `npm test` (after `npm install` and `npx playwright install chromium` once). The Playwright tests in `tests/` serve `site/` themselves and run in CI on every pull request. For every game, level and language, on desktop and at 390 px, they check that the page loads without JavaScript errors, draws the board, doesn't scroll sideways, and survives a new game and a language switch. They also check that `FILES` in `site/sw.js` lists exactly the files of the site. A new game is picked up from `GAMES` without changes to the tests.
+
+The tests don't play a game to the end. After a change, serve `site/` over HTTP (`node tests/server.js 8080`), because the Codeword dictionary and the service worker need it, then also check by hand:
 
 - Desktop and a 390 px wide phone viewport.
 - Light, dark, German and English (switch in ⚙ on a game page).
