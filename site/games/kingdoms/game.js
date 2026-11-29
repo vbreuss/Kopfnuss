@@ -1,6 +1,6 @@
 (function () {
 	const LEVELS = { easy: 6, medium: 8, hard: 9 };
-	const COLORS = ["#f28b82", "#fcc96b", "#fff475", "#ccff90", "#8fd9a8", "#9be7e4", "#aecbfa", "#d7aefb", "#fdcfe8"];
+	const COLORS = ["#f2c4c0", "#f5d9b8", "#efe7b4", "#d9eac2", "#bfe0c9", "#bfe2e0", "#c8d7f1", "#dccdf0", "#f1d0e0"];
 	const EMPTY = 0;
 	const MARK = 1;
 	const CROWN = 2;
@@ -131,9 +131,13 @@
 			cell.dataset.index = index;
 			cell.style.background = colors[region];
 			cell.style.borderTop = border(index, row > 0 ? index - size : null);
-			cell.style.borderBottom = border(index, row < size - 1 ? index + size : null);
 			cell.style.borderLeft = border(index, col > 0 ? index - 1 : null);
-			cell.style.borderRight = border(index, col < size - 1 ? index + 1 : null);
+			if (row === size - 1) {
+				cell.style.borderBottom = border(index, null);
+			}
+			if (col === size - 1) {
+				cell.style.borderRight = border(index, null);
+			}
 			gridElement.append(cell);
 			return cell;
 		});

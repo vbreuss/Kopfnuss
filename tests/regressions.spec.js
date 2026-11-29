@@ -252,6 +252,30 @@ test("codeword: the progress and the end card count a win correctly", async ({ p
 	await expect(page.locator(".end-card")).toContainText("1Tag in Folge");
 });
 
+test("kingdoms: lines between kingdoms are as thick as the outer border", async ({ page }) => {
+	await open(page, "/games/kingdoms/index.html", "de", { "kopfnuss.kingdoms.settings": settings("easy") });
+	const lines = await page.locator("[data-zone=board] .cell").evaluateAll((cells) => {
+		const size = Math.sqrt(cells.length);
+		const width = (cell, side) => parseFloat(getComputedStyle(cell)[`border${side}Width`]);
+		const result = new Set();
+		cells.forEach((cell, index) => {
+			const row = Math.floor(index / size);
+			const col = index % size;
+			result.add(col < size - 1 ? width(cell, "Right") + width(cells[index + 1], "Left") : width(cell, "Right"));
+			result.add(row < size - 1 ? width(cell, "Bottom") + width(cells[index + size], "Top") : width(cell, "Bottom"));
+			if (row === 0) {
+				result.add(width(cell, "Top"));
+			}
+			if (col === 0) {
+				result.add(width(cell, "Left"));
+			}
+		});
+		return [...result].sort();
+	});
+
+	expect(lines, "every line is either the thin line inside a kingdom or the thick line of the outer border").toEqual([1, 3]);
+});
+
 test("fruit-math: the message doesn't cover the equations or the answers", async ({ page }) => {
 	await open(page, "/games/fruit-math/index.html", "de", { "kopfnuss.fruit-math.settings": settings("easy") });
 	await page.getByRole("button", { name: "Prüfen", exact: true }).click();
