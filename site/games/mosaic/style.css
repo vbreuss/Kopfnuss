@@ -1,0 +1,64 @@
+.mosaic {
+	display: grid;
+	grid-template-columns: repeat(var(--size), 1fr);
+	width: min(100%, 480px, max(260px, calc(100svh - 300px)));
+	container-type: inline-size;
+	border: 2px solid var(--text);
+	border-radius: 8px;
+	overflow: hidden;
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	border-right: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
+	color: var(--text);
+	font-size: calc(100cqw / var(--size) * 0.5);
+	font-weight: 800;
+	line-height: 1;
+	cursor: pointer;
+	transition: background 0.4s, border-color 0.4s;
+}
+
+.cell.filled {
+	background: var(--text);
+	color: var(--bg);
+}
+
+.cell.cross {
+	background: var(--key);
+}
+
+.clue {
+	transition: opacity 0.2s;
+}
+
+.cell.done .clue {
+	opacity: 0.3;
+}
+
+.cell.wrong .clue {
+	color: var(--bad);
+}
+
+.revealed .cell {
+	border-color: transparent;
+	background: transparent;
+	cursor: default;
+}
+
+.revealed .cell.filled {
+	background: var(--color);
+}
+
+.revealed .cell .clue {
+	opacity: 0;
+}
