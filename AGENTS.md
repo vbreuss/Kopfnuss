@@ -61,6 +61,7 @@ Every game has one color from this palette, set as `color` in `site/js/games.js`
 | `blue` | `#2563eb` | `#60a5fa` | Rohrbruch |
 | `indigo` | `#4f46e5` | `#818cf8` | Geheimbild |
 | `violet` | `#7c3aed` | `#a78bfa` | Buchstabensalat |
+| `purple` | `#9333ea` | `#c084fc` | Obstrechnen |
 | `fuchsia` | `#c026d3` | `#e879f9` | Lichter aus |
 | `pink` | `#db2777` | `#f472b6` | Sudoku |
 | `rose` | `#e11d48` | `#fb7185` | Inselhüpfer |

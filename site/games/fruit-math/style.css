@@ -1,0 +1,155 @@
+.fruit-board {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 18px;
+	width: min(100%, 520px);
+}
+
+.equations {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+	padding: 14px 16px;
+	border-radius: var(--radius);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+}
+
+.equation {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	font-size: 1.6rem;
+	font-weight: 900;
+}
+
+.fruit {
+	font-size: 2rem;
+	line-height: 1;
+}
+
+.operator {
+	color: var(--muted);
+}
+
+.result {
+	min-width: 2ch;
+	color: var(--text);
+}
+
+.answers {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+}
+
+.answer {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border: 2px solid var(--border);
+	border-radius: 14px;
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+	font-size: 1.4rem;
+	font-weight: 900;
+	cursor: pointer;
+}
+
+.answer .value {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.2ch;
+	min-height: 1.6em;
+	border-bottom: 3px solid var(--border);
+}
+
+.answer.selected {
+	border-color: var(--game);
+	background: color-mix(in srgb, var(--game) 14%, var(--surface));
+}
+
+.answer.correct {
+	border-color: var(--ok);
+	background: var(--ok);
+	color: #ffffff;
+	cursor: default;
+}
+
+.answer.correct .operator,
+.answer.correct .value {
+	color: #ffffff;
+	border-color: transparent;
+}
+
+.answer.wrong {
+	border-color: var(--bad);
+	background: color-mix(in srgb, var(--bad) 16%, var(--surface));
+}
+
+.pad {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 6px;
+	width: min(100%, 420px);
+	margin: 12px auto 0;
+}
+
+.pad button {
+	height: 50px;
+	border: 0;
+	border-radius: 10px;
+	background: var(--key);
+	color: var(--text);
+	font: inherit;
+	font-size: 1.3rem;
+	font-weight: 800;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.pad button.check {
+	background: var(--game);
+	color: var(--on-color);
+}
+
+@media (max-width: 480px) {
+	.fruit-board {
+		gap: 10px;
+	}
+
+	.equations {
+		gap: 4px;
+		padding: 10px;
+	}
+
+	.equation {
+		gap: 6px;
+		font-size: 1.3rem;
+	}
+
+	.fruit {
+		font-size: 1.6rem;
+	}
+
+	.answers {
+		gap: 6px;
+	}
+
+	.answer {
+		gap: 3px;
+		padding: 4px 7px;
+		font-size: 1.1rem;
+	}
+
+	.pad button {
+		height: 44px;
+	}
+}

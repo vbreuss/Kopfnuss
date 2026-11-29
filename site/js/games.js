@@ -167,4 +167,16 @@ const GAMES = [
 			en: "Fit the words from the list into the grid so they match where they cross.",
 		},
 	},
+	{
+		id: "fruit-math",
+		category: "numbers",
+		color: "purple",
+		preview: '<g class="on"><circle cx="34" cy="18" r="8"/><circle cx="64" cy="18" r="8"/><circle cx="94" cy="18" r="8"/><circle cx="34" cy="46" r="8"/></g><g class="mark"><path d="M64 37L72 46L64 55L56 46Z"/><path d="M34 65L42 74L34 83L26 74Z"/></g><g class="ink" font-size="14" font-weight="900" text-anchor="middle"><text x="49" y="23">+</text><text x="79" y="23">+</text><text x="110" y="23">=</text><text x="130" y="23">12</text><text x="49" y="51">+</text><text x="80" y="51">=</text><text x="98" y="51">9</text><text x="50" y="79">=</text></g><text class="pick" x="68" y="80" font-size="16" font-weight="900" text-anchor="middle">?</text>',
+		icon: '<circle cx="11" cy="15" r="7" fill="#fff"/><path d="M11 8c0-3 2-5 5-5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="11" cy="31" r="5" fill="#fff" fill-opacity=".6"/><path d="M27 9v10M22 14h10M21 27h13M21 32h13" stroke="#fff" stroke-width="2.5"/>',
+		name: { de: "Obstrechnen", en: "Fruit Math" },
+		description: {
+			de: "Finde heraus, wie viel jede Frucht wert ist. Jede Zeile verrät eine neue.",
+			en: "Find out how much each fruit is worth. Every line reveals a new one.",
+		},
+	},
 ];

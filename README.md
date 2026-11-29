@@ -18,6 +18,7 @@ Ad-free puzzle games for kids, in German and English. Plain HTML, CSS and JavaSc
 - **Inselhüpfer / Island Hopper**: connect the islands with one or two bridges each, as many as their numbers say.
 - **Perlenschnur / Bead String**: connect matching numbers with strings as long as the number, revealing a picture.
 - **Wortgitter / Word Grid**: fit a list of themed words into a crossword grid so they match where they cross.
+- **Obstrechnen / Fruit Math**: find the value of each fruit from picture equations.
 
 ## Local use
 
