@@ -26,11 +26,12 @@
 	};
 	const RULES = {
 		de: {
-			goal: "Bilde Wörter aus den Buchstaben im Rad. Finde das lange Wort aus allen Buchstaben und genug weitere Wörter.",
+			goal: "Bilde Wörter aus den Buchstaben im Rad und finde das lange Wort, das alle Buchstaben verwendet.",
 			steps: [
-				"Jedes Wort hat mindestens 3 Buchstaben.",
-				"Jeder Buchstabe im Rad darf pro Wort nur einmal vorkommen.",
-				"Die Kästchen über dem Rad stehen für das lange Wort, das alle Buchstaben verwendet.",
+				"Zieh über die Buchstaben oder tippe sie nacheinander an.",
+				"Jedes Wort hat mindestens 3 Buchstaben, jeder Buchstabe zählt pro Wort nur einmal.",
+				"Du gewinnst mit dem langen Wort und genug weiteren Wörtern.",
+				"Die Kästchen über dem Rad stehen für das lange Wort.",
 				"Gefundene Wörter erscheinen in der Liste.",
 			],
 			controls: [
@@ -42,11 +43,12 @@
 			],
 		},
 		en: {
-			goal: "Make words from the letters in the wheel. Find the long word that uses all letters and enough other words.",
+			goal: "Make words from the letters in the wheel and find the long word that uses all of them.",
 			steps: [
-				"Every word has at least 3 letters.",
-				"Each letter in the wheel can be used only once per word.",
-				"The boxes above the wheel stand for the long word that uses all letters.",
+				"Drag across the letters or tap them one after another.",
+				"Every word has at least 3 letters, and each letter counts only once per word.",
+				"You win with the long word and enough other words.",
+				"The boxes above the wheel stand for the long word.",
 				"Found words appear in the list.",
 			],
 			controls: [

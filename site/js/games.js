@@ -26,7 +26,7 @@ const GAMES = [
 	{
 		id: "letter-wheel",
 		category: "words",
-		color: "fuchsia",
+		color: "lime",
 		preview: '<circle class="mark" cx="110" cy="45" r="40"/><polyline class="line" points="110,17 134,31 134,59 110,73 86,59" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="cell"><circle cx="110" cy="17" r="10"/><circle cx="134" cy="31" r="10"/><circle cx="134" cy="59" r="10"/><circle cx="110" cy="73" r="10"/><circle cx="86" cy="59" r="10"/><circle cx="86" cy="31" r="10"/></g><g class="ink" font-size="11" font-weight="900" text-anchor="middle"><text x="110" y="21">B</text><text x="134" y="35">L</text><text x="134" y="63">U</text><text x="110" y="77">M</text><text x="86" y="63">E</text><text x="86" y="35">N</text></g><text class="pick" x="38" y="51" font-size="16" font-weight="900" text-anchor="middle">BLUME</text>',
 		icon: '<circle cx="20" cy="20" r="15" fill="none" stroke="#fff" stroke-width="2.5"/><polyline points="20,8 30,26 10,26" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".6" stroke-linejoin="round"/><g fill="#fff"><circle cx="20" cy="8" r="4"/><circle cx="30" cy="26" r="4"/><circle cx="10" cy="26" r="4"/></g>',
 		name: { de: "Buchstabenrad", en: "Letter Wheel" },

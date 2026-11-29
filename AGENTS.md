@@ -52,7 +52,7 @@ Every game has one color from this palette, set as `color` in `site/js/games.js`
 | --- | --- | --- | --- |
 | `red` | `#dc2626` | `#f87171` | Codewort |
 | `orange` | `#ea580c` | `#fb923c` | Lückenlos |
-| `lime` | `#4d7c0f` | `#a3e635` | free |
+| `lime` | `#4d7c0f` | `#a3e635` | Buchstabenrad |
 | `green` | `#16a34a` | `#4ade80` | Königreiche |
 | `teal` | `#0d9488` | `#2dd4bf` | Zickzack |
 | `cyan` | `#0891b2` | `#22d3ee` | Mosaik |
