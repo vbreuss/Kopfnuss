@@ -38,7 +38,7 @@
 				"Zieh von einer Insel in eine Richtung, um dort eine Brücke zu bauen. Noch einmal ziehen baut eine zweite, ein drittes Mal entfernt beide.",
 				"Oder tippe zwei Inseln nacheinander an. Eine angetippte Insel zeigt ihre möglichen Brücken gestrichelt.",
 				"Mit der Maus zeigt eine Insel Pfeile in alle möglichen Richtungen. Klick einen Pfeil, um dort eine Brücke zu bauen.",
-				"Tippe auf eine Brücke, um sie zu entfernen.",
+				"Tippe auf eine Brücke, um sie zu entfernen. Von einer doppelten verschwindet eine.",
 				"Tipp entfernt falsche Brücken oder baut eine Brücke, die du schon herausfinden kannst, und erklärt warum.",
 			],
 		},
@@ -54,7 +54,7 @@
 				"Drag from an island in a direction to build a bridge there. Drag again for a second one, a third time removes both.",
 				"Or tap two islands one after the other. A tapped island shows its possible bridges as dashed lines.",
 				"With a mouse, an island shows arrows in every possible direction. Click an arrow to build a bridge there.",
-				"Tap a bridge to remove it.",
+				"Tap a bridge to remove it. A double bridge loses one.",
 				"Hint removes wrong bridges or builds a bridge you can already work out, and explains why.",
 			],
 		},
@@ -168,7 +168,7 @@
 			}
 			const [ox, oy] = center(edge.a === hovered ? edge.b : edge.a);
 			const angle = Math.atan2(oy - y, ox - x) * 180 / Math.PI;
-			const arrow = element("g", { class: "arrow", transform: "translate(" + x + " " + y + ") rotate(" + angle + ") translate(0.72 0)" });
+			const arrow = element("g", { class: "arrow", transform: "translate(" + x + " " + y + ") rotate(" + angle + ") translate(0.56 0)" });
 			arrow.dataset.edge = index;
 			arrow.append(element("circle", { class: "hit", r: 0.24 }));
 			arrow.append(element("polygon", { points: "0.14,0 -0.08,-0.14 -0.08,0.14" }));
@@ -316,7 +316,7 @@
 				cycle(edge);
 			} else {
 				history.push([...values]);
-				values[edge] = 0;
+				values[edge]--;
 				save();
 			}
 			selected = null;
