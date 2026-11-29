@@ -69,3 +69,17 @@
 	fill: color-mix(in srgb, var(--game) 25%, var(--surface));
 	stroke: var(--game);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+	.island.pop {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation-name: island-pop;
+	}
+}
+
+@keyframes island-pop {
+	40% {
+		transform: scale(1.25) translateY(-0.1px);
+	}
+}

@@ -195,6 +195,7 @@
 	}
 
 	function reveal() {
+		gesture = null;
 		const colors = picture.rows.join("");
 		cellElements.forEach((cell, index) => {
 			cell.classList.remove("cross", "wrong");

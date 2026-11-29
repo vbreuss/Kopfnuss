@@ -812,6 +812,7 @@ a.game-tile:focus-visible {
 .level-line .status {
 	display: flex;
 	gap: 12px;
+	margin-left: auto;
 }
 
 .play {

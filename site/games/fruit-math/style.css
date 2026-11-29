@@ -94,6 +94,10 @@
 	background: color-mix(in srgb, var(--bad) 16%, var(--surface));
 }
 
+.toast {
+	top: calc(100% + 4px);
+}
+
 .pad {
 	display: grid;
 	grid-template-columns: repeat(6, 1fr);

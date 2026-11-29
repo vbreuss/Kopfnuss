@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { GAMES, PLAYABLE } = require("./site");
+const { GAMES, PLAYABLE, open } = require("./site");
 
 const LEVELS = { easy: { de: "Leicht", en: "Easy" }, medium: { de: "Mittel", en: "Medium" }, hard: { de: "Schwer", en: "Hard" } };
 const OTHER = { de: "en", en: "de" };
@@ -15,20 +15,6 @@ function watchErrors(page) {
 		}
 	});
 	return errors;
-}
-
-async function open(page, url, language, storage = {}) {
-	await page.addInitScript(({ language, storage }) => {
-		if (!sessionStorage.getItem("prepared")) {
-			localStorage.clear();
-			localStorage.setItem("kopfnuss.language", language);
-			for (const [key, value] of Object.entries(storage)) {
-				localStorage.setItem(key, JSON.stringify(value));
-			}
-			sessionStorage.setItem("prepared", "1");
-		}
-	}, { language, storage });
-	await page.goto(url);
 }
 
 async function expectNoHorizontalScroll(page) {

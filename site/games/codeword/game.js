@@ -165,7 +165,8 @@
 	function render() {
 		renderBoard();
 		renderKeyboard();
-		frame.progress(text("attempt", Math.min(game.guesses.length + 1, MAX_GUESSES), MAX_GUESSES));
+		const won = game.guesses.some((guess) => guess.word === game.answer);
+		frame.progress(text("attempt", Math.min(game.guesses.length + (won ? 0 : 1), MAX_GUESSES), MAX_GUESSES));
 	}
 
 	function renderBoard() {

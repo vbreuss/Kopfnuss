@@ -91,6 +91,7 @@
 			sound: "Töne",
 			time: "Zeit",
 			days: "Tage in Folge",
+			day: "Tag in Folge",
 			undo: "Zurück",
 			notes: "Notizen",
 			reset: "Von vorne",
@@ -147,6 +148,7 @@
 			sound: "Sound",
 			time: "Time",
 			days: "Days in a row",
+			day: "Day in a row",
 			undo: "Undo",
 			notes: "Notes",
 			reset: "Start over",
@@ -963,7 +965,7 @@
 			streakValue.innerHTML = FLAME;
 			streakValue.append(daysValue);
 			const streakItem = el("div");
-			streakItem.append(streakValue, t("days"));
+			streakItem.append(streakValue, t(days === 1 ? "day" : "days"));
 			stats.append(streakItem);
 			const home = el("a", "button secondary", t("allGames"));
 			home.href = root + "index.html";
@@ -1108,6 +1110,11 @@
 				pauseTimer();
 				current.over = true;
 				renderTimer();
+				if (confirming) {
+					confirming = false;
+					pendingLevel = null;
+					renderBar();
+				}
 				for (const name in toolButtons) {
 					toolButtons[name].disabled = true;
 				}
