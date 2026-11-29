@@ -6,7 +6,7 @@ Every game in Kopfnuss looks and behaves the same way. A child who has learned o
 
 From top to bottom, always in this order. A game may leave out the optional zones, but never moves them.
 
-1. **Game bar** (frame): back to the start page, game name, then always the same three buttons: **?** rules, **⚙** settings, **↻** new game.
+1. **Game bar** (frame): back to the start page, game name, then always the same three icon buttons: rules, settings, new game.
 2. **Level and progress** (frame): Leicht, Mittel, Schwer as a switch, then the progress text from the game and the timer.
 3. **Board** (game): `data-zone="board"`. Short messages appear as a toast at its top edge.
 4. **Tools** (frame, optional): buttons in the fixed order undo, notes, reset, hint. A game declares which ones it uses.
@@ -20,7 +20,7 @@ On a 390 × 640 phone, board, tools and input should fit without scrolling. Size
 - **Difficulty**: exactly three levels, `easy`, `medium`, `hard`. A level changes the size or the amount of help, never the rules. New players start on `easy`; the last chosen level is stored per game.
 - **New game and level changes** during a running game ask first, inside the game bar. Never use `alert`, `confirm` or `prompt`.
 - **Options** (for example Streng, Thema) live in ⚙ and apply from the next game on.
-- **Rules** open automatically on the first visit to a game, then only on **?** (or the `?` key). They always have the same parts: goal, steps, controls, levels, options.
+- **Rules** open automatically on the first visit to a game, then only on **?** (or the `?` key). The sheet shows the game's preview picture, the goal and the first three steps; further steps, controls, levels and options are folded under "Mehr Regeln und Bedienung". So keep the goal to one sentence and put the three steps a child needs to start first, each short.
 - **Saving**: the game saves after every move. A reload or a visit to the start page continues the same game.
 - **Timer**: always shown. It runs while the page is visible and the rules are closed.
 - **Messages**: short hints (for example "Dieses Wort kenne ich nicht") go through `frame.message`. Never put help text or status boxes on the page.
@@ -31,11 +31,13 @@ On a 390 × 640 phone, board, tools and input should fit without scrolling. Size
 ## Look
 
 - The logo is the walnut with a graduation cap in `site/favicon.svg`. Kopfnuss itself uses its colors: walnut brown (`--brand`), yellow (`--sun`) and ink (`--ink`, black in light and dark brown in dark theme, with `--on-ink` for text on it). Indicators that belong to no single game, like the streak, the "Weiterspielen" card and the tile badges, use only these.
-- Colors come from tokens in `site/css/style.css`. Each game has its own color (`color` in `games.js`), available as `var(--game)` on its page, with `var(--on-color)` for text on it.
+- Colors come from tokens in `site/css/style.css`. Each game has its own color from the palette in [AGENTS.md](../../AGENTS.md#game-colors) (`color` in `games.js`), available as `var(--game)` on its page, with `var(--on-color)` for text on it.
+- Icons in the frame (game bar and tools) are drawn as stroke SVGs in `app.js` (`ICONS`, `TOOLS`), never text characters or emoji.
+- Every focusable control gets the shared focus ring (`:focus-visible`, game color).
 - Cell states use the shared tokens everywhere: `--ok` right, `--near` almost or elsewhere, `--miss` not in it, `--bad` error or conflict.
 - The icon in `games.js` is inner SVG markup for a `0 0 40 40` view box, drawn in white on the game color. No emoji icons.
 - The preview in `games.js` is inner SVG markup for a `0 0 160 90` view box: a tiny board in a typical moment of play, shown at the top of the start page tile on a light tint of the game color. Use the classes `cell`, `ink`, `frame`, `mark`, `on`, `pick`, `line`, `dot`, `dot-text`, `block`, `block-text`, `ok`, `near` and `miss` instead of fixed colors, so it works in light and dark.
-- Difficulty is shown as one, two or three walnuts: in the level switch (nuts only, the level name is its label and tooltip), and on the start page tile for the level played last.
+- Difficulty is shown as one, two or three walnuts: in the level switch (nuts only, the level name is its label and tooltip, and a toast names the level when it changes), in the rules next to each level's description, and on the start page tile for the level played last.
 - Light theme is the default; dark and auto can be chosen in ⚙. Check both.
 
 ## Registering a game

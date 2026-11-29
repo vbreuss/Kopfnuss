@@ -1,8 +1,12 @@
-const CACHE = "kopfnuss-v5";
+const CACHE = "kopfnuss-v6";
 const FILES = [
 	"./",
 	"index.html",
 	"favicon.svg",
+	"manifest.webmanifest",
+	"icon-192.png",
+	"icon-512.png",
+	"apple-touch-icon.png",
 	"css/style.css",
 	"js/app.js",
 	"js/games.js",
