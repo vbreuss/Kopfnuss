@@ -16,6 +16,29 @@
 		settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 		newGame: '<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5V9h-5.5"/>',
 	};
+	const WALNUT = '<path d="M8 1.5C11.6 1.5 13.5 4.6 13.5 8.3C13.5 12 11.3 14.5 8 14.5C4.7 14.5 2.5 12 2.5 8.3C2.5 4.6 4.4 1.5 8 1.5Z"/><path class="seam" d="M8 3.5V12.5"/>';
+	const RAYS = Array.from({ length: 12 }, (_, i) => {
+		const point = (degrees) => (32 + 46 * Math.cos(degrees * Math.PI / 180)).toFixed(1) + " " + (40 + 46 * Math.sin(degrees * Math.PI / 180)).toFixed(1);
+		return '<path d="M32 40L' + point(i * 30 - 4) + "L" + point(i * 30 + 4) + 'Z"/>';
+	}).join("");
+	const NUT = '<svg viewBox="0 0 64 64" aria-hidden="true">'
+		+ '<g class="nut-rays"><g>' + RAYS + "</g></g>"
+		+ '<path class="nut-kernel" d="M24 50C24 40 28 33 32 33C36 33 40 40 40 50C36 53 28 53 24 50Z" fill="#f3d9a8" stroke="#a8723e" stroke-width="2"/>'
+		+ '<g class="nut-half left"><path d="M32 5C18 5 9 17 9 33C9 49 19 60 32 60L30 52L34 44L30 36L34 28L30 20L33 12Z" fill="#d9a066" stroke="#5a3a1e" stroke-width="2.5" stroke-linejoin="round"/>'
+		+ '<path d="M19 15Q24 18 21 23M14 29Q19 31 16 36M17 46Q22 47 20 52" fill="none" stroke="#a8723e" stroke-width="2.3" stroke-linecap="round"/>'
+		+ '<circle cx="24" cy="37" r="3.4" fill="#1d2742"/><circle cx="25.2" cy="35.8" r="1.1" fill="#fff"/>'
+		+ '<path class="happy" d="M25.5 44Q28.5 48 31 48" fill="none" stroke="#1d2742" stroke-width="3" stroke-linecap="round"/>'
+		+ '<path class="sad" d="M26 47Q28.5 45.5 31 46" fill="none" stroke="#1d2742" stroke-width="3" stroke-linecap="round"/></g>'
+		+ '<g class="nut-half right"><path d="M32 5C46 5 55 17 55 33C55 49 45 60 32 60L30 52L34 44L30 36L34 28L30 20L33 12Z" fill="#d9a066" stroke="#5a3a1e" stroke-width="2.5" stroke-linejoin="round"/>'
+		+ '<path d="M45 15Q40 18 43 23M50 29Q45 31 48 36M47 46Q42 47 44 52" fill="none" stroke="#a8723e" stroke-width="2.3" stroke-linecap="round"/>'
+		+ '<circle cx="40" cy="37" r="3.4" fill="#1d2742"/><circle cx="41.2" cy="35.8" r="1.1" fill="#fff"/>'
+		+ '<path class="happy" d="M33 48Q35.5 48 38.5 44" fill="none" stroke="#1d2742" stroke-width="3" stroke-linecap="round"/>'
+		+ '<path class="sad" d="M33 46Q35.5 45.5 38 47" fill="none" stroke="#1d2742" stroke-width="3" stroke-linecap="round"/></g>'
+		+ '<g class="nut-cap" transform="scale(1.28) translate(-7 -13)"><path d="M19 15V23C19 26.5 45 26.5 45 23V15L32 20Z" fill="#1d2742" stroke="#1d2742" stroke-width="2" stroke-linejoin="round"/>'
+		+ '<path d="M32 3L60 12L32 21L4 12Z" fill="#1d2742" stroke="#1d2742" stroke-width="2" stroke-linejoin="round"/>'
+		+ '<path d="M32 12L51 15V25" fill="none" stroke="#ffc93c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 24H53L54 30H48Z" fill="#ffc93c"/></g>'
+		+ "</svg>";
+	const FLAME = '<svg viewBox="0 0 24 28" aria-hidden="true"><path class="flame-outer" d="M12 1C14 7 21 10 21 18A9 9 0 0 1 3 18C3 13 6 11 7 7C9 10 10 11 11 11C11 7 10 4 12 1Z"/><path class="flame-inner" d="M12 13C13 16 16 17 16 20A4 4 0 0 1 8 20C8 18 9 17 10 15C11 17 12 17 12 13Z"/></svg>';
 	const STRINGS = {
 		de: {
 			pageTitle: "Kopfnuss · Rätsel für Kinder",
@@ -60,10 +83,12 @@
 			nextGame: "Gilt ab dem nächsten Spiel.",
 			confirm: "Laufendes Spiel aufgeben?",
 			keepPlaying: "Weiterspielen",
-			won: "Geschafft! 🎉",
-			lost: "Knapp daneben",
+			cheers: ["Geknackt!", "Stark!", "Nussknacker!", "Kopfnuss geknackt!"],
+			lost: "Fast! Nochmal?",
 			solution: "Die Lösung war",
-			newBest: "Neue Bestzeit",
+			newBest: "Bestzeit!",
+			noHints: "ohne Tipp",
+			sound: "Töne",
 			time: "Zeit",
 			days: "Tage in Folge",
 			undo: "Zurück",
@@ -114,10 +139,12 @@
 			nextGame: "Applies from the next game on.",
 			confirm: "Give up the current game?",
 			keepPlaying: "Keep playing",
-			won: "You did it! 🎉",
-			lost: "So close",
+			cheers: ["Cracked it!", "Awesome!", "Nutcracker!", "Kopfnuss cracked!"],
+			lost: "So close! Again?",
 			solution: "The solution was",
-			newBest: "New best time",
+			newBest: "Best time!",
+			noHints: "no hints",
+			sound: "Sound",
 			time: "Time",
 			days: "Days in a row",
 			undo: "Undo",
@@ -132,7 +159,64 @@
 	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	let language = readText("kopfnuss.language", LANGUAGES, navigator.language.toLowerCase().startsWith("de") ? "de" : "en");
 	let theme = readText("kopfnuss.theme", THEMES, "light");
+	let sound = readText("kopfnuss.sound", ["on", "off"], "off");
+	let audio = null;
 	let frame = null;
+
+	function audioContext() {
+		if (sound !== "on") {
+			return null;
+		}
+		try {
+			audio = audio || new AudioContext();
+			return audio;
+		} catch {
+			return null;
+		}
+	}
+
+	function tone(frequency, start, duration, type, volume, endFrequency) {
+		const context = audioContext();
+		if (!context) {
+			return;
+		}
+		const oscillator = context.createOscillator();
+		const gain = context.createGain();
+		const at = context.currentTime + start;
+		oscillator.type = type;
+		oscillator.frequency.setValueAtTime(frequency, at);
+		if (endFrequency) {
+			oscillator.frequency.exponentialRampToValueAtTime(endFrequency, at + duration);
+		}
+		gain.gain.setValueAtTime(volume, at);
+		gain.gain.exponentialRampToValueAtTime(0.001, at + duration);
+		oscillator.connect(gain).connect(context.destination);
+		oscillator.start(at);
+		oscillator.stop(at + duration);
+	}
+
+	function crackSound() {
+		const context = audioContext();
+		if (!context) {
+			return;
+		}
+		const buffer = context.createBuffer(1, context.sampleRate * 0.09, context.sampleRate);
+		const data = buffer.getChannelData(0);
+		for (let i = 0; i < data.length; i++) {
+			data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
+		}
+		const source = context.createBufferSource();
+		const filter = context.createBiquadFilter();
+		filter.type = "bandpass";
+		filter.frequency.value = 1800;
+		source.buffer = buffer;
+		source.connect(filter).connect(context.destination);
+		source.start();
+	}
+
+	function jingle(notes) {
+		notes.forEach((frequency, i) => tone(frequency, i * 0.11, 0.35, "triangle", 0.15));
+	}
 
 	function readText(key, allowed, fallback) {
 		try {
@@ -235,7 +319,7 @@
 		const filled = LEVELS.indexOf(level) + 1;
 		const icon = el("span", "level-icon");
 		for (let i = 0; i < (showAll ? LEVELS.length : filled); i++) {
-			icon.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 16 16"' + (i < filled ? ' class="on"' : "") + '><path d="M8 1.5C11.6 1.5 13.5 4.6 13.5 8.3C13.5 12 11.3 14.5 8 14.5C4.7 14.5 2.5 12 2.5 8.3C2.5 4.6 4.4 1.5 8 1.5Z"/><path class="seam" d="M8 3.5V12.5"/></svg>');
+			icon.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 16 16"' + (i < filled ? ' class="on"' : "") + ">" + WALNUT + "</svg>");
 		}
 		return icon;
 	}
@@ -419,6 +503,7 @@
 		const settings = loadSettings();
 		const main = document.querySelector("main");
 		const play = main.querySelector(".play");
+		const board = play.querySelector("[data-zone=board]");
 		const bar = el("header", "game-bar");
 		const levelLine = el("div", "level-line");
 		const progressElement = el("span");
@@ -437,6 +522,7 @@
 		let toastTimeout = null;
 		let confirming = false;
 		let pendingLevel = null;
+		let endTimeouts = [];
 
 		setGameColor(document.body, gameInfo);
 		document.body.prepend(bar);
@@ -496,17 +582,22 @@
 
 		function begin(saved) {
 			current = saved
-				? { level: saved.level, options: saved.options || chosenOptions(), elapsed: saved.elapsed || 0, started: true, over: false }
-				: { level: settings.difficulty, options: chosenOptions(), elapsed: 0, started: false, over: false };
+				? { level: saved.level, options: saved.options || chosenOptions(), elapsed: saved.elapsed || 0, hints: saved.hints || 0, started: true, over: false }
+				: { level: settings.difficulty, options: chosenOptions(), elapsed: 0, hints: 0, started: false, over: false };
 			for (const option of options.filter((option) => option.live)) {
 				current.options[option.id] = settings[option.id];
 			}
 			runningSince = null;
 			confirming = false;
 			pendingLevel = null;
+			endTimeouts.forEach(clearTimeout);
+			endTimeouts = [];
+			endDialog.classList.remove("up", "jolt");
 			if (endDialog.open) {
 				endDialog.close();
 			}
+			board.style.scale = "";
+			board.classList.remove("won-lift");
 			for (const name in toolButtons) {
 				toolButtons[name].disabled = false;
 			}
@@ -612,7 +703,12 @@
 				if (!tools.includes(name)) {
 					continue;
 				}
-				const tool = button("tool", undefined, () => definition.onTool(name));
+				const tool = button("tool", undefined, () => {
+					if (name === "hint") {
+						current.hints += 1;
+					}
+					definition.onTool(name);
+				});
 				tool.append(strokeIcon(TOOLS[name]), t(name));
 				tool.disabled = toolButtons[name] ? toolButtons[name].disabled : false;
 				if (toolButtons[name] && toolButtons[name].hasAttribute("aria-pressed")) {
@@ -710,11 +806,20 @@
 				setTheme(value);
 				fillSettings();
 			}, t("theme")));
+			const soundRow = el("label", "setting general");
+			const soundSwitch = el("input", "switch");
+			soundSwitch.type = "checkbox";
+			soundSwitch.checked = sound === "on";
+			soundSwitch.addEventListener("change", () => {
+				sound = soundSwitch.checked ? "on" : "off";
+				write("kopfnuss.sound", sound);
+			});
+			soundRow.append(el("span", "", t("sound")), soundSwitch);
 			const done = button("button", t("done"), () => settingsDialog.close());
 			done.autofocus = true;
 			const actions = el("div", "dialog-actions");
 			actions.append(done);
-			settingsDialog.append(el("h3", "", t("general")), languageRow, themeRow, actions);
+			settingsDialog.append(el("h3", "", t("general")), languageRow, themeRow, soundRow, actions);
 		}
 
 		function wave(cells, columns) {
@@ -737,7 +842,7 @@
 			return (steps - 1) * step + 450;
 		}
 
-		function confetti() {
+		function confetti(origin, count) {
 			const canvas = el("canvas", "confetti");
 			document.body.append(canvas);
 			const width = canvas.width = innerWidth;
@@ -745,16 +850,22 @@
 			const context = canvas.getContext("2d");
 			const style = getComputedStyle(document.body);
 			const colors = ["--game", "--brand", "--sun", "--game"].map((name) => style.getPropertyValue(name).trim());
-			const pieces = Array.from({ length: 150 }, () => ({
-				x: width / 2 + (Math.random() - 0.5) * width * 0.4,
-				y: height * 0.35,
-				vx: (Math.random() - 0.5) * 12,
-				vy: -(Math.random() * 10 + 4),
-				size: Math.random() * 5 + 6,
-				angle: Math.random() * 6,
-				spin: (Math.random() - 0.5) * 0.3,
-				color: colors[Math.floor(Math.random() * colors.length)],
-			}));
+			const box = origin.getBoundingClientRect();
+			const pieces = Array.from({ length: count }, () => {
+				const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+				const speed = Math.random() * 9 + 6;
+				return {
+					x: box.left + box.width / 2,
+					y: box.top + box.height / 2,
+					vx: Math.cos(angle) * speed,
+					vy: Math.sin(angle) * speed,
+					size: Math.random() * 5 + 6,
+					angle: Math.random() * 6,
+					spin: (Math.random() - 0.5) * 0.3,
+					nut: Math.random() < 0.15,
+					color: colors[Math.floor(Math.random() * colors.length)],
+				};
+			});
 			const startTime = performance.now();
 			function step(now) {
 				const time = now - startTime;
@@ -769,8 +880,18 @@
 					context.save();
 					context.translate(piece.x, piece.y);
 					context.rotate(piece.angle);
-					context.fillStyle = piece.color;
-					context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+					if (piece.nut) {
+						context.fillStyle = "#d9a066";
+						context.strokeStyle = "#5a3a1e";
+						context.lineWidth = 1.5;
+						context.beginPath();
+						context.ellipse(0, 0, piece.size * 0.5, piece.size * 0.65, 0, 0, Math.PI * 2);
+						context.fill();
+						context.stroke();
+					} else {
+						context.fillStyle = piece.color;
+						context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+					}
 					context.restore();
 				}
 				if (time < 1800) {
@@ -782,22 +903,68 @@
 			requestAnimationFrame(step);
 		}
 
-		function showEnd(result, seconds, newBest, days) {
-			endDialog.innerHTML = "";
-			const subtitle = [local(gameInfo.name), t(current.level)];
-			if (newBest) {
-				subtitle.push(t("newBest"));
+		function countUp(element, seconds) {
+			const start = performance.now();
+			function step(now) {
+				const progress = Math.min(1, (now - start) / 650);
+				element.textContent = formatTime(seconds * (1 - (1 - progress) ** 3));
+				if (progress < 1) {
+					requestAnimationFrame(step);
+				}
 			}
-			endDialog.append(el("h2", "", result.won ? t("won") : t("lost")), el("p", "note", subtitle.join(" · ")));
+			requestAnimationFrame(step);
+		}
+
+		function showEnd(result, seconds, newBest, days, grew) {
+			const calm = reducedMotion.matches;
+			const later = (ms, action) => endTimeouts.push(setTimeout(action, calm ? 0 : ms));
+			endDialog.innerHTML = "";
+			const nut = el("div", "end-nut");
+			nut.innerHTML = NUT;
+			const cheers = STRINGS[language].cheers;
+			const heading = el("h2", "", result.won ? cheers[Math.floor(Math.random() * cheers.length)] : t("lost"));
+			const subtitle = el("p", "end-subtitle", local(gameInfo.name) + " · " + t(current.level));
+			const nuts = [];
+			if (result.won) {
+				const count = LEVELS.indexOf(current.level) + 1;
+				const gold = tools.includes("hint") && current.hints === 0;
+				const row = el("span", "end-nuts");
+				for (let i = 0; i < count + (gold ? 1 : 0); i++) {
+					const item = el("span", i === count ? "gold" : "");
+					item.innerHTML = '<svg viewBox="0 0 16 16">' + WALNUT + "</svg>";
+					nuts.push(item);
+					row.append(item);
+				}
+				subtitle.append(row);
+				if (gold) {
+					subtitle.append(t("noHints"));
+				}
+			}
+			endDialog.append(nut, heading, subtitle);
 			if (result.solution) {
 				endDialog.append(el("p", "note", t("solution")), el("p", "solution", result.solution));
 			}
 			const stats = el("div", "stats");
-			for (const [label, value] of [[t("time"), formatTime(seconds)], ...(result.stats || []), [t("days"), days]]) {
+			const time = el("strong", "", formatTime(calm ? seconds : 0));
+			const timeItem = el("div");
+			timeItem.append(time, t("time"));
+			const stamp = el("b", "stamp", t("newBest"));
+			if (newBest) {
+				timeItem.append(stamp);
+			}
+			stats.append(timeItem);
+			for (const [label, value] of result.stats || []) {
 				const item = el("div");
 				item.append(el("strong", "", String(value)), label);
 				stats.append(item);
 			}
+			const daysValue = el("strong", "", String(grew && !calm ? days - 1 : days));
+			const streakValue = el("span", "streak-value");
+			streakValue.innerHTML = FLAME;
+			streakValue.append(daysValue);
+			const streakItem = el("div");
+			streakItem.append(streakValue, t("days"));
+			stats.append(streakItem);
 			const home = el("a", "button secondary", t("allGames"));
 			home.href = root + "index.html";
 			const again = button("button", t("newGame"), () => startNew());
@@ -805,7 +972,98 @@
 			const actions = el("div", "dialog-actions");
 			actions.append(again, home);
 			endDialog.append(stats, actions);
-			endDialog.showModal();
+			endDialog.show();
+
+			const box = board.getBoundingClientRect();
+			const room = innerHeight - endDialog.offsetHeight - 76 -Math.max(box.top, 0);
+			if (box.height > room) {
+				board.style.transformOrigin = "50% 0";
+				board.style.scale = String(Math.max(0.6, room / box.height));
+			}
+			if (result.won) {
+				board.classList.add("won-lift");
+			}
+			requestAnimationFrame(() => endDialog.classList.add("up"));
+			later(300, () => nut.classList.add("drop"));
+			later(800, () => {
+				endDialog.classList.add("jolt");
+				if (!calm) {
+					tone(700, 0, 0.12, "sine", 0.2, 220);
+				}
+			});
+			const reveal = () => {
+				heading.classList.add("show");
+				subtitle.classList.add("show");
+				actions.classList.add("show");
+			};
+			const items = [...stats.children];
+			if (!result.won) {
+				later(950, () => {
+					nut.classList.add("lost");
+					reveal();
+					jingle([392, 349, 294]);
+				});
+				items.forEach((item, i) => later(1500 + i * 150, () => item.classList.add("show")));
+				return;
+			}
+			later(950, () => nut.classList.add("wobble"));
+			later(1550, () => {
+				nut.classList.add("open");
+				reveal();
+				if (!calm) {
+					crackSound();
+					confetti(nut, 110);
+					if (navigator.vibrate) {
+						navigator.vibrate(30);
+					}
+				}
+				jingle([523, 659, 784, 1047]);
+			});
+			later(2000, () => {
+				timeItem.classList.add("show");
+				if (!calm) {
+					countUp(time, seconds);
+				}
+			});
+			let at = 2700;
+			if (newBest) {
+				later(at, () => {
+					stamp.classList.add("show");
+					endDialog.classList.remove("jolt");
+					void endDialog.offsetWidth;
+					endDialog.classList.add("jolt");
+					if (!calm) {
+						tone(160, 0, 0.15, "sine", 0.3, 60);
+					}
+				});
+				at += 450;
+			}
+			for (const item of items.slice(1, -1)) {
+				later(at, () => item.classList.add("show"));
+				at += 200;
+			}
+			nuts.forEach((item, i) => later(at + i * 220, () => {
+				item.classList.add("on");
+				if (!calm) {
+					tone(500 + i * 120, 0, 0.12, "sine", 0.18, 900 + i * 120);
+				}
+			}));
+			at += nuts.length * 220;
+			later(at, () => {
+				streakItem.classList.add("show");
+				if (!grew || calm) {
+					return;
+				}
+				later(250, () => {
+					daysValue.textContent = days;
+					daysValue.classList.add("flip");
+					if (days % 5 === 0) {
+						streakValue.classList.add("big");
+						confetti(streakValue, 50);
+						jingle([659, 784, 1047]);
+					}
+				});
+			});
 		}
 
 		const api = {
@@ -820,7 +1078,7 @@
 					return;
 				}
 				current.started = true;
-				write(keys.game, { level: current.level, options: current.options, elapsed: elapsed(), savedAt: Date.now(), state });
+				write(keys.game, { level: current.level, options: current.options, elapsed: elapsed(), hints: current.hints, savedAt: Date.now(), state });
 				const stats = read(keys.stats) || {};
 				stats.lastPlayed = Date.now();
 				write(keys.stats, stats);
@@ -859,7 +1117,8 @@
 				stats.played = (stats.played || 0) + 1;
 				stats.lastPlayed = Date.now();
 				let newBest = false;
-				let days = streak();
+				const daysBefore = streak();
+				let days = daysBefore;
 				if (result.won) {
 					stats.won = (stats.won || 0) + 1;
 					stats.lastWon = dateString(0);
@@ -873,17 +1132,14 @@
 				}
 				write(keys.stats, stats);
 				const delay = result.won ? wave(result.cells || [], result.columns) : 0;
-				if (result.won && !reducedMotion.matches) {
-					setTimeout(confetti, Math.max(0, delay - 200));
-				}
-				setTimeout(() => showEnd(result, seconds, newBest, days), delay + 300);
+				endTimeouts.push(setTimeout(() => showEnd(result, seconds, newBest, days, days > daysBefore), delay + 150));
 			},
 			restart() {
 				startNew();
 			},
 		};
 
-		for (const dialog of [rulesDialog, settingsDialog, endDialog]) {
+		for (const dialog of [rulesDialog, settingsDialog]) {
 			dialog.addEventListener("click", (event) => {
 				const box = dialog.getBoundingClientRect();
 				if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
