@@ -112,6 +112,22 @@ test.describe("pointer and timing", () => {
 		expect(shift, "an island must stay within half its size of its place").toBeLessThan(0.5);
 	});
 
+	test("island-hopper: arrows on a hovered island build bridges and each click on a bridge removes one", async ({ page }) => {
+		await open(page, "/games/island-hopper/index.html", "de", { "kopfnuss.island-hopper.settings": settings("easy") });
+		await page.locator(".island").first().hover();
+		await expect(page.locator(".arrow").first(), "a hovered island must show its possible directions").toBeVisible();
+
+		await page.locator(".arrow").first().click();
+		await page.locator(".arrow").first().click();
+		await expect(page.locator(".bridges .bridge")).toHaveCount(2);
+
+		const [x, y] = await centerOf(page.locator(".bridge-hit"));
+		await page.mouse.click(x, y);
+		await expect(page.locator(".bridges .bridge"), "a click on a double bridge must remove only one").toHaveCount(1);
+		await page.mouse.click(x, y);
+		await expect(page.locator(".bridges .bridge"), "a click on a single bridge must remove it").toHaveCount(0);
+	});
+
 	test("codeword: a new game right after a win doesn't get the old end card", async ({ page }) => {
 		await open(page, "/games/codeword/index.html", "de", {
 			"kopfnuss.codeword.settings": settings("easy"),

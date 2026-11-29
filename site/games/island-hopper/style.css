@@ -20,6 +20,29 @@
 	stroke: var(--text);
 	stroke-width: 0.08;
 	stroke-linecap: round;
+	pointer-events: none;
+}
+
+.bridge-hit {
+	stroke: transparent;
+	stroke-width: 0.36;
+	cursor: pointer;
+}
+
+.arrow {
+	cursor: pointer;
+}
+
+.arrow .hit {
+	fill: transparent;
+}
+
+.arrow polygon {
+	fill: var(--game);
+}
+
+.arrow:hover polygon {
+	fill: var(--text);
 }
 
 .option {
