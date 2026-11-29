@@ -155,4 +155,16 @@ const GAMES = [
 			en: "Connect matching numbers with bead strings of the right length. A picture appears at the end.",
 		},
 	},
+	{
+		id: "word-grid",
+		category: "words",
+		color: "emerald",
+		preview: '<g class="cell"><rect x="50" y="5" width="20" height="20" rx="3"/><rect x="30" y="25" width="20" height="20" rx="3"/><rect x="50" y="25" width="20" height="20" rx="3"/><rect x="70" y="25" width="20" height="20" rx="3"/><rect x="90" y="25" width="20" height="20" rx="3"/><rect x="110" y="25" width="20" height="20" rx="3"/><rect x="50" y="45" width="20" height="20" rx="3"/><rect x="50" y="65" width="20" height="20" rx="3"/></g><g class="mark"><rect x="110" y="45" width="20" height="20" rx="3"/><rect x="110" y="65" width="20" height="20" rx="3"/></g><g class="ink" font-size="12" font-weight="900" text-anchor="middle"><text x="60" y="20">B</text><text x="40" y="40">K</text><text x="60" y="40">A</text><text x="80" y="40">T</text><text x="100" y="40">Z</text><text x="120" y="40">E</text><text x="60" y="60">U</text><text x="60" y="80">M</text></g><g class="pick" font-size="12" font-weight="900" text-anchor="middle"><text x="120" y="60">I</text><text x="120" y="80">S</text></g>',
+		icon: '<g fill="#fff"><rect x="4" y="15.5" width="9" height="9" rx="2"/><rect x="15.5" y="15.5" width="9" height="9" rx="2"/><rect x="27" y="15.5" width="9" height="9" rx="2"/><rect x="15.5" y="4" width="9" height="9" rx="2" fill-opacity=".6"/><rect x="15.5" y="27" width="9" height="9" rx="2" fill-opacity=".6"/></g>',
+		name: { de: "Wortgitter", en: "Word Grid" },
+		description: {
+			de: "Setze die Wörter aus der Liste so ins Gitter, dass sie an den Kreuzungen zusammenpassen.",
+			en: "Fit the words from the list into the grid so they match where they cross.",
+		},
+	},
 ];
