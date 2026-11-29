@@ -1,0 +1,152 @@
+:root {
+	--bg: #fdf8f0;
+	--surface: #ffffff;
+	--text: #2b2118;
+	--muted: #6f6253;
+	--border: #e6dccd;
+	--accent: #c0612b;
+	--accent-text: #ffffff;
+	--shadow: 0 2px 8px rgba(60, 40, 20, 0.08);
+	--radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #1d1914;
+		--surface: #29241e;
+		--text: #f3ebe0;
+		--muted: #b4a796;
+		--border: #3d362d;
+		--accent: #e48a52;
+		--accent-text: #1d1914;
+		--shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font-size: 18px;
+	line-height: 1.5;
+}
+
+.site-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	max-width: 960px;
+	margin: 0 auto;
+	padding: 16px;
+}
+
+.site-title {
+	color: var(--accent);
+	font-size: 1.6rem;
+	font-weight: 800;
+	text-decoration: none;
+}
+
+.language-toggle {
+	display: flex;
+	border: 2px solid var(--accent);
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.language-toggle button {
+	min-width: 48px;
+	min-height: 40px;
+	border: 0;
+	background: transparent;
+	color: var(--accent);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.language-toggle button[aria-pressed="true"] {
+	background: var(--accent);
+	color: var(--accent-text);
+}
+
+main {
+	max-width: 960px;
+	margin: 0 auto;
+	padding: 0 16px 48px;
+}
+
+.tagline {
+	margin: 0 0 24px;
+	color: var(--muted);
+}
+
+.game-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.game-tile {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	height: 100%;
+	padding: 20px;
+	border: 2px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	color: inherit;
+	text-decoration: none;
+	transition: transform 0.15s, border-color 0.15s;
+}
+
+.game-tile:hover,
+.game-tile:focus-visible {
+	border-color: var(--accent);
+	transform: translateY(-2px);
+}
+
+.game-icon {
+	font-size: 2.5rem;
+}
+
+.game-name {
+	font-size: 1.3rem;
+	font-weight: 700;
+}
+
+.game-description {
+	color: var(--muted);
+	font-size: 0.95rem;
+}
+
+.back-link {
+	display: inline-block;
+	margin-bottom: 8px;
+	color: var(--accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.back-link::before {
+	content: "← ";
+}
+
+.placeholder {
+	padding: 32px 16px;
+	border: 2px dashed var(--border);
+	border-radius: var(--radius);
+	color: var(--muted);
+	text-align: center;
+}
