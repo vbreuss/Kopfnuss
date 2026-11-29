@@ -37,7 +37,7 @@ Every game runs inside the shared game frame and follows the same layout, contro
 
 ## Adding a game
 
-1. Add an entry to `site/js/games.js` (pick an unused color token and a category: `words`, `numbers` or `logic`). Use `status: "soon"` to show a dimmed tile before the game is ready.
+1. Add an entry to `site/js/games.js` (pick an unused game color token, never `brand`, and a category: `words`, `numbers` or `logic`), with an `icon` and a `preview` for the start page tile. Use `status: "soon"` to show a dimmed tile before the game is ready.
 2. Create `site/games/<id>/` from an existing game. Keep the page markup: a `.play` element with a `data-zone="board"` element, plus optional `data-zone="side"` and `data-zone="input"`.
 3. Register the game with the frame as described in [Docs/agents/game-frame.md](Docs/agents/game-frame.md).
 4. Add every new file to `FILES` in `site/sw.js` and bump `CACHE`.

@@ -197,6 +197,15 @@
 		return icon;
 	}
 
+	function levelIcon(level, showAll) {
+		const filled = LEVELS.indexOf(level) + 1;
+		const icon = el("span", "level-icon");
+		for (let i = 0; i < (showAll ? LEVELS.length : filled); i++) {
+			icon.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 16 16"' + (i < filled ? ' class="on"' : "") + '><path d="M8 1.5C11.6 1.5 13.5 4.6 13.5 8.3C13.5 12 11.3 14.5 8 14.5C4.7 14.5 2.5 12 2.5 8.3C2.5 4.6 4.4 1.5 8 1.5Z"/><path class="seam" d="M8 3.5V12.5"/></svg>');
+		}
+		return icon;
+	}
+
 	function setGameColor(element, game) {
 		element.style.setProperty("--game", "var(--" + game.color + ")");
 	}
@@ -246,18 +255,26 @@
 	function renderHome() {
 		const header = document.querySelector(".site-header");
 		header.innerHTML = "";
-		const title = el("a", "site-title", "Kopfnuss");
+		const title = el("a", "site-title");
 		title.href = "index.html";
-		header.append(title);
+		const logo = el("img");
+		logo.src = "favicon.svg";
+		logo.alt = "";
+		const name = el("h1", "", "Kopf");
+		name.append(el("span", "nut", "nuss"));
+		const text = el("span");
+		text.append(name, el("span", "tagline", t("greeting")));
+		title.append(logo, text);
+		const side = el("div", "header-side");
 		const days = streak();
 		if (days > 0) {
-			header.append(el("span", "streak", days === 1 ? t("streakOne") : t("streak", days)));
+			side.append(el("span", "streak", days === 1 ? t("streakOne") : t("streak", days)));
 		}
-		header.append(segmented(LANGUAGES.map((code) => [code, code.toUpperCase()]), language, setLanguage, t("language")));
+		side.append(segmented(LANGUAGES.map((code) => [code, code.toUpperCase()]), language, setLanguage, t("language")));
+		header.append(title, side);
 
 		const main = document.getElementById("home");
 		main.innerHTML = "";
-		main.append(el("h1", "greeting", t("greeting")));
 
 		const latest = GAMES
 			.map((game) => ({ game, saved: read(storageKey(game.id, "game")) }))
@@ -266,10 +283,11 @@
 		if (latest) {
 			const link = el("a", "continue");
 			link.href = "games/" + latest.game.id + "/index.html";
-			setGameColor(link, latest.game);
+			const icon = gameIcon(latest.game);
+			setGameColor(icon, latest.game);
 			const label = el("span");
 			label.append(el("small", "", t("continue")), el("strong", "", local(latest.game.name)), el("small", "", t(latest.saved.level)));
-			link.append(gameIcon(latest.game), label, el("span", "go", t("go") + " ›"));
+			link.append(icon, label, el("span", "go", t("go") + " ›"));
 			main.append(link);
 		}
 
@@ -290,7 +308,8 @@
 			section.append(el("h2", "", t(category)), items);
 			groups.append(section);
 		}
-		main.append(groups, el("p", "footer-note", t("footer")));
+		main.append(groups);
+		document.querySelector(".site-footer").textContent = t("footer");
 	}
 
 	function gameTile(game) {
@@ -303,16 +322,27 @@
 		const settings = read(storageKey(game.id, "settings")) || {};
 		const stats = read(storageKey(game.id, "stats")) || {};
 		const running = read(storageKey(game.id, "game"));
-		tile.append(gameIcon(game), el("span", "game-name", local(game.name)), el("span", "game-description", local(game.description)));
+		const preview = el("span", "game-preview");
+		preview.setAttribute("aria-hidden", "true");
+		preview.innerHTML = '<svg viewBox="0 0 160 90">' + game.preview + "</svg>";
+		const head = el("span", "game-head");
+		head.append(gameIcon(game), el("span", "game-name", local(game.name)));
 		if (!soon && (stats.played || running) && LEVELS.includes(settings.difficulty)) {
-			tile.append(el("span", "game-last", t("last", t(settings.difficulty))));
+			const level = levelIcon(settings.difficulty, true);
+			level.setAttribute("role", "img");
+			level.setAttribute("aria-label", t("last", t(settings.difficulty)));
+			level.title = t("last", t(settings.difficulty));
+			head.append(level);
 		}
-		const badge = soon ? t("soon")
-			: stats.lastWon === dateString(0) ? t("solvedToday")
-				: running ? t("running")
-					: stats.played ? null : t("new");
+		const body = el("span", "game-body");
+		body.append(head, el("span", "game-description", local(game.description)));
+		tile.append(preview, body);
+		const badge = soon ? "soon"
+			: stats.lastWon === dateString(0) ? "solvedToday"
+				: running ? "running"
+					: stats.played ? null : "new";
 		if (badge) {
-			tile.append(el("span", "badge", badge));
+			tile.append(el("span", "badge " + badge, t(badge)));
 		}
 		return tile;
 	}
@@ -479,7 +509,15 @@
 			levelLine.innerHTML = "";
 			const status = el("span", "status");
 			status.append(progressElement, timerElement);
-			levelLine.append(segmented(LEVELS.map((level) => [level, t(level)]), current.level, chooseLevel, t("level")), status);
+			const levels = segmented(LEVELS.map((level) => [level, ""]), current.level, chooseLevel, t("level"));
+			levels.querySelectorAll("button").forEach((item, i) => {
+				const icon = levelIcon(LEVELS[i], false);
+				icon.setAttribute("aria-hidden", "true");
+				item.append(icon);
+				item.setAttribute("aria-label", t(LEVELS[i]));
+				item.title = t(LEVELS[i]);
+			});
+			levelLine.append(levels, status);
 		}
 
 		function renderTools() {
