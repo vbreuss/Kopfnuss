@@ -11,6 +11,7 @@
 	};
 	const ICONS = {
 		back: '<path d="M15 5l-7 7 7 7"/>',
+		forward: '<path d="M9 5l7 7-7 7"/>',
 		rules: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.3v.2"/>',
 		settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 		newGame: '<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5V9h-5.5"/>',
@@ -20,6 +21,8 @@
 			pageTitle: "Kopfnuss · Rätsel für Kinder",
 			greeting: "Hallo! Was knacken wir heute?",
 			moreRules: "Mehr Regeln und Bedienung",
+			scrollBack: "Zurückblättern",
+			scrollForward: "Weiterblättern",
 			continue: "Weiterspielen",
 			go: "Weiter",
 			streak: "{0} Tage in Folge",
@@ -72,6 +75,8 @@
 			pageTitle: "Kopfnuss · Puzzles for kids",
 			greeting: "Hi! Ready for a brain teaser?",
 			moreRules: "More rules and controls",
+			scrollBack: "Scroll back",
+			scrollForward: "Scroll forward",
 			continue: "Keep playing",
 			go: "Go",
 			streak: "{0} days in a row",
@@ -321,7 +326,7 @@
 		const groups = el("div", "groups");
 		for (const category of CATEGORIES) {
 			const games = GAMES.filter((game) => game.category === category)
-				.sort((a, b) => (a.status === "soon") - (b.status === "soon"));
+				.sort((a, b) => (a.status === "soon") - (b.status === "soon") || lastPlayed(b) - lastPlayed(a));
 			if (games.length === 0) {
 				continue;
 			}
@@ -332,11 +337,36 @@
 				item.append(gameTile(game));
 				items.append(item);
 			}
-			section.append(el("h2", "", t(category)), items);
+			section.append(el("h2", "", t(category)), gameRow(items));
 			groups.append(section);
 		}
 		main.append(groups);
 		document.querySelector(".site-footer").textContent = t("footer");
+	}
+
+	function lastPlayed(game) {
+		const stats = read(storageKey(game.id, "stats")) || {};
+		const saved = read(storageKey(game.id, "game"));
+		return Math.max(stats.lastPlayed || 0, (saved && saved.savedAt) || 0);
+	}
+
+	function gameRow(items) {
+		const row = el("div", "game-row");
+		const scroll = (direction) => items.scrollBy({ left: direction * items.clientWidth * 0.8, behavior: reducedMotion.matches ? "auto" : "smooth" });
+		const prev = button("row-arrow prev", undefined, () => scroll(-1));
+		const next = button("row-arrow next", undefined, () => scroll(1));
+		prev.append(strokeIcon(ICONS.back));
+		next.append(strokeIcon(ICONS.forward));
+		prev.setAttribute("aria-label", t("scrollBack"));
+		next.setAttribute("aria-label", t("scrollForward"));
+		const update = () => {
+			prev.hidden = items.scrollLeft <= 4;
+			next.hidden = items.scrollLeft >= items.scrollWidth - items.clientWidth - 4;
+		};
+		items.addEventListener("scroll", update, { passive: true });
+		new ResizeObserver(update).observe(items);
+		row.append(items, prev, next);
+		return row;
 	}
 
 	function gameTile(game) {
@@ -352,7 +382,8 @@
 		const preview = gamePreview(game);
 		const head = el("span", "game-head");
 		head.append(gameIcon(game), el("span", "game-name", local(game.name)));
-		if (!soon && (stats.played || running) && LEVELS.includes(settings.difficulty)) {
+		const played = stats.played || stats.lastPlayed || running;
+		if (!soon && played && LEVELS.includes(settings.difficulty)) {
 			const level = levelIcon(settings.difficulty, true);
 			level.setAttribute("role", "img");
 			level.setAttribute("aria-label", t("last", t(settings.difficulty)));
@@ -365,7 +396,7 @@
 		const badge = soon ? "soon"
 			: stats.lastWon === dateString(0) ? "solvedToday"
 				: running ? "running"
-					: stats.played ? null : "new";
+					: played ? null : "new";
 		if (badge) {
 			const label = el("span", "badge " + badge, badge === "solvedToday" ? "✓" : t(badge));
 			if (badge === "solvedToday") {
@@ -397,7 +428,10 @@
 		const rulesDialog = el("dialog");
 		const settingsDialog = el("dialog");
 		const endDialog = el("dialog", "end-card");
+		const levelHint = el("span", "level-hint");
+		levelHint.setAttribute("aria-live", "polite");
 		const toolButtons = {};
+		let levelHintTimeout = null;
 		let current = null;
 		let runningSince = null;
 		let toastTimeout = null;
@@ -502,7 +536,10 @@
 			write(keys.game, null);
 			begin(null);
 			if (level) {
-				api.message(t(level));
+				clearTimeout(levelHintTimeout);
+				levelHint.textContent = t(level);
+				levelHint.classList.add("show");
+				levelHintTimeout = setTimeout(() => levelHint.classList.remove("show"), 2000);
 			}
 		}
 
@@ -554,7 +591,9 @@
 				item.setAttribute("aria-label", t(LEVELS[i]));
 				item.title = t(LEVELS[i]);
 			});
-			levelLine.append(levels, status);
+			const levelGroup = el("span", "level-group");
+			levelGroup.append(levels, levelHint);
+			levelLine.append(levelGroup, status);
 		}
 
 		function renderTools() {
@@ -767,6 +806,9 @@
 				}
 				current.started = true;
 				write(keys.game, { level: current.level, options: current.options, elapsed: elapsed(), savedAt: Date.now(), state });
+				const stats = read(keys.stats) || {};
+				stats.lastPlayed = Date.now();
+				write(keys.stats, stats);
 			},
 			progress(text) {
 				progressElement.textContent = text;
@@ -800,6 +842,7 @@
 				const seconds = Math.round(current.elapsed);
 				const stats = read(keys.stats) || {};
 				stats.played = (stats.played || 0) + 1;
+				stats.lastPlayed = Date.now();
 				let newBest = false;
 				let days = streak();
 				if (result.won) {
