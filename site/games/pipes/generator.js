@@ -152,8 +152,47 @@ function pipesHint(size, solution, masks) {
 	}
 }
 
+/**
+ * True if reasoning alone turns every pipe, so the network is the only solution and a hint never has to reveal one.
+ */
+function pipesSolvable(size, solution) {
+	const known = new Map();
+	for (;;) {
+		const { domains } = pipeDomains(size, solution, known);
+		if (domains.every((domain) => domain.length === 1)) {
+			return true;
+		}
+		const settled = domains.findIndex((domain, index) => {
+			if (domain.length < 2) {
+				return false;
+			}
+			const left = domain.filter((option) => pipeDomains(size, solution, new Map([...known, [index, option]])));
+			if (left.length === 1) {
+				known.set(index, left[0]);
+				return true;
+			}
+			return false;
+		});
+		if (settled < 0) {
+			return false;
+		}
+	}
+}
+
 function generatePipes(size) {
 	const source = Math.floor(size / 2) * size + Math.floor(size / 2);
+	let solution;
+	do {
+		solution = pipeNetwork(size, source);
+	} while (!pipesSolvable(size, solution));
+	let turns;
+	do {
+		turns = solution.map(() => Math.floor(Math.random() * 4));
+	} while (pipeFlow(size, solution.map((mask, index) => pipeRotate(mask, turns[index])), source).solved);
+	return { size, source, solution, turns };
+}
+
+function pipeNetwork(size, source) {
 	const solution = new Array(size * size).fill(0);
 	const visited = new Set([source]);
 	const frontier = PIPE_DIRECTIONS.map((direction) => [source, direction]);
@@ -171,9 +210,5 @@ function generatePipes(size) {
 		visited.add(neighbor);
 		PIPE_DIRECTIONS.forEach((next) => frontier.push([neighbor, next]));
 	}
-	let turns;
-	do {
-		turns = solution.map(() => Math.floor(Math.random() * 4));
-	} while (pipeFlow(size, solution.map((mask, index) => pipeRotate(mask, turns[index])), source).solved);
-	return { size, source, solution, turns };
+	return solution;
 }
