@@ -107,4 +107,16 @@ const GAMES = [
 			en: "Each number tells how many cells around it are filled. A picture appears at the end.",
 		},
 	},
+	{
+		id: "pipes",
+		category: "logic",
+		color: "blue",
+		preview: '<g class="cell"><rect x="15" y="6" width="26" height="26"/><rect x="41" y="6" width="26" height="26"/><rect x="67" y="6" width="26" height="26"/><rect x="93" y="6" width="26" height="26"/><rect x="119" y="6" width="26" height="26"/><rect x="15" y="32" width="26" height="26"/><rect x="41" y="32" width="26" height="26"/><rect x="67" y="32" width="26" height="26"/><rect x="93" y="32" width="26" height="26"/><rect x="119" y="32" width="26" height="26"/><rect x="15" y="58" width="26" height="26"/><rect x="41" y="58" width="26" height="26"/><rect x="67" y="58" width="26" height="26"/><rect x="93" y="58" width="26" height="26"/><rect x="119" y="58" width="26" height="26"/></g><polyline class="frame" points="106,45 132,45 132,19" stroke-width="6" stroke-opacity="0.3"/><polyline class="line" points="28,19 54,19 54,45 80,45 80,71 106,71" stroke-width="6"/><circle class="pick" cx="80" cy="45" r="9"/><path class="pick" d="M21 26V18L28 11L35 18V26Z M99 78V70L106 63L113 70V78Z"/><path class="miss" d="M125 26V18L132 11L139 18V26Z"/>',
+		icon: '<path d="M5 13h13a7 7 0 0 1 7 7v15" fill="none" stroke="#fff" stroke-width="6"/><path d="M31 4c3 4 5 7 5 9.5a5 5 0 0 1-10 0C26 11 28 8 31 4z" fill="#fff" fill-opacity=".7"/>',
+		name: { de: "Rohrbruch", en: "Pipe Fix" },
+		description: {
+			de: "Dreh die Rohre, bis das Wasser von der Quelle zu jedem Haus fließt.",
+			en: "Turn the pipes until water flows from the source to every house.",
+		},
+	},
 ];
