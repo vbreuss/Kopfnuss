@@ -525,7 +525,8 @@
 		const toast = el("p", "toast");
 		const tip = el("p", "tip");
 		const tipText = el("span");
-		const tipClose = button("tip-close", "×", () => tip.hidden = true);
+		const tipClose = button("tip-close", "×", () => hideBanner(tip));
+		const tipIcon = strokeIcon(TOOLS.hint);
 		const rulesDialog = el("dialog");
 		const settingsDialog = el("dialog");
 		const endDialog = el("dialog", "end-card");
@@ -552,9 +553,10 @@
 		toast.hidden = true;
 		tip.setAttribute("role", "status");
 		tip.hidden = true;
-		tip.append(tipText, tipClose);
-		play.append(toast, tip);
-		play.addEventListener("pointerdown", () => toast.hidden = true, { capture: true });
+		tipIcon.classList.add("tip-icon");
+		tip.append(tipIcon, tipText, tipClose);
+		document.body.append(toast, tip);
+		play.addEventListener("pointerdown", () => hideBanner(toast), { capture: true });
 		play.classList.toggle("with-side", Boolean(play.querySelector("[data-zone=side]")));
 		document.body.append(rulesDialog, settingsDialog, endDialog);
 
@@ -903,21 +905,7 @@
 				toast.hidden = true;
 				tipText.textContent = text;
 				tipClose.setAttribute("aria-label", t("closeTip"));
-				tip.style.top = "";
-				tip.hidden = false;
-				const covers = (elements) => {
-					const box = tip.getBoundingClientRect();
-					return elements.some((element) => {
-						const rect = element.getBoundingClientRect();
-						return rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right;
-					});
-				};
-				if (covers(hinted) || covers(reasons)) {
-					tip.style.top = board.offsetTop + board.offsetHeight - tip.offsetHeight - 8 + "px";
-					if (covers(hinted)) {
-						tip.style.top = "";
-					}
-				}
+				showBanner(tip);
 			}
 			wave(reasons);
 			wave(hinted);
@@ -926,7 +914,43 @@
 		function clearHint() {
 			hinted.forEach((cell) => cell.classList.remove("hinted"));
 			hinted = [];
-			tip.hidden = true;
+			hideBanner(tip);
+		}
+
+		/** Fits the banner between the title and the bar buttons when there is room for it, and spans the screen otherwise. */
+		function showBanner(element) {
+			element.classList.remove("leaving");
+			element.hidden = false;
+			element.style.maxWidth = "";
+			const title = bar.querySelector("h1");
+			const buttons = bar.querySelector(".icon-button");
+			if (!title || !buttons) {
+				return;
+			}
+			const range = document.createRange();
+			range.selectNodeContents(title);
+			const middle = document.documentElement.clientWidth / 2;
+			const room = 2 * Math.min(middle - range.getBoundingClientRect().right, buttons.getBoundingClientRect().left - middle) - 32;
+			if (room >= 320) {
+				element.style.maxWidth = Math.min(room, board.offsetWidth) + "px";
+			}
+		}
+
+		function hideBanner(element) {
+			if (element.hidden || element.classList.contains("leaving")) {
+				return;
+			}
+			if (reducedMotion.matches) {
+				element.hidden = true;
+				return;
+			}
+			element.classList.add("leaving");
+			element.addEventListener("animationend", () => {
+				if (element.classList.contains("leaving")) {
+					element.classList.remove("leaving");
+					element.hidden = true;
+				}
+			}, { once: true });
 		}
 
 		function wave(cells, columns) {
@@ -1205,8 +1229,8 @@
 				tip.hidden = true;
 				clearTimeout(toastTimeout);
 				toast.textContent = text;
-				toast.hidden = false;
-				toastTimeout = setTimeout(() => toast.hidden = true, Math.max(2000, text.length * 50));
+				showBanner(toast);
+				toastTimeout = setTimeout(() => hideBanner(toast), Math.max(2000, text.length * 50));
 			},
 			pulse(cells) {
 				wave(cells);
