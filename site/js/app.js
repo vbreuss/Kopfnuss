@@ -688,9 +688,9 @@
 				}
 				settingsDialog.append(el("p", "note", t("nextGame")));
 			}
-			const languageRow = el("div", "setting");
+			const languageRow = el("div", "setting general");
 			languageRow.append(el("span", "", t("language")), segmented(LANGUAGES.map((code) => [code, code.toUpperCase()]), language, setLanguage, t("language")));
-			const themeRow = el("div", "setting");
+			const themeRow = el("div", "setting general");
 			themeRow.append(el("span", "", t("theme")), segmented(THEMES.map((value) => [value, t(value)]), theme, (value) => {
 				setTheme(value);
 				fillSettings();
