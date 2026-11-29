@@ -54,7 +54,7 @@
 			],
 			controls: [
 				"Tippe ein Feld an, um es auszumalen, und noch einmal, um es zu löschen.",
-				"Stellst du den Schalter unten auf das graue Feld, markiert ein Tippen stattdessen als sicher leer.",
+				"Stellst du den Schalter unten auf das graue Feld, markiert ein Tippen stattdessen als sicher leer. Mit der Maus markiert die rechte Taste immer als sicher leer.",
 				"Zieh über Felder, um mehrere auf einmal zu ändern.",
 				"Tipp löscht zuerst alle falschen Felder. Ist alles richtig, setzt er ein Feld, das schon aus einer Zahl folgt, und erklärt warum.",
 			],
@@ -69,7 +69,7 @@
 			],
 			controls: [
 				"Tap a cell to fill it and tap again to clear it.",
-				"Set the switch at the bottom to the grey cell, and a tap marks the cell as surely empty instead.",
+				"Set the switch at the bottom to the grey cell, and a tap marks the cell as surely empty instead. With a mouse, the right button always marks it as surely empty.",
 				"Drag across cells to change several at once.",
 				"Hint first clears all wrong cells. If everything is right, it fills in a cell that already follows from one number and explains why.",
 			],
@@ -280,11 +280,13 @@
 		}
 		event.preventDefault();
 		boardElement.setPointerCapture(event.pointerId);
-		const mark = crossMode ? CROSS : FILLED;
+		const mark = crossMode || event.button === 2 ? CROSS : FILLED;
 		gesture = { from: cells[index], to: cells[index] === mark ? EMPTY : mark, last: index, before: [...cells], visited: new Set() };
 		paint(index);
 		update();
 	});
+
+	boardElement.addEventListener("contextmenu", (event) => event.preventDefault());
 
 	boardElement.addEventListener("pointermove", (event) => {
 		if (!gesture) {

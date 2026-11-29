@@ -78,6 +78,23 @@ test.describe("pointer and timing", () => {
 		});
 	}
 
+	for (const id of ["secret-picture", "all-around"]) {
+		test(`${id}: a right click marks a cell as empty without the switch`, async ({ page }) => {
+			await open(page, `/games/${id}/index.html`, "de", { [`kopfnuss.${id}.settings`]: settings("easy") });
+			const cell = page.locator("[data-zone=board] .cell").first();
+
+			await cell.click({ button: "right" });
+			await expect(cell, "a right click must set the mark for empty").toHaveClass(/cross/);
+			await expect(cell).not.toHaveClass(/filled/);
+
+			await cell.click({ button: "right" });
+			await expect(cell, "a second right click must clear the mark").not.toHaveClass(/cross/);
+
+			await cell.click();
+			await expect(cell, "a left click must still fill the cell").toHaveClass(/filled/);
+		});
+	}
+
 	test("island-hopper: hinted islands pulse in place", async ({ page }) => {
 		await open(page, "/games/island-hopper/index.html", "de", { "kopfnuss.island-hopper.settings": settings("easy") });
 		await expect(page.locator(".island").first()).toBeVisible();
