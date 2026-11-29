@@ -2,7 +2,7 @@
 	display: grid;
 	grid-template-columns: repeat(var(--length), 1fr);
 	gap: 6px;
-	width: min(100%, calc(var(--length) * 72px),max(calc(var(--length) * 36px), calc((100svh - 400px) * var(--length) / 6)));
+	width: min(100%, calc(var(--length) * 72px),max(calc(var(--length) * 34px), calc((100svh - 440px) * var(--length) / 6)));
 	container-type: inline-size;
 }
 
@@ -20,6 +20,15 @@
 
 .tile.filled {
 	border-color: var(--muted);
+}
+
+.tile.editable {
+	cursor: pointer;
+}
+
+.tile.cursor {
+	border-color: var(--game);
+	box-shadow: inset 0 0 0 1px var(--game);
 }
 
 .tile.correct,
