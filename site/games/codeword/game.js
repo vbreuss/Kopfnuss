@@ -1,7 +1,6 @@
 (function () {
-	const SETTINGS_KEY = "kopfnuss.codeword.settings";
 	const MAX_GUESSES = 6;
-	const DIFFICULTIES = { easy: 4, medium: 5, hard: 6 };
+	const LENGTHS = { easy: 4, medium: 5, hard: 6 };
 	const ENTER = "ENTER";
 	const BACK = "BACK";
 	const KEYBOARDS = {
@@ -11,14 +10,6 @@
 	const RANK = { absent: 1, present: 2, correct: 3 };
 	const STRINGS = {
 		de: {
-			difficulty: "Schwierigkeit",
-			easy: "Leicht (4 Buchstaben)",
-			medium: "Mittel (5 Buchstaben)",
-			hard: "Schwer (6 Buchstaben)",
-			strict: "Streng",
-			newGame: "Neues Spiel",
-			help: "Errate das Wort in 6 Versuchen. Grün: richtig. Gelb: kommt vor, aber an einer anderen Stelle. Grau: kommt nicht vor.",
-			strictHelp: "Streng: Jeder Versuch muss alle gefundenen Buchstaben verwenden und darf keine grauen enthalten.",
 			enter: "Eingabe",
 			back: "Löschen",
 			tooShort: "Zu wenig Buchstaben",
@@ -28,18 +19,10 @@
 			mustContain: "Das Wort muss ein {0} enthalten",
 			mustContainTimes: "Das Wort muss {1}× {0} enthalten",
 			notInWord: "{0} kommt nicht im Wort vor",
-			won: "Super! Du hast das Wort erraten.",
-			lost: "Schade! Das Wort war: ",
+			attempt: "Versuch {0}/{1}",
+			tries: "Versuche",
 		},
 		en: {
-			difficulty: "Difficulty",
-			easy: "Easy (4 letters)",
-			medium: "Medium (5 letters)",
-			hard: "Hard (6 letters)",
-			strict: "Strict",
-			newGame: "New game",
-			help: "Guess the word in 6 tries. Green: correct. Yellow: in the word, but in another spot. Gray: not in the word.",
-			strictHelp: "Strict: every guess must use all letters found so far and no gray ones.",
 			enter: "Enter",
 			back: "Delete",
 			tooShort: "Not enough letters",
@@ -49,39 +32,44 @@
 			mustContain: "The word must contain {0}",
 			mustContainTimes: "The word must contain {0} {1} times",
 			notInWord: "{0} is not in the word",
-			won: "Great! You guessed the word.",
-			lost: "Too bad! The word was: ",
+			attempt: "Try {0}/{1}",
+			tries: "Tries",
+		},
+	};
+	const RULES = {
+		de: {
+			goal: "Errate das geheime Wort in 6 Versuchen.",
+			steps: [
+				"Tippe ein Wort mit der richtigen Länge und prüfe es mit ↵.",
+				"Grün: Der Buchstabe steht an der richtigen Stelle.",
+				"Gelb: Der Buchstabe kommt vor, aber an einer anderen Stelle.",
+				"Grau: Der Buchstabe kommt im Wort nicht vor.",
+			],
+			controls: [
+				"Tippe auf die Tasten unten oder nutze deine Tastatur.",
+				"⌫ löscht den letzten Buchstaben.",
+			],
+		},
+		en: {
+			goal: "Guess the secret word in 6 tries.",
+			steps: [
+				"Type a word of the right length and check it with ↵.",
+				"Green: the letter is in the right spot.",
+				"Yellow: the letter is in the word, but in another spot.",
+				"Gray: the letter is not in the word.",
+			],
+			controls: [
+				"Tap the keys below or use your keyboard.",
+				"⌫ deletes the last letter.",
+			],
 		},
 	};
 
-	const difficultySelect = document.getElementById("difficulty");
-	const strictCheckbox = document.getElementById("strict");
 	const boardElement = document.getElementById("board");
 	const keyboardElement = document.getElementById("keyboard");
-	const messageElement = document.getElementById("message");
 
 	const dictionaries = {};
-	let settings = loadSettings();
 	let game = null;
-	let messageTimeout = null;
-
-	function loadSettings() {
-		try {
-			const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-			if (stored && stored.difficulty in DIFFICULTIES) {
-				return stored;
-			}
-		} catch {
-		}
-		return { difficulty: "medium", strict: false };
-	}
-
-	function saveSettings() {
-		try {
-			localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-		} catch {
-		}
-	}
 
 	function text(key, ...values) {
 		return values.reduce((result, value, i) => result.replace("{" + i + "}", value), STRINGS[Kopfnuss.language][key]);
@@ -145,28 +133,39 @@
 		return excluded ? text("notInWord", excluded) : null;
 	}
 
-	function newGame() {
+	function start(saved) {
 		const language = Kopfnuss.language;
-		const length = DIFFICULTIES[settings.difficulty];
-		const words = CODEWORDS[language][length];
-		game = {
-			answer: words[Math.floor(Math.random() * words.length)],
-			language,
-			length,
-			guesses: [],
-			current: "",
-			keys: {},
-			busy: false,
-			over: false,
-		};
-		loadDictionary(language, length);
-		showMessage("");
+		if (saved) {
+			if (saved.language !== language) {
+				return false;
+			}
+			game = { ...saved, current: "", busy: false, over: false };
+		} else {
+			const length = LENGTHS[frame.level];
+			const words = CODEWORDS[language][length];
+			game = {
+				answer: words[Math.floor(Math.random() * words.length)],
+				language,
+				length,
+				guesses: [],
+				keys: {},
+				current: "",
+				busy: false,
+				over: false,
+			};
+		}
+		loadDictionary(language, game.length);
 		render();
+	}
+
+	function save() {
+		frame.save({ answer: game.answer, language: game.language, length: game.length, guesses: game.guesses, keys: game.keys });
 	}
 
 	function render() {
 		renderBoard();
 		renderKeyboard();
+		frame.progress(text("attempt", Math.min(game.guesses.length + 1, MAX_GUESSES), MAX_GUESSES));
 	}
 
 	function renderBoard() {
@@ -215,15 +214,6 @@
 		}
 	}
 
-	function showMessage(message, temporary) {
-		clearTimeout(messageTimeout);
-		messageElement.textContent = message;
-		messageElement.hidden = !message;
-		if (temporary) {
-			messageTimeout = setTimeout(() => showMessage(""), 2000);
-		}
-	}
-
 	function press(key) {
 		if (game.over || game.busy) {
 			return;
@@ -243,12 +233,12 @@
 	async function submit() {
 		const word = game.current;
 		if (word.length < game.length) {
-			showMessage(text("tooShort"), true);
+			frame.message(text("tooShort"));
 			return;
 		}
-		const violation = settings.strict ? strictViolation(word) : null;
+		const violation = frame.options.strict ? strictViolation(word) : null;
 		if (violation) {
-			showMessage(violation, true);
+			frame.message(violation);
 			return;
 		}
 		const current = game;
@@ -259,7 +249,7 @@
 			return;
 		}
 		if (dictionary && !dictionary.has(word) && !CODEWORDS[game.language][game.length].includes(word)) {
-			showMessage(text("unknownWord"), true);
+			frame.message(text("unknownWord"));
 			return;
 		}
 		const result = score(word, game.answer);
@@ -270,32 +260,22 @@
 			}
 		});
 		game.current = "";
+		render();
+		const stats = [[text("tries"), game.guesses.length + "/" + MAX_GUESSES]];
 		if (word === game.answer) {
 			game.over = true;
-			showMessage(text("won"));
+			const row = [...boardElement.children].slice((game.guesses.length - 1) * game.length, game.guesses.length * game.length);
+			frame.finish({ won: true, cells: row, stats });
 		} else if (game.guesses.length === MAX_GUESSES) {
 			game.over = true;
-			showMessage(text("lost") + game.answer);
+			frame.finish({ won: false, solution: game.answer, stats });
 		} else {
-			showMessage("");
+			save();
 		}
-		render();
-	}
-
-	function renderTexts() {
-		for (const element of document.querySelectorAll("[data-text]")) {
-			element.textContent = text(element.dataset.text);
-		}
-		difficultySelect.innerHTML = "";
-		for (const id of Object.keys(DIFFICULTIES)) {
-			difficultySelect.append(new Option(text(id), id));
-		}
-		difficultySelect.value = settings.difficulty;
-		strictCheckbox.checked = Boolean(settings.strict);
 	}
 
 	document.addEventListener("keydown", (event) => {
-		if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest("select, button, input")) {
+		if (!game || event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]") || event.target.closest("select, input") || (event.key === "Enter" && event.target.closest("button"))) {
 			return;
 		}
 		const letter = event.key.toUpperCase();
@@ -311,29 +291,28 @@
 		event.preventDefault();
 	});
 
-	difficultySelect.addEventListener("change", () => {
-		settings.difficulty = difficultySelect.value;
-		saveSettings();
-		difficultySelect.blur();
-		newGame();
+	const frame = Kopfnuss.registerGame({
+		levels: {
+			easy: { de: "4 Buchstaben", en: "4 letters" },
+			medium: { de: "5 Buchstaben", en: "5 letters" },
+			hard: { de: "6 Buchstaben", en: "6 letters" },
+		},
+		options: [
+			{
+				id: "strict",
+				type: "toggle",
+				default: false,
+				label: { de: "Streng", en: "Strict" },
+				help: {
+					de: "Jeder Versuch muss alle gefundenen Buchstaben verwenden und darf keine grauen enthalten.",
+					en: "Every guess must use all letters found so far and no gray ones.",
+				},
+			},
+		],
+		rules: RULES,
+		start,
+		onLanguage() {
+			frame.restart();
+		},
 	});
-
-	strictCheckbox.addEventListener("change", () => {
-		settings.strict = strictCheckbox.checked;
-		saveSettings();
-		strictCheckbox.blur();
-	});
-
-	document.getElementById("new-game").addEventListener("click", (event) => {
-		event.currentTarget.blur();
-		newGame();
-	});
-
-	document.addEventListener("kopfnuss:language", () => {
-		renderTexts();
-		newGame();
-	});
-
-	renderTexts();
-	newGame();
 })();

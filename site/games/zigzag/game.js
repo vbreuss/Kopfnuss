@@ -1,6 +1,5 @@
 (function () {
-	const SETTINGS_KEY = "kopfnuss.zigzag.settings";
-	const DIFFICULTIES = {
+	const LEVELS = {
 		easy: { size: 5, count: 7 },
 		medium: { size: 6, count: 8 },
 		hard: { size: 7, count: 9 },
@@ -8,66 +7,63 @@
 	const SVG = "http://www.w3.org/2000/svg";
 	const STRINGS = {
 		de: {
-			difficulty: "Schwierigkeit",
-			easy: "Leicht (5×5)",
-			medium: "Mittel (6×6)",
-			hard: "Schwer (7×7)",
-			newGame: "Neues Spiel",
-			reset: "Von vorne",
-			help: "Zieh eine Linie von 1 aus durch alle Zahlen der Reihe nach und füll dabei jedes Feld. Zieh zurück oder tippe auf die Linie, um sie zu kürzen.",
-			won: "Super! Die Linie ist komplett.",
+			cells: "Felder",
+			cellsTitle: "Felder",
 		},
 		en: {
-			difficulty: "Difficulty",
-			easy: "Easy (5×5)",
-			medium: "Medium (6×6)",
-			hard: "Hard (7×7)",
-			newGame: "New game",
-			reset: "Start over",
-			help: "Draw a line from 1 through all numbers in order and fill every cell. Drag back or tap the line to shorten it.",
-			won: "Great! The line is complete.",
+			cells: "cells",
+			cellsTitle: "Cells",
+		},
+	};
+	const RULES = {
+		de: {
+			goal: "Zieh eine einzige Linie, die alle Felder füllt und die Zahlen der Reihe nach verbindet.",
+			steps: [
+				"Die Linie beginnt bei der 1 und endet bei der höchsten Zahl.",
+				"Sie läuft waagrecht oder senkrecht von Feld zu Feld, nie schräg.",
+				"Jedes Feld wird genau einmal benutzt.",
+			],
+			controls: [
+				"Zieh die Linie mit dem Finger oder der Maus.",
+				"Zieh zurück oder tippe auf die Linie, um sie zu kürzen.",
+			],
+		},
+		en: {
+			goal: "Draw one line that fills every cell and connects the numbers in order.",
+			steps: [
+				"The line starts at 1 and ends at the highest number.",
+				"It moves across or down from cell to cell, never diagonally.",
+				"Every cell is used exactly once.",
+			],
+			controls: [
+				"Draw the line with your finger or the mouse.",
+				"Drag back or tap the line to shorten it.",
+			],
 		},
 	};
 
-	const difficultySelect = document.getElementById("difficulty");
 	const boardElement = document.getElementById("board");
-	const statusElement = document.getElementById("status");
-	const resetButton = document.getElementById("reset");
 
-	let settings = loadSettings();
 	let puzzle = null;
 	let path = [];
 	let solved = false;
 	let cellElements = [];
 	let line = null;
 	let drawing = false;
-
-	function loadSettings() {
-		try {
-			const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-			if (stored && stored.difficulty in DIFFICULTIES) {
-				return stored;
-			}
-		} catch {
-		}
-		return { difficulty: "easy" };
-	}
-
-	function saveSettings() {
-		try {
-			localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-		} catch {
-		}
-	}
+	let pathBefore = null;
 
 	function text(key) {
 		return STRINGS[Kopfnuss.language][key];
 	}
 
-	function newGame() {
-		const { size, count } = DIFFICULTIES[settings.difficulty];
-		puzzle = generateZigzag(size, count);
-		path = [];
+	function start(saved) {
+		if (saved) {
+			({ puzzle, path } = saved);
+		} else {
+			const { size, count } = LEVELS[frame.level];
+			puzzle = generateZigzag(size, count);
+			path = [];
+		}
 		solved = false;
 		renderBoard();
 		update();
@@ -106,10 +102,11 @@
 		line.setAttribute("points", path.map((index) => (index % size + 0.5) + "," + (Math.floor(index / size) + 0.5)).join(" "));
 		const wasSolved = solved;
 		solved = path.length === size * size;
-		statusElement.hidden = !solved;
-		resetButton.disabled = solved || path.length === 0;
+		frame.progress(path.length + " / " + size * size + " " + text("cells"));
+		frame.tool("reset", !solved && path.length > 0);
 		if (solved && !wasSolved) {
-			statusElement.scrollIntoView({ block: "nearest", behavior: "smooth" });
+			drawing = false;
+			frame.finish({ won: true, cells: path.map((index) => cellElements[index]), stats: [[text("cellsTitle"), size * size]] });
 		}
 	}
 
@@ -155,11 +152,22 @@
 		return cell && boardElement.contains(cell) ? Number(cell.dataset.index) : null;
 	}
 
+	function endDrawing() {
+		if (!drawing) {
+			return;
+		}
+		drawing = false;
+		if (path.length !== pathBefore.length || path.some((index, i) => index !== pathBefore[i])) {
+			frame.save({ puzzle, path });
+		}
+	}
+
 	boardElement.addEventListener("pointerdown", (event) => {
 		const index = cellAt(event.clientX, event.clientY);
 		if (index === null || solved) {
 			return;
 		}
+		pathBefore = [...path];
 		if (path.length === 0) {
 			if (puzzle.checkpoints[index] !== 1) {
 				return;
@@ -187,35 +195,23 @@
 		}
 	});
 
-	boardElement.addEventListener("pointerup", () => drawing = false);
-	boardElement.addEventListener("pointercancel", () => drawing = false);
+	boardElement.addEventListener("pointerup", endDrawing);
+	boardElement.addEventListener("pointercancel", endDrawing);
 
-	resetButton.addEventListener("click", () => {
-		path = [];
-		update();
+	const frame = Kopfnuss.registerGame({
+		levels: {
+			easy: { de: "5×5", en: "5×5" },
+			medium: { de: "6×6", en: "6×6" },
+			hard: { de: "7×7", en: "7×7" },
+		},
+		tools: ["reset"],
+		rules: RULES,
+		start,
+		onTool() {
+			path = [];
+			frame.save({ puzzle, path });
+			update();
+		},
+		onLanguage: update,
 	});
-
-	difficultySelect.addEventListener("change", () => {
-		settings.difficulty = difficultySelect.value;
-		saveSettings();
-		newGame();
-	});
-
-	document.getElementById("new-game").addEventListener("click", newGame);
-
-	function renderTexts() {
-		for (const element of document.querySelectorAll("[data-text]")) {
-			element.textContent = text(element.dataset.text);
-		}
-		difficultySelect.innerHTML = "";
-		for (const id of Object.keys(DIFFICULTIES)) {
-			difficultySelect.append(new Option(text(id), id));
-		}
-		difficultySelect.value = settings.difficulty;
-	}
-
-	document.addEventListener("kopfnuss:language", renderTexts);
-
-	renderTexts();
-	newGame();
 })();

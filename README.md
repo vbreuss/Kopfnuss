@@ -19,9 +19,7 @@ Open `site/index.html` in a browser. The word check in Codeword and offline play
 
 ## Adding a game
 
-1. Add an entry to `site/js/games.js`.
-2. Create `site/games/<id>/index.html`, based on an existing game page. Texts used only by the game live in its own folder.
-3. Add the new files to `FILES` in `site/sw.js`, so they are available offline.
+Every game runs inside the shared game frame, so rules, difficulty, new game, saving and the end look the same everywhere. See [AGENTS.md](AGENTS.md) for the steps and [Docs/agents/game-frame.md](Docs/agents/game-frame.md) for the design rules and the frame API.
 
 ## Word lists
 

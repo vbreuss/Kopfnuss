@@ -1,9 +1,8 @@
 (function () {
-	const SETTINGS_KEY = "kopfnuss.letter-soup.settings";
 	const STRAIGHT = [[0, 1], [1, 0]];
 	const DIAGONAL = [[1, 1], [-1, 1]];
 	const BACKWARDS = [[0, -1], [-1, 0], [-1, -1], [1, -1]];
-	const DIFFICULTIES = {
+	const LEVELS = {
 		easy: { size: 10, count: 8, directions: STRAIGHT },
 		medium: { size: 12, count: 10, directions: [...STRAIGHT, ...DIAGONAL] },
 		hard: { size: 14, count: 12, directions: [...STRAIGHT, ...DIAGONAL, ...BACKWARDS] },
@@ -15,63 +14,51 @@
 	const COLORS = ["#f6c453", "#8fd18a", "#7cc4f0", "#f19ab6", "#c3a4f2", "#f4a46b"];
 	const STRINGS = {
 		de: {
-			theme: "Thema",
 			random: "Zufall",
-			difficulty: "Schwierigkeit",
-			easy: "Leicht",
-			medium: "Mittel",
-			hard: "Schwer",
-			newGame: "Neues Spiel",
-			help: "Zieh über ein Wort oder tippe den ersten und den letzten Buchstaben an.",
-			found: "gefunden",
-			solved: "Super! Du hast alle Wörter gefunden.",
+			words: "Wörter",
+			wordsTitle: "Wörter",
 		},
 		en: {
-			theme: "Theme",
 			random: "Random",
-			difficulty: "Difficulty",
-			easy: "Easy",
-			medium: "Medium",
-			hard: "Hard",
-			newGame: "New game",
-			help: "Drag across a word or tap its first and last letter.",
-			found: "found",
-			solved: "Great! You found all the words.",
+			words: "words",
+			wordsTitle: "Words",
+		},
+	};
+	const RULES = {
+		de: {
+			goal: "Finde alle Wörter aus der Liste im Buchstabengitter.",
+			steps: [
+				"Die Wörter stehen in geraden Linien im Gitter.",
+				"Je nach Schwierigkeit waagrecht und senkrecht, auch schräg oder sogar rückwärts.",
+				"Gefundene Wörter werden in der Liste durchgestrichen.",
+			],
+			controls: [
+				"Zieh mit dem Finger oder der Maus über ein Wort.",
+				"Oder tippe zuerst den ersten und dann den letzten Buchstaben an.",
+			],
+		},
+		en: {
+			goal: "Find all the words from the list in the letter grid.",
+			steps: [
+				"The words run in straight lines through the grid.",
+				"Depending on the difficulty across and down, also diagonal or even backwards.",
+				"Found words are crossed out in the list.",
+			],
+			controls: [
+				"Drag your finger or the mouse across a word.",
+				"Or tap its first and then its last letter.",
+			],
 		},
 	};
 
-	const themeSelect = document.getElementById("theme");
-	const difficultySelect = document.getElementById("difficulty");
 	const gridElement = document.getElementById("grid");
 	const wordListElement = document.getElementById("word-list");
-	const progressElement = document.getElementById("progress");
-	const statusElement = document.getElementById("status");
 
-	let settings = loadSettings();
 	let game = null;
 	let cellElements = [];
 	let dragStart = null;
 	let dragEnd = null;
 	let tapStart = null;
-
-	function loadSettings() {
-		const defaults = { theme: "random", difficulty: "easy" };
-		try {
-			const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-			if (stored && stored.difficulty in DIFFICULTIES) {
-				return { ...defaults, ...stored };
-			}
-		} catch {
-		}
-		return defaults;
-	}
-
-	function saveSettings() {
-		try {
-			localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-		} catch {
-		}
-	}
 
 	function text(key) {
 		return STRINGS[Kopfnuss.language][key];
@@ -142,15 +129,27 @@
 		return best;
 	}
 
-	function newGame() {
-		const themes = WORDS[Kopfnuss.language];
-		const themeIds = Object.keys(themes);
-		const themeId = settings.theme in themes ? settings.theme : themeIds[randomInt(themeIds.length)];
-		game = generate(themes[themeId].words, DIFFICULTIES[settings.difficulty], FILLER[Kopfnuss.language]);
+	function start(saved) {
+		const language = Kopfnuss.language;
+		const themes = WORDS[language];
+		if (saved) {
+			if (saved.language !== language) {
+				return false;
+			}
+			game = saved.game;
+		} else {
+			const themeIds = Object.keys(themes);
+			const theme = frame.options.theme in themes ? frame.options.theme : themeIds[randomInt(themeIds.length)];
+			game = { ...generate(themes[theme].words, LEVELS[frame.level], FILLER[language]), theme };
+		}
 		dragStart = null;
 		tapStart = null;
 		renderGrid();
 		renderWords();
+	}
+
+	function solved() {
+		return game.words.every((word) => word.found);
 	}
 
 	function renderGrid() {
@@ -164,6 +163,16 @@
 			gridElement.append(cell);
 			return cell;
 		});
+		for (const word of game.words.filter((w) => w.found)) {
+			markFound(word);
+		}
+	}
+
+	function markFound(word) {
+		for (const index of word.cells) {
+			cellElements[index].classList.add("found");
+			cellElements[index].style.setProperty("--found-color", word.color);
+		}
 	}
 
 	function renderWords() {
@@ -178,26 +187,7 @@
 			wordListElement.append(item);
 		}
 		const foundCount = game.words.filter((w) => w.found).length;
-		progressElement.textContent = foundCount + " / " + game.words.length + " " + text("found");
-		statusElement.hidden = foundCount < game.words.length;
-	}
-
-	function renderTexts() {
-		for (const element of document.querySelectorAll("[data-text]")) {
-			element.textContent = text(element.dataset.text);
-		}
-		themeSelect.innerHTML = "";
-		const themes = WORDS[Kopfnuss.language];
-		themeSelect.append(new Option(text("random"), "random"));
-		for (const id of Object.keys(themes)) {
-			themeSelect.append(new Option(themes[id].name, id));
-		}
-		themeSelect.value = settings.theme in themes ? settings.theme : "random";
-		difficultySelect.innerHTML = "";
-		for (const id of Object.keys(DIFFICULTIES)) {
-			difficultySelect.append(new Option(text(id), id));
-		}
-		difficultySelect.value = settings.difficulty;
+		frame.progress(WORDS[Kopfnuss.language][game.theme].name + " · " + foundCount + " / " + game.words.length + " " + text("words"));
 	}
 
 	function cellAt(x, y) {
@@ -245,16 +235,19 @@
 		}
 		word.found = true;
 		word.color = COLORS[game.words.filter((w) => w.found).length % COLORS.length];
-		for (const index of cells) {
-			cellElements[index].classList.add("found");
-			cellElements[index].style.setProperty("--found-color", word.color);
-		}
+		markFound(word);
 		renderWords();
+		if (solved()) {
+			frame.finish({ won: true, cells: cellElements, columns: game.size, stats: [[text("wordsTitle"), game.words.length]] });
+			return;
+		}
+		frame.pulse(word.cells.map((index) => cellElements[index]));
+		frame.save({ language: Kopfnuss.language, game });
 	}
 
 	gridElement.addEventListener("pointerdown", (event) => {
 		const cell = cellAt(event.clientX, event.clientY);
-		if (cell === null) {
+		if (cell === null || solved()) {
 			return;
 		}
 		event.preventDefault();
@@ -299,25 +292,28 @@
 		showSelection([]);
 	});
 
-	themeSelect.addEventListener("change", () => {
-		settings.theme = themeSelect.value;
-		saveSettings();
-		newGame();
+	const frame = Kopfnuss.registerGame({
+		levels: {
+			easy: { de: "10×10, waagrecht und senkrecht", en: "10×10, across and down" },
+			medium: { de: "12×12, auch schräg", en: "12×12, also diagonal" },
+			hard: { de: "14×14, auch rückwärts", en: "14×14, also backwards" },
+		},
+		options: [
+			{
+				id: "theme",
+				type: "select",
+				default: "random",
+				label: { de: "Thema", en: "Theme" },
+				choices: () => [
+					{ value: "random", label: text("random") },
+					...Object.entries(WORDS[Kopfnuss.language]).map(([id, theme]) => ({ value: id, label: theme.name })),
+				],
+			},
+		],
+		rules: RULES,
+		start,
+		onLanguage() {
+			frame.restart();
+		},
 	});
-
-	difficultySelect.addEventListener("change", () => {
-		settings.difficulty = difficultySelect.value;
-		saveSettings();
-		newGame();
-	});
-
-	document.getElementById("new-game").addEventListener("click", newGame);
-
-	document.addEventListener("kopfnuss:language", () => {
-		renderTexts();
-		newGame();
-	});
-
-	renderTexts();
-	newGame();
 })();

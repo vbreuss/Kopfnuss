@@ -1,82 +1,81 @@
 (function () {
-	const SETTINGS_KEY = "kopfnuss.kingdoms.settings";
-	const DIFFICULTIES = { easy: 6, medium: 8, hard: 9 };
+	const LEVELS = { easy: 6, medium: 8, hard: 9 };
 	const COLORS = ["#f28b82", "#fcc96b", "#fff475", "#ccff90", "#8fd9a8", "#9be7e4", "#aecbfa", "#d7aefb", "#fdcfe8"];
 	const EMPTY = 0;
 	const MARK = 1;
 	const CROWN = 2;
 	const STRINGS = {
 		de: {
-			difficulty: "Schwierigkeit",
-			easy: "Leicht (6×6)",
-			medium: "Mittel (8×8)",
-			hard: "Schwer (9×9)",
-			newGame: "Neues Spiel",
-			undo: "Rückgängig",
-			reset: "Von vorne",
-			help: "Setze eine Krone in jede Zeile, jede Spalte und jedes Königreich (Farbe). Kronen dürfen sich nicht berühren, auch nicht schräg. Tippe einmal für ein ×, zweimal für eine Krone. Zieh über Felder, um mehrere × zu setzen oder zu löschen.",
-			won: "Super! Jedes Königreich hat seine Krone.",
+			crowns: "Kronen",
+			crownsTitle: "Kronen",
 		},
 		en: {
-			difficulty: "Difficulty",
-			easy: "Easy (6×6)",
-			medium: "Medium (8×8)",
-			hard: "Hard (9×9)",
-			newGame: "New game",
-			undo: "Undo",
-			reset: "Start over",
-			help: "Place one crown in every row, every column and every kingdom (color). Crowns must not touch, not even diagonally. Tap once for an ×, twice for a crown. Drag across cells to set or clear several × at once.",
-			won: "Great! Every kingdom has its crown.",
+			crowns: "crowns",
+			crownsTitle: "Crowns",
+		},
+	};
+	const RULES = {
+		de: {
+			goal: "Setze genau eine Krone in jede Zeile, jede Spalte und jedes Königreich.",
+			steps: [
+				"Ein Königreich ist ein Bereich mit derselben Farbe.",
+				"Kronen dürfen sich nicht berühren, auch nicht schräg.",
+				"Mit × merkst du dir Felder, auf denen keine Krone stehen kann.",
+				"Kronen, die sich im Weg stehen, werden rot umrandet.",
+			],
+			controls: [
+				"Tippe einmal für ein ×, zweimal für eine Krone und ein drittes Mal zum Löschen.",
+				"Zieh über Felder, um mehrere × zu setzen oder zu löschen.",
+			],
+		},
+		en: {
+			goal: "Place exactly one crown in every row, every column and every kingdom.",
+			steps: [
+				"A kingdom is an area of one color.",
+				"Crowns must not touch, not even diagonally.",
+				"Use × to remember cells where no crown can go.",
+				"Crowns that get in each other's way get a red border.",
+			],
+			controls: [
+				"Tap once for an ×, twice for a crown and a third time to clear.",
+				"Drag across cells to set or clear several × at once.",
+			],
 		},
 	};
 
-	const difficultySelect = document.getElementById("difficulty");
 	const gridElement = document.getElementById("grid");
-	const statusElement = document.getElementById("status");
-	const undoButton = document.getElementById("undo");
-	const resetButton = document.getElementById("reset");
 
-	let settings = loadSettings();
 	let puzzle = null;
+	let colors = [];
 	let cells = [];
 	let history = [];
 	let solved = false;
 	let cellElements = [];
 	let gesture = null;
 
-	function loadSettings() {
-		try {
-			const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-			if (stored && stored.difficulty in DIFFICULTIES) {
-				return stored;
-			}
-		} catch {
-		}
-		return { difficulty: "easy" };
-	}
-
-	function saveSettings() {
-		try {
-			localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-		} catch {
-		}
-	}
-
 	function text(key) {
 		return STRINGS[Kopfnuss.language][key];
 	}
 
-	function newGame() {
-		puzzle = generateKingdoms(DIFFICULTIES[settings.difficulty]);
-		const colors = shuffled(COLORS);
-		cells = new Array(puzzle.size * puzzle.size).fill(EMPTY);
-		history = [];
+	function start(saved) {
+		if (saved) {
+			({ puzzle, colors, cells, history } = saved);
+		} else {
+			puzzle = generateKingdoms(LEVELS[frame.level]);
+			colors = shuffled(COLORS);
+			cells = new Array(puzzle.size * puzzle.size).fill(EMPTY);
+			history = [];
+		}
 		solved = false;
-		renderGrid(colors);
+		renderGrid();
 		update();
 	}
 
-	function renderGrid(colors) {
+	function save() {
+		frame.save({ puzzle, colors, cells, history });
+	}
+
+	function renderGrid() {
 		const { size, regions } = puzzle;
 		gridElement.style.setProperty("--size", size);
 		gridElement.innerHTML = "";
@@ -133,12 +132,12 @@
 		});
 		const wasSolved = solved;
 		solved = count === puzzle.size && conflicting.size === 0;
-		statusElement.hidden = !solved;
+		frame.progress(count + " / " + puzzle.size + " " + text("crowns"));
+		frame.tool("undo", !solved && history.length > 0);
+		frame.tool("reset", !solved && cells.some((state) => state !== EMPTY));
 		if (solved && !wasSolved) {
-			statusElement.scrollIntoView({ block: "nearest", behavior: "smooth" });
+			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[text("crownsTitle"), puzzle.size]] });
 		}
-		undoButton.disabled = solved || history.length === 0;
-		resetButton.disabled = solved || cells.every((state) => state === EMPTY);
 	}
 
 	function cellAt(x, y) {
@@ -203,6 +202,7 @@
 		}
 		if (cells.some((state, index) => state !== gesture.before[index])) {
 			history.push(gesture.before);
+			save();
 		}
 		gesture = null;
 		update();
@@ -216,38 +216,25 @@
 		}
 	});
 
-	undoButton.addEventListener("click", () => {
-		cells = history.pop();
-		update();
+	const frame = Kopfnuss.registerGame({
+		levels: {
+			easy: { de: "6×6", en: "6×6" },
+			medium: { de: "8×8", en: "8×8" },
+			hard: { de: "9×9", en: "9×9" },
+		},
+		tools: ["undo", "reset"],
+		rules: RULES,
+		start,
+		onTool(name) {
+			if (name === "undo") {
+				cells = history.pop();
+			} else {
+				history.push(cells);
+				cells = new Array(cells.length).fill(EMPTY);
+			}
+			save();
+			update();
+		},
+		onLanguage: update,
 	});
-
-	resetButton.addEventListener("click", () => {
-		history.push(cells);
-		cells = new Array(cells.length).fill(EMPTY);
-		update();
-	});
-
-	difficultySelect.addEventListener("change", () => {
-		settings.difficulty = difficultySelect.value;
-		saveSettings();
-		newGame();
-	});
-
-	document.getElementById("new-game").addEventListener("click", newGame);
-
-	function renderTexts() {
-		for (const element of document.querySelectorAll("[data-text]")) {
-			element.textContent = text(element.dataset.text);
-		}
-		difficultySelect.innerHTML = "";
-		for (const id of Object.keys(DIFFICULTIES)) {
-			difficultySelect.append(new Option(text(id), id));
-		}
-		difficultySelect.value = settings.difficulty;
-	}
-
-	document.addEventListener("kopfnuss:language", renderTexts);
-
-	renderTexts();
-	newGame();
 })();
