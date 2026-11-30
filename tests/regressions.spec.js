@@ -521,6 +521,20 @@ test("start page: word previews switch to English words", async ({ page }) => {
 	await expect(preview("word-grid")).toHaveText("FTIGERSHAT");
 });
 
+test("start page: the last level shows as many walnuts as the game has levels", async ({ page }) => {
+	const storage = {};
+	for (const game of PLAYABLE) {
+		storage[`kopfnuss.${game.id}.settings`] = settings("hard");
+		storage[`kopfnuss.${game.id}.stats`] = { played: 1 };
+	}
+	await open(page, "/index.html", "de", storage);
+	for (const game of PLAYABLE) {
+		const nuts = page.locator(`a.game-tile[href="games/${game.id}/index.html"] .level-icon svg`);
+		await expect(nuts, `${game.id} has ${levelsOf(game).length} levels`).toHaveCount(levelsOf(game).length);
+		await expect(nuts.locator("xpath=self::*[contains(@class, 'on')]")).toHaveCount(3);
+	}
+});
+
 test("fruit-math: the message doesn't cover the equations or the answers", async ({ page }) => {
 	await open(page, "/games/fruit-math/index.html", "de", { "kopfnuss.fruit-math.settings": settings("easy") });
 	await page.getByRole("button", { name: "Prüfen", exact: true }).click();

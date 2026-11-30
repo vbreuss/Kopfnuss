@@ -500,7 +500,7 @@
 		head.append(gameIcon(game), el("span", "game-name", local(game.name)));
 		const played = stats.played || stats.lastPlayed || running;
 		if (!soon && played && LEVELS.includes(settings.difficulty)) {
-			const level = levelIcon(settings.difficulty, Math.max(3, LEVELS.indexOf(settings.difficulty) + 1));
+			const level = levelIcon(settings.difficulty, game.levels || 3);
 			level.setAttribute("role", "img");
 			level.setAttribute("aria-label", t("last", t(settings.difficulty)));
 			level.title = t("last", t(settings.difficulty));
