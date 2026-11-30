@@ -1,7 +1,8 @@
-const CACHE = "kopfnuss-v23";
+const CACHE = "kopfnuss-v24";
 const FILES = [
 	"./",
 	"index.html",
+	"impressum.html",
 	"favicon.svg",
 	"manifest.webmanifest",
 	"icon-192.png",
