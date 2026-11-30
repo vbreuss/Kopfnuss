@@ -108,6 +108,20 @@ test.describe("pointer and timing", () => {
 		await page.mouse.up();
 	});
 
+	test("fire-and-ice: a right click puts ice and clears it again", async ({ page }) => {
+		await open(page, "/games/fire-and-ice/index.html", "de", { "kopfnuss.fire-and-ice.settings": settings("easy") });
+		const cell = page.locator("[data-zone=board] .cell:not(.given)").first();
+
+		await cell.click({ button: "right" });
+		await expect(cell.locator("svg.ice"), "a right click must put ice").toHaveCount(1);
+
+		await cell.click({ button: "right" });
+		await expect(cell.locator("svg"), "a second right click must clear the ice").toHaveCount(0);
+
+		await cell.click();
+		await expect(cell.locator("svg.fire"), "a left click must still put fire").toHaveCount(1);
+	});
+
 	test("island-hopper: hinted islands pulse in place", async ({ page }) => {
 		await open(page, "/games/island-hopper/index.html", "de", { "kopfnuss.island-hopper.settings": settings("easy") });
 		await expect(page.locator(".island").first()).toBeVisible();

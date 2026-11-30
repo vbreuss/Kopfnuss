@@ -1,0 +1,85 @@
+.board {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(var(--size), 1fr);
+	gap: 2px;
+	width: min(100%, 600px, max(260px, calc(100svh - 300px)));
+	container-type: inline-size;
+	border: 2px solid var(--border);
+	border-radius: 8px;
+	overflow: hidden;
+	background: var(--border);
+	box-shadow: var(--shadow);
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: manipulation;
+}
+
+.cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	background: var(--surface);
+	cursor: pointer;
+}
+
+.cell.given {
+	background: color-mix(in srgb, var(--text) 8%, var(--surface));
+	cursor: default;
+}
+
+.cell.conflict {
+	box-shadow: inset 0 0 0 3px var(--bad);
+}
+
+.cell svg {
+	width: 68%;
+	height: 68%;
+}
+
+.fire .outer {
+	fill: var(--red);
+}
+
+.fire .inner {
+	fill: var(--orange);
+}
+
+.ice path {
+	fill: none;
+	stroke: var(--cyan);
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.sign {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: calc(100cqw / var(--size) * 0.44);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--surface);
+	box-shadow: 0 0 0 2px var(--border);
+	color: var(--text);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+}
+
+.sign svg {
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+}
+
+.sign.conflict {
+	background: var(--bad);
+	box-shadow: none;
+	color: var(--on-color);
+}

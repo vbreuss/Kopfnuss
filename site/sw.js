@@ -1,4 +1,4 @@
-const CACHE = "kopfnuss-v18";
+const CACHE = "kopfnuss-v19";
 const FILES = [
 	"./",
 	"index.html",
@@ -77,6 +77,10 @@ const FILES = [
 	"games/fruit-math/style.css",
 	"games/fruit-math/generator.js",
 	"games/fruit-math/game.js",
+	"games/fire-and-ice/index.html",
+	"games/fire-and-ice/style.css",
+	"games/fire-and-ice/generator.js",
+	"games/fire-and-ice/game.js",
 ];
 
 self.addEventListener("install", (event) => {
