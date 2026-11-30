@@ -94,6 +94,14 @@ The returned `frame`:
 | `frame.hint(cells, text, reasons)` | Rings the elements a hint changed and shows the optional explanation, both until the next move. The optional `reasons` (the elements the explanation refers to, like a clue or a row) pulse, and the tip shows at the top edge. |
 | `frame.finish({ won, cells, columns, stats, solution })` | Ends the game. `cells` are the elements for the wave, in row-major order with `columns` for a diagonal wave, or in play order without. `stats` is a list of `[label, value]` shown between time and streak. `solution` is shown on a loss. |
 | `frame.restart()` | Starts a new game without asking. |
+| `frame.linked` | While a game starts from a share link: the key the sender's game passed to `frame.share`, otherwise null. |
+| `frame.share(key)` | Puts what the game picked into its share link: a picture id, a word, anything that doesn't follow from the seed alone (letters, digits, `-`, `.`, umlauts). The link scrambles it, so it doesn't give the solution away. |
+
+## Share links
+
+The ⤴ button shares the running game as a link and a QR code; after a won game the player can add their time, which the friend sees as the time to beat. A link holds the level, the language of word games, the options that aren't live, a seed and the game's key (see `js/share.js`).
+
+While `start(null)` runs, `Math.random` gives the numbers of the game's seed, so a game that makes its puzzle from `Math.random` inside `start` needs nothing else. A game that picks from what the player hasn't seen yet (pictures, words) uses `frame.linked` when it is set, and calls `frame.share(key)` with what it picked before it generates anything: the call also restarts the seeded numbers, so the puzzle doesn't depend on how the key was picked. Generators that stop after a time budget must put the steps they made into the key too (Perlenschnur does). `tests/share.spec.js` checks for every game and level that a link gives the same board.
 
 ## Storage
 
@@ -106,7 +114,7 @@ All keys live in `localStorage` and stay on the device.
 | `kopfnuss.sound` | `on` or `off` (default) |
 | `kopfnuss.streak` | `{ last, days }`: days in a row with at least one won game |
 | `kopfnuss.<id>.settings` | `{ difficulty, <options>, seenRules }` |
-| `kopfnuss.<id>.game` | The running game: `{ level, options, elapsed, hints, savedAt, state }` |
+| `kopfnuss.<id>.game` | The running game: `{ level, options, elapsed, hints, savedAt, seed, key, target, state }`, where `target` is the time to beat from a share link |
 | `kopfnuss.<id>.stats` | `{ played, won, lastWon, lastPlayed, best: { <level>: seconds } }` |
 
 The start page reads these keys for the "Weiterspielen" card (the most recently saved game), the tile badges (Neu, Läuft, Heute gelöst, Bald) and the order of the tiles. Each category is a row that scrolls sideways, with arrow buttons on devices with a mouse; within a row the most recently played game comes first, then the games not played yet in the order of `games.js`, and games marked `soon` last.

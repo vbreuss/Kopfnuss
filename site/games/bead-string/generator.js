@@ -234,14 +234,17 @@ function chainMoves(size, colors, chains, maxLength) {
 	return moves;
 }
 
-function generateChains(size, colors, maxLength, budget) {
+/** Improves the strings until the time budget runs out. Passing the steps a call returned makes the same strings again, however fast the device is. */
+function generateChains(size, colors, maxLength, budget, steps = null) {
 	const start = Date.now();
+	const done = [0, 0];
 	const background = colors.flatMap((color, index) => color ? [] : [index]);
 	const walls = new Set(background);
 	let chains = colors.flatMap((color, index) => color ? [[index]] : []);
 	let score = chainScore(chains);
 	let stale = 0;
-	while (stale < 100 && Date.now() < start + budget * 0.7) {
+	while (stale < 100 && (steps ? done[0] < steps[0] : Date.now() < start + budget * 0.7)) {
+		done[0]++;
 		const moves = chainMoves(size, colors, chains, maxLength);
 		if (moves.length === 0) {
 			break;
@@ -259,13 +262,14 @@ function generateChains(size, colors, maxLength, budget) {
 		}
 	}
 	for (const cell of background.sort(() => Math.random() - 0.5)) {
-		if (Date.now() > start + budget) {
+		if (steps ? done[1] >= steps[1] : Date.now() > start + budget) {
 			break;
 		}
+		done[1]++;
 		walls.delete(cell);
 		if (!chainUnique(size, chains, colors, walls)) {
 			walls.add(cell);
 		}
 	}
-	return { chains, clues: chainClues(chains, colors), walls: [...walls] };
+	return { chains, clues: chainClues(chains, colors), walls: [...walls], steps: done };
 }

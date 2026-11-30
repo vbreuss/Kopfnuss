@@ -149,8 +149,9 @@
 		} else {
 			const length = LENGTHS[frame.level];
 			const words = CODEWORDS[language][length];
+			const linked = frame.linked;
 			game = {
-				answer: words[Math.floor(Math.random() * words.length)],
+				answer: /^[A-ZÄÖÜ]+$/.test(linked) && linked.length === length ? linked : words[Math.floor(Math.random() * words.length)],
 				language,
 				length,
 				guesses: [],
@@ -161,6 +162,7 @@
 				over: false,
 			};
 		}
+		frame.share(game.answer);
 		loadDictionary(language, game.length);
 		render();
 	}

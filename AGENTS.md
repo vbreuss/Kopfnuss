@@ -7,6 +7,7 @@ Kopfnuss is an ad-free puzzle site for kids aged 10 and up, in German and Englis
 - `site/index.html`: the start page, rendered by `site/js/app.js`.
 - `site/js/games.js`: the list of games (`GAMES`), with id, category, color, icon, name and description.
 - `site/js/app.js`: the shared game frame, the start page, translations of shared texts, theme, language, saving and the streak.
+- `site/js/share.js`: share links (seed, scrambled key and time) and the seeded `Math.random`. `site/js/qr.js`: the QR code in the share dialog.
 - `site/css/style.css`: colors, the frame and the start page. Every color is a token on `:root`.
 - `site/games/<id>/`: one folder per game with `index.html`, `game.js`, `style.css` and its own data (word lists, generators).
 - `site/sw.js`: the service worker that caches every file for offline play.

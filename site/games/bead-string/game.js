@@ -96,9 +96,19 @@
 	}
 
 	function newPuzzle() {
-		const pool = unseenPictures(PICTURES[frame.level].filter((p) => singlePixels(p) <= 1));
-		picture = pool[Math.floor(Math.random() * pool.length)];
-		({ clues, chains: solution, walls } = generateChains(picture.rows.length, colorsOf(picture), MAX_LENGTHS[frame.level], 1000));
+		const fitting = PICTURES[frame.level].filter((p) => singlePixels(p) <= 1);
+		const [id, ...steps] = (frame.linked || "").split(".");
+		const linked = fitting.find((p) => p.id === id);
+		if (linked) {
+			picture = linked;
+		} else {
+			const pool = unseenPictures(fitting);
+			picture = pool[Math.floor(Math.random() * pool.length)];
+		}
+		frame.share(picture.id);
+		const generated = generateChains(picture.rows.length, colorsOf(picture), MAX_LENGTHS[frame.level], 1000, linked && steps.length === 2 ? steps.map((step) => parseInt(step, 36)) : null);
+		({ clues, chains: solution, walls } = generated);
+		frame.share([picture.id, ...generated.steps.map((step) => step.toString(36))].join("."));
 	}
 
 	function start(saved) {

@@ -17,6 +17,7 @@
 		rules: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.3v.2"/>',
 		settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 		newGame: '<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5V9h-5.5"/>',
+		share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
 	};
 	const WALNUT = '<path d="M8 1.5C11.6 1.5 13.5 4.6 13.5 8.3C13.5 12 11.3 14.5 8 14.5C4.7 14.5 2.5 12 2.5 8.3C2.5 4.6 4.4 1.5 8 1.5Z"/><path class="seam" d="M8 3.5V12.5"/>';
 	const RAYS = Array.from({ length: 12 }, (_, i) => {
@@ -87,6 +88,15 @@
 			nextGame: "Gilt ab dem nächsten Spiel.",
 			confirm: "Laufendes Spiel aufgeben?",
 			keepPlaying: "Weiterspielen",
+			share: "Teilen",
+			shareTitle: "Spiel teilen",
+			shareText: "Wer den Link öffnet oder den Code scannt, bekommt genau dieses Spiel.",
+			shareTime: "Meine Zeit mitschicken ({0})",
+			copyLink: "Link kopieren",
+			copied: "Kopiert!",
+			beatTime: "Schaffst du es schneller als {0}?",
+			toBeat: "zu schlagen",
+			linkChanged: "Dieses Spiel gibt es nicht mehr. Hier ist ein neues.",
 			cheers: ["Geknackt!", "Stark!", "Nussknacker!", "Kopfnuss geknackt!"],
 			lost: "Fast! Nochmal?",
 			solution: "Die Lösung war",
@@ -148,6 +158,15 @@
 			nextGame: "Applies from the next game on.",
 			confirm: "Give up the current game?",
 			keepPlaying: "Keep playing",
+			share: "Share",
+			shareTitle: "Share this game",
+			shareText: "Whoever opens the link or scans the code gets exactly this game.",
+			shareTime: "Include my time ({0})",
+			copyLink: "Copy link",
+			copied: "Copied!",
+			beatTime: "Can you beat {0}?",
+			toBeat: "to beat",
+			linkChanged: "This game no longer exists. Here is a new one.",
 			cheers: ["Cracked it!", "Awesome!", "Nutcracker!", "Kopfnuss cracked!"],
 			lost: "So close! Again?",
 			solution: "The solution was",
@@ -531,6 +550,7 @@
 		const rulesDialog = el("dialog");
 		const settingsDialog = el("dialog");
 		const endDialog = el("dialog", "end-card");
+		const shareDialog = el("dialog", "share");
 		const levelHint = el("span", "level-hint");
 		levelHint.setAttribute("aria-live", "polite");
 		const toolButtons = {};
@@ -544,6 +564,9 @@
 		let pendingLevel = null;
 		let endTimeouts = [];
 		let hinted = [];
+		let linkKey = null;
+		let generating = false;
+		let pendingLink = null;
 
 		setGameColor(document.body, gameInfo);
 		document.body.prepend(bar);
@@ -559,7 +582,7 @@
 		document.body.append(toast, tip);
 		play.addEventListener("pointerdown", () => hideBanner(toast), { capture: true });
 		play.classList.toggle("with-side", Boolean(play.querySelector("[data-zone=side]")));
-		document.body.append(rulesDialog, settingsDialog, endDialog);
+		document.body.append(rulesDialog, settingsDialog, shareDialog, endDialog);
 
 		function loadSettings() {
 			const result = { difficulty: "easy" };
@@ -606,10 +629,10 @@
 			timerElement.textContent = formatTime(elapsed());
 		}
 
-		function begin(saved) {
+		function begin(saved, link = null) {
 			current = saved
-				? { level: saved.level, options: saved.options || chosenOptions(), elapsed: saved.elapsed || 0, hints: saved.hints || 0, started: true, over: false }
-				: { level: settings.difficulty, options: chosenOptions(), elapsed: 0, hints: 0, started: false, over: false };
+				? { level: saved.level, options: saved.options || chosenOptions(), elapsed: saved.elapsed || 0, hints: saved.hints || 0, started: true, over: false, seed: saved.seed ?? null, key: saved.key ?? null, target: saved.target ?? null }
+				: { level: link ? link.level : settings.difficulty, options: link ? link.options : chosenOptions(), elapsed: 0, hints: 0, started: false, over: false, seed: link ? link.seed : Math.floor(Math.random() * SHARE_SEEDS), key: null, target: link ? link.time : null };
 			for (const option of options.filter((option) => option.live)) {
 				current.options[option.id] = settings[option.id];
 			}
@@ -633,13 +656,33 @@
 			}
 			renderBar();
 			renderLevelLine();
-			if (definition.start(saved ? saved.state : null) === false) {
+			linkKey = link ? link.key : null;
+			// Games and their generators use Math.random, so seeding it while a new game is made turns the seed into the game.
+			const random = Math.random;
+			generating = !saved;
+			if (generating) {
+				Math.random = seededRandom(current.seed);
+			}
+			let result;
+			try {
+				result = definition.start(saved ? saved.state : null);
+			} finally {
+				Math.random = random;
+				generating = false;
+				linkKey = null;
+			}
+			if (result === false) {
 				write(keys.game, null);
 				begin(null);
 				return;
 			}
 			resumeTimer();
 			renderTimer();
+			if (link && link.key !== null && current.key !== link.key) {
+				api.message(t("linkChanged"));
+			} else if (!saved && current.target !== null) {
+				api.message(t("beatTime", formatTime(current.target)));
+			}
 		}
 
 		function requestNew(level) {
@@ -653,12 +696,14 @@
 		}
 
 		function startNew(level) {
+			const link = pendingLink;
+			pendingLink = null;
 			if (level) {
 				settings.difficulty = level;
 				saveSettings();
 			}
 			write(keys.game, null);
-			begin(null);
+			begin(null, link);
 			if (level) {
 				clearTimeout(levelHintTimeout);
 				levelHint.textContent = t(level);
@@ -697,6 +742,7 @@
 					button("button secondary", t("keepPlaying"), () => {
 						confirming = false;
 						pendingLevel = null;
+						pendingLink = null;
 						renderBar();
 					}));
 				return;
@@ -707,14 +753,18 @@
 			back.append(strokeIcon(ICONS.back));
 			const rules = button("icon-button", undefined, openRules);
 			const settingsButton = button("icon-button", undefined, openSettings);
+			const shareButton = button("icon-button", undefined, openShare);
 			const newGame = button("icon-button", undefined, () => requestNew());
 			rules.append(strokeIcon(ICONS.rules));
 			settingsButton.append(strokeIcon(ICONS.settings));
+			shareButton.append(strokeIcon(ICONS.share));
 			newGame.append(strokeIcon(ICONS.newGame));
 			rules.setAttribute("aria-label", t("rules"));
 			settingsButton.setAttribute("aria-label", t("settings"));
+			shareButton.setAttribute("aria-label", t("share"));
+			shareButton.hidden = current.seed === null;
 			newGame.setAttribute("aria-label", t("newGame"));
-			bar.append(back, el("h1", "", local(gameInfo.name)), rules, settingsButton, newGame);
+			bar.append(back, el("h1", "", local(gameInfo.name)), rules, settingsButton, shareButton, newGame);
 		}
 
 		function renderLevelLine() {
@@ -892,6 +942,86 @@
 			const actions = el("div", "dialog-actions");
 			actions.append(done);
 			settingsDialog.append(el("h3", "", t("general")), languageRow, themeRow, soundRow, actions);
+		}
+
+		/** The game's settings in a share link: the language of word games, then one character per option that is fixed for a game. */
+		function shareSettings() {
+			const fixed = options.filter((option) => !option.live).map((option) => option.type === "toggle"
+				? (current.options[option.id] ? "1" : "0")
+				: Math.max(0, option.choices().findIndex((choice) => choice.value === current.options[option.id])).toString(36));
+			return (gameInfo.category === "words" ? String(LANGUAGES.indexOf(language)) : "") + fixed.join("");
+		}
+
+		function readLink() {
+			const code = location.hash.slice(1);
+			if (!code) {
+				return null;
+			}
+			history.replaceState(null, "", location.pathname + location.search);
+			const fixed = options.filter((option) => !option.live);
+			const words = gameInfo.category === "words" ? 1 : 0;
+			const link = decodeShare(code, words + fixed.length);
+			if (!link || !gameLevels.includes(link.level)) {
+				return null;
+			}
+			link.language = words ? LANGUAGES[Number(link.settings[0])] : null;
+			link.options = chosenOptions();
+			fixed.forEach((option, i) => {
+				const value = link.settings[words + i];
+				link.options[option.id] = option.type === "toggle" ? value === "1" : (option.choices()[parseInt(value, 36)] || { value: option.default }).value;
+			});
+			return link;
+		}
+
+		function shareLink(withTime) {
+			const code = encodeShare({ level: current.level, settings: shareSettings(), seed: current.seed, key: current.key, time: withTime ? current.seconds : null });
+			return location.origin + location.pathname + "#" + code;
+		}
+
+		function openShare() {
+			fillShare();
+			shareDialog.showModal();
+		}
+
+		function fillShare() {
+			shareDialog.innerHTML = "";
+			const code = el("div", "qr");
+			const link = el("input", "share-link");
+			link.readOnly = true;
+			link.setAttribute("aria-label", t("shareTitle"));
+			let withTime = false;
+			const update = () => {
+				link.value = shareLink(withTime);
+				code.innerHTML = qrSvg(link.value);
+			};
+			shareDialog.append(el("h2", "", t("shareTitle")), el("p", "", t("shareText")), code, link);
+			if (current.over && current.won) {
+				const row = el("label", "setting");
+				const input = el("input", "switch");
+				input.type = "checkbox";
+				input.addEventListener("change", () => {
+					withTime = input.checked;
+					update();
+				});
+				row.append(el("span", "", t("shareTime", formatTime(current.seconds))), input);
+				shareDialog.append(row);
+			}
+			update();
+			const actions = el("div", "dialog-actions");
+			if (navigator.share) {
+				actions.append(button("button", t("share"), () => navigator.share({ title: local(gameInfo.name), url: link.value }).catch(() => {
+				})));
+			}
+			const copy = button(navigator.share ? "button secondary" : "button", t("copyLink"), () => {
+				link.select();
+				navigator.clipboard.writeText(link.value).then(() => {
+					copy.textContent = t("copied");
+				}, () => {
+				});
+			});
+			const done = button("button secondary", t("done"), () => shareDialog.close());
+			actions.append(copy, done);
+			shareDialog.append(actions);
 		}
 
 		function showHint(cells, text, reasons = []) {
@@ -1089,6 +1219,11 @@
 				timeItem.append(stamp);
 			}
 			stats.append(timeItem);
+			if (current.target !== null) {
+				const item = el("div");
+				item.append(el("strong", "", formatTime(current.target)), t("toBeat"));
+				stats.append(item);
+			}
 			for (const [label, value] of result.stats || []) {
 				const item = el("div");
 				item.append(el("strong", String(value).length > 6 ? "long" : "", String(value)), label);
@@ -1107,6 +1242,13 @@
 			again.autofocus = true;
 			const actions = el("div", "dialog-actions");
 			actions.append(again, home);
+			if (current.seed !== null) {
+				const shareButton = button("icon-button", undefined, openShare);
+				shareButton.append(strokeIcon(ICONS.share));
+				shareButton.setAttribute("aria-label", t("share"));
+				shareButton.title = t("share");
+				actions.append(shareButton);
+			}
 			endDialog.append(stats, actions);
 			endDialog.show();
 
@@ -1218,13 +1360,24 @@
 			get options() {
 				return current.options;
 			},
+			/** The key of a shared game while it starts from a link, otherwise null. */
+			get linked() {
+				return linkKey;
+			},
+			/** Puts what the game picked (a picture id, a word) into its share link. What the game makes afterwards depends only on the seed, not on how the key was picked. */
+			share(key) {
+				current.key = String(key);
+				if (generating) {
+					Math.random = seededRandom(current.seed);
+				}
+			},
 			save(state) {
 				if (current.over) {
 					return;
 				}
 				current.started = true;
 				clearHint();
-				write(keys.game, { level: current.level, options: current.options, elapsed: elapsed(), hints: current.hints, savedAt: Date.now(), state });
+				write(keys.game, { level: current.level, options: current.options, elapsed: elapsed(), hints: current.hints, savedAt: Date.now(), seed: current.seed, key: current.key, target: current.target, state });
 				const stats = read(keys.stats) || {};
 				stats.lastPlayed = Date.now();
 				write(keys.stats, stats);
@@ -1270,6 +1423,8 @@
 				}
 				write(keys.game, null);
 				const seconds = Math.round(current.elapsed);
+				current.won = result.won;
+				current.seconds = seconds;
 				const stats = read(keys.stats) || {};
 				stats.played = (stats.played || 0) + 1;
 				stats.lastPlayed = Date.now();
@@ -1296,7 +1451,7 @@
 			},
 		};
 
-		for (const dialog of [rulesDialog, settingsDialog]) {
+		for (const dialog of [rulesDialog, settingsDialog, shareDialog]) {
 			dialog.addEventListener("click", (event) => {
 				const box = dialog.getBoundingClientRect();
 				if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) {
@@ -1352,9 +1507,24 @@
 		};
 
 		queueMicrotask(() => {
+			const link = readLink();
+			if (link && link.language && link.language !== language) {
+				language = link.language;
+				write("kopfnuss.language", language);
+				document.documentElement.lang = language;
+				document.title = local(gameInfo.name) + " · Kopfnuss";
+			}
 			renderTools();
-			const saved = read(keys.game);
-			begin(saved && gameLevels.includes(saved.level) ? saved : null);
+			const stored = read(keys.game);
+			const saved = stored && gameLevels.includes(stored.level) ? stored : null;
+			if (link && saved) {
+				begin(saved);
+				pendingLink = link;
+				confirming = true;
+				renderBar();
+			} else {
+				begin(saved, link);
+			}
 			setInterval(renderTimer, 1000);
 			if (!settings.seenRules) {
 				openRules();
