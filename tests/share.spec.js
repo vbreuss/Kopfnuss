@@ -36,6 +36,7 @@ test("share links survive a round trip, and a changed time is dropped", ({ isMob
 		const seed = Math.floor(Math.random() * share.SHARE_SEEDS);
 		const code = share.encodeShare({ level: "hard", settings: "01", seed, key, time });
 		expect(share.decodeShare(code, 2)).toEqual({ level: "hard", settings: "01", seed, key, time });
+		expect(code, "the code must be easy to type on any keyboard").toMatch(/^[a-zA-Z0-9]+$/);
 		if (key) {
 			expect(code, "the link must not give the solution away").not.toContain(key.toLowerCase());
 		}
@@ -77,7 +78,7 @@ test("codeword: a friend gets the word in the sender's language and sees the tim
 	await page.locator(".end-card").getByRole("button", { name: "Teilen", exact: true }).click();
 	const link = page.locator(".share-link");
 	const without = await link.inputValue();
-	expect(without).not.toContain("_");
+	expect(share.decodeShare(without.split("#")[1], 2).time).toBeNull();
 	await page.getByRole("dialog").getByRole("checkbox").check();
 	const withTime = await link.inputValue();
 	const decoded = share.decodeShare(withTime.split("#")[1], 2);

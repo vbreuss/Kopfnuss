@@ -1,6 +1,7 @@
 const SHARE_LEVELS = { easy: "e", medium: "m", hard: "h", expert: "x" };
-const SHARE_ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-.äöüÄÖÜß";
-const SHARE_SEEDS = 36 ** 5;
+const SHARE_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const SHARE_ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-.äöüÄÖÜß_";
+const SHARE_SEEDS = 62 ** 4;
 
 /** Returns a function like Math.random that gives the same numbers for the same seed (mulberry32). */
 function seededRandom(seed) {
@@ -13,9 +14,21 @@ function seededRandom(seed) {
 	};
 }
 
+function toDigits(value, length = 0) {
+	let text = "";
+	for (let rest = BigInt(value); rest > 0n; rest /= 62n) {
+		text = SHARE_DIGITS[Number(rest % 62n)] + text;
+	}
+	return text.padStart(length, "0");
+}
+
+function fromDigits(text) {
+	return [...text].reduce((sum, digit) => sum * 62n + BigInt(SHARE_DIGITS.indexOf(digit)), 0n);
+}
+
 /** Hides a text like a picture id or a word, so the link doesn't give the solution away. */
-function scrambleShare(text, seed, stream) {
-	const random = seededRandom(seed + stream * 7919);
+function scrambleShare(text, seed) {
+	const random = seededRandom(seed + 7919);
 	const size = SHARE_ALPHABET.length;
 	let value = 0n;
 	let place = 1n;
@@ -27,13 +40,13 @@ function scrambleShare(text, seed, stream) {
 		value += BigInt((index + Math.floor(random() * size)) % size + 1) * place;
 		place *= BigInt(size + 1);
 	}
-	return value.toString(36);
+	return toDigits(value);
 }
 
-function unscrambleShare(code, seed, stream) {
-	const random = seededRandom(seed + stream * 7919);
+function unscrambleShare(code, seed) {
+	const random = seededRandom(seed + 7919);
 	const size = SHARE_ALPHABET.length;
-	let value = [...code].reduce((sum, digit) => sum * 36n + BigInt(parseInt(digit, 36)), 0n);
+	let value = fromDigits(code);
 	let text = "";
 	while (value > 0n) {
 		const digit = Number(value % BigInt(size + 1));
@@ -50,28 +63,25 @@ function shareCheck(seconds, seed) {
 	return (seconds * 7919 + seed) % 997;
 }
 
-/** Builds the part of a share link after "#": level, the game's settings, the seed, and optionally a scrambled key and time. */
+/** Builds the part of a share link after "#" from letters and digits only: level, the game's settings, the seed, then the key and time, scrambled. */
 function encodeShare({ level, settings, seed, key = null, time = null }) {
-	let code = SHARE_LEVELS[level] + settings + seed.toString(36).padStart(5, "0");
-	if (key !== null) {
-		code += "-" + scrambleShare(key, seed, 1);
+	const code = SHARE_LEVELS[level] + settings + toDigits(seed, 4);
+	if (key === null && time === null) {
+		return code;
 	}
-	if (time !== null) {
-		code += "_" + scrambleShare(time + "." + shareCheck(time, seed), seed, 2);
-	}
-	return code;
+	return code + scrambleShare((key ?? "") + "_" + (time === null ? "" : time + "_" + shareCheck(time, seed)), seed);
 }
 
 /** Reads a share code, or returns null when it isn't one. A time that was changed by hand is dropped. */
 function decodeShare(code, settingsLength) {
-	const match = new RegExp("^([emhx])([0-9a-z]{" + settingsLength + "})([0-9a-z]{5})(?:-([0-9a-z]+))?(?:_([0-9a-z]+))?$").exec(code);
+	const match = new RegExp("^([emhx])([0-9a-z]{" + settingsLength + "})([0-9a-zA-Z]{4})([0-9a-zA-Z]*)$").exec(code);
 	if (!match) {
 		return null;
 	}
-	const seed = parseInt(match[3], 36);
+	const seed = Number(fromDigits(match[3]));
 	const level = Object.keys(SHARE_LEVELS).find((name) => SHARE_LEVELS[name] === match[1]);
-	const key = match[4] ? unscrambleShare(match[4], seed, 1) : null;
-	const time = match[5] ? /^(\d+)\.(\d+)$/.exec(unscrambleShare(match[5], seed, 2) || "") : null;
-	const seconds = time && shareCheck(Number(time[1]), seed) === Number(time[2]) ? Number(time[1]) : null;
-	return { level, settings: match[2], seed, key, time: seconds };
+	const extra = match[4] ? /^([^_]*)_(?:(\d+)_(\d+))?$/.exec(unscrambleShare(match[4], seed) || "") : null;
+	const key = extra && extra[1] ? extra[1] : null;
+	const time = extra && extra[2] && shareCheck(Number(extra[2]), seed) === Number(extra[3]) ? Number(extra[2]) : null;
+	return { level, settings: match[2], seed, key, time };
 }
