@@ -100,10 +100,12 @@
 	}
 
 	function newPuzzle() {
+		const linked = PICTURES[frame.level].filter((p) => p.id === frame.linked);
 		const unseen = unseenPictures(PICTURES[frame.level]);
-		for (const pool of [[...unseen], PICTURES[frame.level].filter((p) => !unseen.includes(p))]) {
+		for (const pool of [linked, [...unseen], PICTURES[frame.level].filter((p) => !unseen.includes(p))]) {
 			while (pool.length > 0) {
 				const candidate = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+				frame.share(candidate.id);
 				const generated = generateAllAround(candidate.rows.length, solutionOf(candidate), LEVELS[frame.level]);
 				if (generated) {
 					picture = candidate;

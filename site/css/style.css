@@ -1142,6 +1142,30 @@ dialog summary {
 	transform: translateX(20px);
 }
 
+.share .qr {
+	width: min(220px, 70%);
+	margin: 12px auto;
+}
+
+.share .qr svg {
+	display: block;
+	width: 100%;
+	border-radius: 8px;
+}
+
+.share-link {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 40px;
+	padding: 0 10px;
+	border: 2px solid var(--border);
+	border-radius: 10px;
+	background: var(--surface);
+	color: var(--muted);
+	font: inherit;
+	font-size: 0.85rem;
+}
+
 .note {
 	margin-top: 10px;
 	color: var(--muted);

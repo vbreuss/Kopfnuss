@@ -148,8 +148,9 @@
 			const recent = readRecent();
 			const fresh = entries.filter((entry) => !recent.includes(entry.split(":")[0]));
 			const pool = fresh.length > 0 ? fresh : entries;
-			puzzle = parse(pool[Math.floor(Math.random() * pool.length)]);
+			puzzle = parse(entries.find((entry) => entry.startsWith(frame.linked + ":")) || pool[Math.floor(Math.random() * pool.length)]);
 			remember(puzzle.base);
+			frame.share(puzzle.base);
 			letters = scramble(puzzle.base);
 			found = [];
 			revealed = 0;

@@ -128,8 +128,9 @@
 			}
 			({ cells, history, hints } = saved);
 		} else {
-			picture = pickPicture();
+			picture = NONOGRAMS[frame.level].find((p) => p.id === frame.linked) || pickPicture();
 			markPictureSeen(picture.id);
+			frame.share(picture.id);
 			cells = null;
 			history = [];
 			hints = 0;
