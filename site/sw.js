@@ -1,4 +1,4 @@
-const CACHE = "kopfnuss-v19";
+const CACHE = "kopfnuss-v20";
 const FILES = [
 	"./",
 	"index.html",
