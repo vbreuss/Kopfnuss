@@ -59,7 +59,7 @@ for (const game of PLAYABLE) {
 			await openAsFriend(page, link);
 			await expect.poll(() => page.locator("[data-zone=board]").evaluate((board) => board.childElementCount)).toBeGreaterThan(0);
 			expect(await boardOf(page)).toBe(board);
-			expect(page.url(), "the link is used once, so a reload resumes the game").not.toContain("#");
+			expect(page.url(), "the address bar shows the game's link, so sharing the page shares the game").toBe(link);
 		});
 	}
 }
@@ -72,19 +72,29 @@ test("codeword: a friend gets the word in the sender's language and sees the tim
 	await expect(page.locator(".toast")).toContainText("1:15");
 	await page.keyboard.type("BAUM");
 	await page.keyboard.press("Enter");
-	await expect(page.locator(".end-card .stats")).toContainText("zu schlagen");
-	await expect(page.locator(".end-card .stats")).toContainText("1:15");
+	const duel = page.locator(".end-card .duel");
+	await expect(duel).toContainText("1:15");
+	await expect(duel.locator(".verdict")).toContainText("schneller!");
 
-	await page.locator(".end-card").getByRole("button", { name: "Teilen", exact: true }).click();
-	const link = page.locator(".share-link");
-	const without = await link.inputValue();
-	expect(share.decodeShare(without.split("#")[1], 2).time).toBeNull();
-	await page.getByRole("dialog").getByRole("checkbox").check();
-	const withTime = await link.inputValue();
-	const decoded = share.decodeShare(withTime.split("#")[1], 2);
+	await page.locator(".end-card").getByRole("button", { name: "Zeit zurückschicken" }).click();
+	await expect(page.getByRole("dialog").getByRole("checkbox"), "sending the time back includes the time").toBeChecked();
+	const decoded = share.decodeShare((await page.locator(".share-link").inputValue()).split("#")[1], 2);
 	expect(decoded.key).toBe("BAUM");
 	expect(decoded.time).not.toBeNull();
 	await expect(page.locator(".share .qr svg")).toBeVisible();
+	await page.getByRole("dialog").getByRole("checkbox").uncheck();
+	expect(share.decodeShare((await page.locator(".share-link").inputValue()).split("#")[1], 2).time).toBeNull();
+});
+
+test("codeword: a won game without a time to beat offers to challenge others", async ({ page }) => {
+	const code = share.encodeShare({ level: "easy", settings: "00", seed: 7, key: "BAUM" });
+	await open(page, "/games/codeword/index.html#" + code, "de", { "kopfnuss.codeword.settings": settings("easy") });
+	await page.keyboard.type("BAUM");
+	await page.keyboard.press("Enter");
+	await expect(page.locator(".end-card .duel")).toHaveCount(0);
+	await page.locator(".end-card").getByRole("button", { name: "Andere herausfordern" }).click();
+	await expect(page.getByRole("dialog").getByRole("checkbox")).toBeChecked();
+	expect(share.decodeShare((await page.locator(".share-link").inputValue()).split("#")[1], 2).time).not.toBeNull();
 });
 
 test("a share link asks first when a game is running", async ({ page }) => {
@@ -93,6 +103,10 @@ test("a share link asks first when a game is running", async ({ page }) => {
 	await page.locator("[data-zone=board] .cell:not(.given)").first().click();
 	await page.locator("[data-zone=input] button").first().click();
 	const board = await page.locator("[data-zone=board]").textContent();
+
+	await page.reload();
+	await expect(page.locator(".game-bar.confirm"), "reloading the game's own link resumes it without asking").toHaveCount(0);
+	expect(await page.locator("[data-zone=board]").textContent()).toBe(board);
 
 	await page.evaluate(() => localStorage.setItem("kopfnuss.sudoku.settings", JSON.stringify({ difficulty: "hard", seenRules: true })));
 	await page.goto("about:blank");

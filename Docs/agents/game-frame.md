@@ -99,7 +99,7 @@ The returned `frame`:
 
 ## Share links
 
-The ⤴ button shares the running game as a link and a QR code; after a won game the player can add their time, which the friend sees as the time to beat. A link holds the level, the language of word games, the options that aren't live, a seed and the game's key (see `js/share.js`).
+The ⤴ button shares the running game as a link and a QR code; after a won game the player can add their time ("Andere herausfordern"). The friend's end card then compares both times and offers to send the own time back. The address bar always shows the link of the current game without a time, so sharing the page shares the game, and opening the link of the running game resumes it. A link holds the level, the language of word games, the options that aren't live, a seed and the game's key (see `js/share.js`).
 
 While `start(null)` runs, `Math.random` gives the numbers of the game's seed, so a game that makes its puzzle from `Math.random` inside `start` needs nothing else. A game that picks from what the player hasn't seen yet (pictures, words) uses `frame.linked` when it is set, and calls `frame.share(key)` with what it picked before it generates anything: the call also restarts the seeded numbers, so the puzzle doesn't depend on how the key was picked. Generators that stop after a time budget must put the steps they made into the key too (Perlenschnur does). `tests/share.spec.js` checks for every game and level that a link gives the same board.
 
