@@ -1454,6 +1454,65 @@ dialog summary {
 	transform: translateX(-50%) rotate(-12deg);
 }
 
+.stats .duel {
+	display: grid;
+	flex-basis: 100%;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: 4px 8px;
+	padding: 8px 12px;
+}
+
+.duel .side.best strong {
+	color: var(--game);
+}
+
+.duel .versus {
+	font-weight: 900;
+}
+
+.duel .verdict {
+	grid-column: 1 / -1;
+	padding-top: 6px;
+	border-top: 1px dashed var(--border);
+	color: var(--text);
+	font-size: 0.95rem;
+	font-weight: 900;
+}
+
+.duel .verdict.won {
+	color: var(--game);
+}
+
+.end-card .button .stroke-icon {
+	margin-right: 6px;
+}
+
+.end-card .button .stroke-icon svg {
+	width: 18px;
+	height: 18px;
+}
+
+.link-button {
+	display: inline-flex;
+	flex-basis: 100%;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 36px;
+	border: 0;
+	background: none;
+	color: var(--game);
+	font: inherit;
+	font-weight: 800;
+	cursor: pointer;
+}
+
+.link-button .stroke-icon svg {
+	width: 18px;
+	height: 18px;
+}
+
 .streak-value {
 	display: flex;
 	align-items: center;

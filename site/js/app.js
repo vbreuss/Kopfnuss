@@ -17,6 +17,7 @@
 		rules: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.3v.2"/>',
 		settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 		newGame: '<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5V9h-5.5"/>',
+		reply: '<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>',
 		share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
 	};
 	const WALNUT = '<path d="M8 1.5C11.6 1.5 13.5 4.6 13.5 8.3C13.5 12 11.3 14.5 8 14.5C4.7 14.5 2.5 12 2.5 8.3C2.5 4.6 4.4 1.5 8 1.5Z"/><path class="seam" d="M8 3.5V12.5"/>';
@@ -95,7 +96,15 @@
 			copyLink: "Link kopieren",
 			copied: "Kopiert!",
 			beatTime: "Schaffst du es schneller als {0}?",
-			toBeat: "zu schlagen",
+			target: "Ziel",
+			you: "Du",
+			versus: "vs",
+			faster: "{0} schneller!",
+			slower: "Knapp! Nur {0} langsamer",
+			sameTime: "Gleich schnell!",
+			sendBack: "Zeit zurückschicken",
+			rematch: "Revanche fordern",
+			challenge: "Andere herausfordern",
 			linkChanged: "Dieses Spiel gibt es nicht mehr. Hier ist ein neues.",
 			cheers: ["Geknackt!", "Stark!", "Nussknacker!", "Kopfnuss geknackt!"],
 			lost: "Fast! Nochmal?",
@@ -165,7 +174,15 @@
 			copyLink: "Copy link",
 			copied: "Copied!",
 			beatTime: "Can you beat {0}?",
-			toBeat: "to beat",
+			target: "Target",
+			you: "You",
+			versus: "vs",
+			faster: "{0} faster!",
+			slower: "So close! Only {0} slower",
+			sameTime: "Exactly the same time!",
+			sendBack: "Send your time back",
+			rematch: "Ask for a rematch",
+			challenge: "Challenge others",
 			linkChanged: "This game no longer exists. Here is a new one.",
 			cheers: ["Cracked it!", "Awesome!", "Nutcracker!", "Kopfnuss cracked!"],
 			lost: "So close! Again?",
@@ -678,6 +695,7 @@
 			}
 			resumeTimer();
 			renderTimer();
+			showLink();
 			if (link && link.key !== null && current.key !== link.key) {
 				api.message(t("linkChanged"));
 			} else if (!saved && current.target !== null) {
@@ -753,7 +771,7 @@
 			back.append(strokeIcon(ICONS.back));
 			const rules = button("icon-button", undefined, openRules);
 			const settingsButton = button("icon-button", undefined, openSettings);
-			const shareButton = button("icon-button", undefined, openShare);
+			const shareButton = button("icon-button", undefined, () => openShare());
 			const newGame = button("icon-button", undefined, () => requestNew());
 			rules.append(strokeIcon(ICONS.rules));
 			settingsButton.append(strokeIcon(ICONS.settings));
@@ -957,7 +975,6 @@
 			if (!code) {
 				return null;
 			}
-			history.replaceState(null, "", location.pathname + location.search);
 			const fixed = options.filter((option) => !option.live);
 			const words = gameInfo.category === "words" ? 1 : 0;
 			const link = decodeShare(code, words + fixed.length);
@@ -978,18 +995,26 @@
 			return location.origin + location.pathname + "#" + code;
 		}
 
-		function openShare() {
-			fillShare();
+		/** Keeps the link of the current game in the address bar, so sharing the page shares the game. */
+		function showLink() {
+			history.replaceState(null, "", current.seed === null ? location.pathname + location.search : shareLink(false));
+		}
+
+		function isCurrent(link) {
+			return link.level === current.level && link.seed === current.seed && link.key === current.key && link.settings === shareSettings();
+		}
+
+		function openShare(withTime = false) {
+			fillShare(withTime);
 			shareDialog.showModal();
 		}
 
-		function fillShare() {
+		function fillShare(withTime) {
 			shareDialog.innerHTML = "";
 			const code = el("div", "qr");
 			const link = el("input", "share-link");
 			link.readOnly = true;
 			link.setAttribute("aria-label", t("shareTitle"));
-			let withTime = false;
 			const update = () => {
 				link.value = shareLink(withTime);
 				code.innerHTML = qrSvg(link.value);
@@ -999,6 +1024,7 @@
 				const row = el("label", "setting");
 				const input = el("input", "switch");
 				input.type = "checkbox";
+				input.checked = withTime;
 				input.addEventListener("change", () => {
 					withTime = input.checked;
 					update();
@@ -1177,6 +1203,14 @@
 			requestAnimationFrame(step);
 		}
 
+		function verdict(seconds, target) {
+			const gap = (difference) => difference < 60 ? difference + " s" : formatTime(difference);
+			if (seconds < target) {
+				return "🏆 " + t("faster", gap(target - seconds));
+			}
+			return seconds > target ? t("slower", gap(seconds - target)) : t("sameTime");
+		}
+
 		function showEnd(result, seconds, newBest, days, grew) {
 			const calm = reducedMotion.matches;
 			const later = (ms, action) => endTimeouts.push(setTimeout(action, calm ? 0 : ms));
@@ -1212,16 +1246,25 @@
 			}
 			const stats = el("div", "stats");
 			const time = el("strong", "", formatTime(calm ? seconds : 0));
-			const timeItem = el("div");
-			timeItem.append(time, t("time"));
+			const duel = result.won && current.target !== null;
+			const timeItem = el("div", duel ? "duel" : "");
+			if (duel) {
+				const you = el("span", seconds <= current.target ? "side best" : "side");
+				const target = el("span", current.target < seconds ? "side best" : "side");
+				you.append(time, t("you"));
+				target.append(el("strong", "", formatTime(current.target)), t("target"));
+				timeItem.append(you, el("span", "versus", t("versus")), target, el("span", seconds < current.target ? "verdict won" : "verdict", verdict(seconds, current.target)));
+			} else {
+				timeItem.append(time, t("time"));
+			}
 			const stamp = el("b", "stamp", t("newBest"));
 			if (newBest) {
 				timeItem.append(stamp);
 			}
 			stats.append(timeItem);
-			if (current.target !== null) {
+			if (!duel && current.target !== null) {
 				const item = el("div");
-				item.append(el("strong", "", formatTime(current.target)), t("toBeat"));
+				item.append(el("strong", "", formatTime(current.target)), t("target"));
 				stats.append(item);
 			}
 			for (const [label, value] of result.stats || []) {
@@ -1241,9 +1284,23 @@
 			const again = button("button", t("newGame"), () => startNew());
 			again.autofocus = true;
 			const actions = el("div", "dialog-actions");
-			actions.append(again, home);
-			if (current.seed !== null) {
-				const shareButton = button("icon-button", undefined, openShare);
+			const shareable = current.seed !== null;
+			if (duel && shareable) {
+				const reply = button("button", undefined, () => openShare(true));
+				reply.append(strokeIcon(ICONS.reply), t(seconds <= current.target ? "sendBack" : "rematch"));
+				reply.autofocus = true;
+				again.className = "button secondary";
+				again.autofocus = false;
+				actions.append(reply, again);
+			} else {
+				actions.append(again, home);
+			}
+			if (shareable && result.won && !duel) {
+				const challenge = button("link-button", undefined, () => openShare(true));
+				challenge.append(strokeIcon(ICONS.share), t("challenge"));
+				actions.append(challenge);
+			} else if (shareable && !result.won) {
+				const shareButton = button("icon-button", undefined, () => openShare());
 				shareButton.append(strokeIcon(ICONS.share));
 				shareButton.setAttribute("aria-label", t("share"));
 				shareButton.title = t("share");
@@ -1519,9 +1576,11 @@
 			const saved = stored && gameLevels.includes(stored.level) ? stored : null;
 			if (link && saved) {
 				begin(saved);
-				pendingLink = link;
-				confirming = true;
-				renderBar();
+				if (!isCurrent(link)) {
+					pendingLink = link;
+					confirming = true;
+					renderBar();
+				}
 			} else {
 				begin(saved, link);
 			}
