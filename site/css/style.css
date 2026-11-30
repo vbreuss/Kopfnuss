@@ -648,6 +648,38 @@ a.game-tile:focus-visible {
 	text-align: center;
 }
 
+.site-footer a,
+.legal a {
+	color: inherit;
+	text-underline-offset: 2px;
+}
+
+.legal {
+	max-width: 720px;
+	overflow-wrap: anywhere;
+}
+
+.legal h2 {
+	margin: 24px 0 4px;
+	font-size: 1.5rem;
+	font-weight: 900;
+}
+
+.legal h3 {
+	margin: 20px 0 4px;
+	font-size: 1.05rem;
+	font-weight: 800;
+}
+
+.legal p {
+	margin: 0 0 8px;
+}
+
+html[lang="de"] .legal article:not([lang="de"]),
+html[lang="en"] .legal article:not([lang="en"]) {
+	display: none;
+}
+
 @media (max-width: 600px) {
 	.game-list {
 		grid-auto-columns: 42%;

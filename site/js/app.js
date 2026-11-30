@@ -64,6 +64,7 @@
 			soon: "Bald",
 			last: "Zuletzt: {0}",
 			footer: "Ohne Werbung, ohne Anmeldung. Dein Spielstand bleibt auf deinem Gerät.",
+			legal: "Impressum & Datenschutz",
 			allGames: "Alle Spiele",
 			language: "Sprache",
 			theme: "Darstellung",
@@ -142,6 +143,7 @@
 			soon: "Soon",
 			last: "Last: {0}",
 			footer: "No ads, no sign-up. Your progress stays on your device.",
+			legal: "Legal notice & privacy",
 			allGames: "All games",
 			language: "Language",
 			theme: "Appearance",
@@ -419,7 +421,7 @@
 		document.documentElement.dataset.theme = theme;
 	}
 
-	function renderHome() {
+	function renderHeader() {
 		const header = document.querySelector(".site-header");
 		header.innerHTML = "";
 		const logo = el("img", "site-logo");
@@ -437,7 +439,16 @@
 		}
 		side.append(segmented(LANGUAGES.map((code) => [code, code.toUpperCase()]), language, setLanguage, t("language")));
 		header.append(logo, title, el("p", "tagline", t("greeting")), side);
+	}
 
+	function renderFooter() {
+		const link = el("a", "", t("legal"));
+		link.href = "impressum.html";
+		document.querySelector(".site-footer").replaceChildren(t("footer"), " ", link);
+	}
+
+	function renderHome() {
+		renderHeader();
 		const main = document.getElementById("home");
 		main.innerHTML = "";
 
@@ -474,7 +485,7 @@
 			groups.append(section);
 		}
 		main.append(groups);
-		document.querySelector(".site-footer").textContent = t("footer");
+		renderFooter();
 	}
 
 	function lastPlayed(game) {
@@ -1595,6 +1606,12 @@
 
 	function render() {
 		document.documentElement.lang = language;
+		if (document.body.dataset.page === "legal") {
+			document.title = t("legal") + " · Kopfnuss";
+			renderHeader();
+			renderFooter();
+			return;
+		}
 		if (!gameInfo) {
 			document.title = t("pageTitle");
 			renderHome();
@@ -1619,7 +1636,7 @@
 
 	addEventListener("pageshow", (event) => {
 		if (event.persisted && !gameInfo) {
-			renderHome();
+			render();
 		}
 	});
 

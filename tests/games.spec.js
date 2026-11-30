@@ -35,6 +35,23 @@ for (const language of ["de", "en"]) {
 	});
 }
 
+for (const language of ["de", "en"]) {
+	test(`legal notice opens from the start page (${language})`, async ({ page }) => {
+		const errors = watchErrors(page);
+		await open(page, "/index.html", language);
+		await page.locator(".site-footer a").click();
+		await expect(page).toHaveURL(/impressum\.html$/);
+		await expect(page.locator(`.legal article[lang=${language}]`)).toContainText("6800 Feldkirch");
+		await expect(page.locator(`.legal article[lang=${OTHER[language]}]`)).toBeHidden();
+
+		await page.getByRole("button", { name: OTHER[language].toUpperCase(), exact: true }).click();
+		await expect(page.locator(`.legal article[lang=${OTHER[language]}]`)).toBeVisible();
+		await expect(page.locator(`.legal article[lang=${language}]`)).toBeHidden();
+		await expectNoHorizontalScroll(page);
+		expect(errors).toEqual([]);
+	});
+}
+
 for (const game of PLAYABLE) {
 	for (const level of levelsOf(game)) {
 		for (const language of ["de", "en"]) {
