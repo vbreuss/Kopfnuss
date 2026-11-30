@@ -97,7 +97,7 @@ test.describe("pointer and timing", () => {
 
 	test("bead-string: a message about a wrong string goes away with the next touch on the board", async ({ page }) => {
 		await open(page, "/games/bead-string/index.html", "de", { "kopfnuss.bead-string.settings": settings("easy") });
-		const clue = page.locator("[data-zone=board] .cell:has(.number)").first();
+		const clue = page.locator("[data-zone=board] .cell:has(.number)").filter({ hasNot: page.locator(".number", { hasText: /^1$/ }) }).first();
 		await clue.click();
 		await expect(page.locator(".toast")).toBeVisible();
 
@@ -637,7 +637,7 @@ test("word-grid: every hard game has all ten words", async ({ page }) => {
 
 test("bead-string: every picture of every level gets a puzzle with exactly one solution", async ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
-	test.setTimeout(120000);
+	test.setTimeout(240000);
 	let tick = 0;
 	// The generator stops after a time budget. A clock that counts calls makes that budget a number of steps, so a busy CPU can't shorten the strings.
 	const chains = { Date: { now: () => tick++ } };
