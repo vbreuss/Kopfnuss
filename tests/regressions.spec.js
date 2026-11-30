@@ -604,6 +604,16 @@ test("secret-picture: every picture has the level's size and can be solved by lo
 	}
 });
 
+test("picture games: every picture has a German and an English name", ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	for (const pictures of [...Object.values(PICTURES), ...Object.values(NONOGRAMS)]) {
+		for (const picture of pictures) {
+			expect(picture.name.de, `${picture.id} needs a German name`).toMatch(/^[A-ZÄÖÜ]./);
+			expect(picture.name.en, `${picture.id} needs an English name`).toMatch(/^[A-Z]./);
+		}
+	}
+});
+
 test("secret-picture: big boards on a phone zoom in and back out", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 640 });
 	await open(page, "/games/secret-picture/index.html", "de", { "kopfnuss.secret-picture.settings": settings("hard") });
