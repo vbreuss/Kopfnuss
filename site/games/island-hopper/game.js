@@ -8,9 +8,9 @@
 			crossing: "Brücken dürfen sich nicht kreuzen",
 			wrong: "Diese Brücken waren falsch und sind jetzt weg.",
 			wrongOne: "Diese Brücke war falsch und ist jetzt weg.",
-			onlyOne: "Diese Insel kann nur noch in eine Richtung Brücken bauen. Also kommt dort eine hin.",
-			needs: "Diese Insel braucht noch {0} Brücken. Die anderen Richtungen schaffen zusammen nicht so viele, also muss hier eine hin.",
-			cut: "Brücken in die anderen Richtungen würden ein paar Inseln vom Rest abschneiden. Also muss hier eine hin.",
+			onlyOne: "[Diese Insel] kann nur noch in eine Richtung Brücken bauen. Also kommt dort eine hin.",
+			needs: "[Diese Insel] braucht noch {0} Brücken. [Die anderen Richtungen] schaffen zusammen nicht so viele, also muss hier eine hin.",
+			cut: "Brücken [dieser Insel] in die anderen Richtungen würden [ein paar Inseln] vom Rest abschneiden. Also muss hier eine hin.",
 			reveal: "Diese Brücke gehört zur Lösung.",
 		},
 		en: {
@@ -19,9 +19,9 @@
 			crossing: "Bridges must not cross",
 			wrong: "These bridges were wrong and are gone now.",
 			wrongOne: "This bridge was wrong and is gone now.",
-			onlyOne: "This island can only build bridges in one direction now, so one goes there.",
-			needs: "This island still needs {0} bridges. The other directions can't take that many together, so one must go here.",
-			cut: "Bridges in the other directions would cut a few islands off from the rest. So one must go here.",
+			onlyOne: "[This island] can only build bridges in one direction now, so one goes there.",
+			needs: "[This island] still needs {0} bridges. [The other directions] can't take that many together, so one must go here.",
+			cut: "Bridges from [this island] in the other directions would cut [a few islands] off from the rest. So one must go here.",
 			reveal: "This bridge is part of the solution.",
 		},
 	};
@@ -246,21 +246,23 @@
 		const before = [...values];
 		const wrong = values.map((value, index) => value > puzzle.solution[index] ? index : -1).filter((index) => index >= 0);
 		let message;
+		let refs = [];
 		if (wrong.length > 0) {
 			wrong.forEach((index) => values[index] = 0);
 			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
 		} else {
 			const hint = islandsHint(puzzle.islands, puzzle.clues, puzzle.edges, crossings, values)
-				|| { edge: values.findIndex((value, index) => value < puzzle.solution[index]), reason: "reveal" };
+				|| { edge: values.findIndex((value, index) => value < puzzle.solution[index]), reason: "reveal", refs: [] };
 			values[hint.edge]++;
 			message = text(hint.reason, hint.count);
+			refs = hint.refs.map((group) => group.map((island) => islandElements[island]));
 		}
 		history.push(before);
 		hints++;
 		save();
 		update();
 		const islands = values.flatMap((value, edge) => value !== before[edge] ? [puzzle.edges[edge].a, puzzle.edges[edge].b] : []);
-		frame.hint([...new Set(islands)].map((island) => islandElements[island]), message);
+		frame.hint([...new Set(islands)].map((island) => islandElements[island]), message, refs);
 	}
 
 	function islandAt(event) {

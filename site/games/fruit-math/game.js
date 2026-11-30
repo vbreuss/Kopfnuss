@@ -14,7 +14,7 @@
 			erase: "Löschen",
 			wrong: "Diese Zahlen stimmen nicht und sind jetzt gelöscht.",
 			wrongOne: "Diese Zahl stimmt nicht und ist jetzt gelöscht.",
-			solve: "Hier ist nur noch {0} unbekannt: {1}. Also ist {0} = {2}.",
+			solve: "In [dieser Rechnung] ist nur noch {0} unbekannt: {1}. Also ist {0} = {2}.",
 		},
 		en: {
 			fruits: "fruits",
@@ -25,7 +25,7 @@
 			erase: "Delete",
 			wrong: "These numbers are wrong and have been deleted.",
 			wrongOne: "This number is wrong and has been deleted.",
-			solve: "Only {0} is still unknown here: {1}. So {0} = {2}.",
+			solve: "Only {0} is still unknown in [this sum]: {1}. So {0} = {2}.",
 		},
 	};
 	const RULES = {
@@ -264,7 +264,7 @@
 		const shown = puzzle.equations[equation].tokens
 			.map((token) => "fruit" in token ? (token.fruit === fruit ? puzzle.fruits[fruit] : puzzle.values[token.fruit]) : token.op === "-" ? "−" : token.op)
 			.join(" ") + " = " + puzzle.equations[equation].result;
-		frame.hint([answerElements[fruit]], text("solve", puzzle.fruits[fruit], shown, puzzle.values[fruit]), [equationsElement.children[equation]]);
+		frame.hint([answerElements[fruit]], text("solve", puzzle.fruits[fruit], shown, puzzle.values[fruit]), [[equationsElement.children[equation]]]);
 	}
 
 	document.addEventListener("keydown", (event) => {

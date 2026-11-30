@@ -17,10 +17,10 @@
 			lineColumn: "Spalte",
 			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
 			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
-			zero: "Die 0 heißt: In dieser {0} bleibt alles leer.",
-			done: "Alle Blöcke dieser {0} sind schon ausgemalt. Der Rest bleibt leer.",
-			overlapFill: "Wie du die Blöcke dieser {0} auch legst, dieses Feld ist immer dabei.",
-			overlapEmpty: "Wie du die Blöcke dieser {0} auch legst, dieses Feld ist nie dabei. Es bleibt leer.",
+			zero: "[Die 0] heißt: In [dieser {0}] bleibt alles leer.",
+			done: "[Alle Blöcke] sind in [dieser {0}] schon ausgemalt. Der Rest bleibt leer.",
+			overlapFill: "Wie du [die Blöcke] in [dieser {0}] auch legst, dieses Feld ist immer dabei.",
+			overlapEmpty: "Wie du [die Blöcke] in [dieser {0}] auch legst, dieses Feld ist nie dabei. Es bleibt leer.",
 		},
 		en: {
 			picture: "Picture",
@@ -33,10 +33,10 @@
 			lineColumn: "column",
 			wrong: "These cells were wrong and are empty again.",
 			wrongOne: "This cell was wrong and is empty again.",
-			zero: "The 0 means everything in this {0} stays empty.",
-			done: "All blocks of this {0} are already filled in. The rest stays empty.",
-			overlapFill: "However you place the blocks of this {0}, this cell is always part of one.",
-			overlapEmpty: "However you place the blocks of this {0}, this cell is never part of one, so it stays empty.",
+			zero: "[The 0] means everything in [this {0}] stays empty.",
+			done: "[All blocks] in [this {0}] are already filled in. The rest stays empty.",
+			overlapFill: "However you place [the blocks] in [this {0}], this cell is always part of one.",
+			overlapEmpty: "However you place [the blocks] in [this {0}], this cell is never part of one, so it stays empty.",
 		},
 	};
 	const RULES = {
@@ -292,7 +292,7 @@
 		const before = [...cells];
 		const mistakes = cells.map((state, index) => state === FILLED && !solution[index] || state === CROSS && solution[index] ? index : -1).filter((index) => index >= 0);
 		let message;
-		let clue = null;
+		let refs = [];
 		if (mistakes.length > 0) {
 			mistakes.forEach((index) => cells[index] = EMPTY);
 			message = text(mistakes.length === 1 ? "wrongOne" : "wrong");
@@ -300,7 +300,9 @@
 			const step = nonogramHint(size, solution, cells.map((state) => state === FILLED ? true : state === CROSS ? false : null));
 			cells[step.index] = step.fill ? FILLED : CROSS;
 			message = text(step.reason, text("line" + step.kind));
-			clue = (step.kind === "Row" ? rowClueElements : colClueElements)[step.line];
+			const row = step.kind === "Row";
+			const line = cellElements.filter((_, index) => (row ? Math.floor(index / size) : index % size) === step.line);
+			refs = [[(row ? rowClueElements : colClueElements)[step.line]], line];
 		}
 		const changed = cells.map((state, index) => state !== before[index] ? cellElements[index] : null).filter(Boolean);
 		history.push(before);
@@ -310,7 +312,7 @@
 		if (zoom > 1) {
 			changed[0].scrollIntoView({ block: "nearest", inline: "nearest" });
 		}
-		frame.hint(changed, message, clue ? [clue] : []);
+		frame.hint(changed, message, refs);
 	}
 
 	function renderMode() {

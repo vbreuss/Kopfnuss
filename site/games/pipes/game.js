@@ -10,7 +10,7 @@
 			wrong: "Diese Rohre konnten so nicht passen und sind jetzt richtig gedreht.",
 			wrongOne: "Dieses Rohr konnte so nicht passen und ist jetzt richtig gedreht.",
 			edge: "Am Rand darf kein Rohr ins Leere zeigen. Dieses Rohr passt nur auf eine Art.",
-			neighbor: "Nur so passt dieses Rohr zu den Rohren daneben, ohne dass ein Ende ins Leere führt.",
+			neighbor: "Nur so passt dieses Rohr zu [den Rohren daneben], ohne dass ein Ende ins Leere führt.",
 			tryOut: "Probier es aus: In jeder anderen Richtung passen bald ein paar Rohre nicht mehr zusammen oder bilden einen Kreis.",
 			reveal: "Hier hilft nur Ausprobieren. So passt dieses Rohr zur Lösung.",
 		},
@@ -21,7 +21,7 @@
 			wrong: "These pipes could not fit like that and are turned the right way now.",
 			wrongOne: "This pipe could not fit like that and is turned the right way now.",
 			edge: "No pipe may point off the edge. This pipe only fits one way.",
-			neighbor: "Only this way does the pipe fit the pipes next to it without an end leading nowhere.",
+			neighbor: "Only this way does the pipe fit [the pipes next to it] without an end leading nowhere.",
 			tryOut: "Try it: any other way, some pipes nearby soon stop fitting together or form a loop.",
 			reveal: "Only trying helps here. This is how this pipe fits the solution.",
 		},
@@ -179,6 +179,7 @@
 		const { domains } = pipeDomains(puzzle.size, puzzle.solution, new Map());
 		const wrong = current.map((mask, index) => mask !== pipeRotate(puzzle.solution[index], puzzle.turns[index]) && !domains[index].includes(mask) ? index : -1).filter((index) => index >= 0);
 		let message;
+		let refs = [];
 		if (wrong.length > 0) {
 			wrong.forEach((index) => turnTo(index, puzzle.solution[index]));
 			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
@@ -187,12 +188,15 @@
 			const hint = pipesHint(puzzle.size, puzzle.solution, current) || { index, mask: puzzle.solution[index], reason: "reveal" };
 			turnTo(hint.index, hint.mask);
 			message = text(hint.reason);
+			if (hint.reason === "neighbor") {
+				refs = [PIPE_DIRECTIONS.map((direction) => cellElements[pipeNeighbor(puzzle.size, hint.index, direction)]).filter(Boolean)];
+			}
 		}
 		history.push(before);
 		hints++;
 		save();
 		update();
-		frame.hint(cellElements.filter((_, index) => turns[index] !== before[index]), message);
+		frame.hint(cellElements.filter((_, index) => turns[index] !== before[index]), message, refs);
 	}
 
 	boardElement.addEventListener("click", (event) => {

@@ -98,10 +98,10 @@ function halvesValid(size, cells, signs, lines) {
 }
 
 function halvesStep(size, signs, cells, lines) {
-	for (const { a, b, same } of signs) {
+	for (const [sign, { a, b, same }] of signs.entries()) {
 		for (const [known, open] of [[a, b], [b, a]]) {
 			if (cells[known] && !cells[open]) {
-				return { index: open, value: same ? cells[known] : 3 - cells[known], reason: same ? "equal" : "opposite", cells: [a, b] };
+				return { index: open, value: same ? cells[known] : 3 - cells[known], reason: same ? "equal" : "opposite", sign, refs: [[a, b]] };
 			}
 		}
 	}
@@ -113,7 +113,7 @@ function halvesStep(size, signs, cells, lines) {
 			}
 			for (const next of [i - 1, i + 2]) {
 				if (next >= 0 && next < size && !cells[line[next]]) {
-					return { index: line[next], value: 3 - value, reason: "pair", cells: [line[i], line[i + 1]] };
+					return { index: line[next], value: 3 - value, reason: "pair", refs: [[line[i], line[i + 1]]] };
 				}
 			}
 		}
@@ -122,7 +122,7 @@ function halvesStep(size, signs, cells, lines) {
 		for (let i = 0; i + 2 < size; i++) {
 			const value = cells[line[i]];
 			if (value && value === cells[line[i + 2]] && !cells[line[i + 1]]) {
-				return { index: line[i + 1], value: 3 - value, reason: "gap", cells: [line[i], line[i + 2]] };
+				return { index: line[i + 1], value: 3 - value, reason: "gap", refs: [[line[i], line[i + 2]]] };
 			}
 		}
 	}
@@ -133,7 +133,7 @@ function halvesStep(size, signs, cells, lines) {
 		}
 		for (const value of [FIRE, ICE]) {
 			if (line.filter((index) => cells[index] === value).length === size / 2) {
-				return { index: open, value: 3 - value, reason: "full" + kind, cells: line };
+				return { index: open, value: 3 - value, reason: "full" + kind, refs: [line.filter((index) => cells[index] !== value), line.filter((index) => cells[index] === value)] };
 			}
 		}
 	}
@@ -167,7 +167,7 @@ function halvesHint(size, signs, cells, tryOut = true) {
 			const tried = [...cells];
 			tried[index] = value;
 			if (!halvesPropagate(size, signs, tried, lines)) {
-				return { index, value: 3 - value, reason: "tryOut", cells: [index] };
+				return { index, value: 3 - value, reason: "tryOut", refs: [] };
 			}
 		}
 	}

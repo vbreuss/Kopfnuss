@@ -5,15 +5,17 @@
 			lightsOn: "Lichter an",
 			moves: "Züge",
 			hints: "Tipps",
-			chase: "Über diesem Feld war ein Licht an. Ein Tipp direkt darunter schaltet es aus, ohne die Reihen darüber zu ändern.",
-			top: "Nur unten leuchtet es noch. Das löst ein Tipp in der obersten Reihe; danach wieder von oben nach unten ausschalten.",
+			chase: "Über dem getippten Feld war [ein Licht] an. Ein Tipp direkt darunter schaltet es aus, ohne [die Reihen darüber] zu ändern.",
+			chaseTop: "Über dem getippten Feld war [ein Licht] an. Ein Tipp direkt darunter schaltet es aus.",
+			top: "Nur [in der untersten Reihe] leuchtet es noch. Das löst ein Tipp in der obersten Reihe; danach wieder von oben nach unten ausschalten.",
 		},
 		en: {
 			lightsOn: "lights on",
 			moves: "Moves",
 			hints: "Hints",
-			chase: "A light above this one was on. A tap right below it switches it off without changing the rows above.",
-			top: "Only the bottom row is lit. A tap in the top row solves that; then switch off from top to bottom again.",
+			chase: "[A light] above the tapped cell was on. A tap right below it switches it off without changing [the rows above].",
+			chaseTop: "[A light] above the tapped cell was on. A tap right below it switches it off.",
+			top: "Only [the bottom row] is lit. A tap in the top row solves that; then switch off from top to bottom again.",
 		},
 	};
 	const RULES = {
@@ -117,12 +119,18 @@
 	}
 
 	function giveHint() {
-		const { index, reason } = lightsHint(puzzle.size, lights);
+		const { size } = puzzle;
+		const { index, reason } = lightsHint(size, lights);
 		const changed = press(index);
+		const light = index - size;
+		const above = cellElements.slice(0, light - light % size);
+		const refs = reason === "chase"
+			? [[cellElements[light]], above]
+			: [cellElements.slice(size * (size - 1)).filter((_, col) => lights[size * (size - 1) + col])];
 		hints++;
 		save();
 		update();
-		frame.hint(changed.map((cell) => cellElements[cell]), text(reason));
+		frame.hint(changed.map((cell) => cellElements[cell]), text(reason === "chase" && above.length === 0 ? "chaseTop" : reason), refs.filter((group) => group.length > 0));
 	}
 
 	boardElement.addEventListener("click", (event) => {

@@ -257,7 +257,7 @@ function kingdomsHint(size, regions, cells) {
 
 	for (const unit of open) {
 		if (unit.free.length === 1) {
-			return { index: unit.free[0], crown: true, reason: "last" + unit.kind, cells: unit.cells };
+			return { index: unit.free[0], crown: true, reason: "last" + unit.kind, refs: [unit.cells] };
 		}
 	}
 
@@ -275,7 +275,12 @@ function kingdomsHint(size, regions, cells) {
 					return null;
 				}
 				const outside = free.findIndex((isFree, index) => isFree && keys.has(keyOf[other](index)) && !chosen.some((unit) => unit.cells.includes(index)));
-				return outside < 0 ? null : { index: outside, crown: false, reason: kind.toLowerCase() + "In" + other, count, cells: inside };
+				if (outside < 0) {
+					return null;
+				}
+				const marked = chosen.flatMap((unit) => unit.cells);
+				const around = cells.map((_, index) => index).filter((index) => keys.has(keyOf[other](index)) && !marked.includes(index));
+				return { index: outside, crown: false, reason: kind.toLowerCase() + "In" + other, count, refs: [marked, around] };
 			});
 			if (hint) {
 				return hint;
@@ -295,7 +300,7 @@ function kingdomsHint(size, regions, cells) {
 		}
 		const emptied = open.find((unit) => !unit.cells.includes(index) && unit.free.every((other) => blocks(size, regions, index, other)));
 		if (emptied) {
-			return { index, crown: false, reason: "block" + emptied.kind, cells: emptied.free };
+			return { index, crown: false, reason: "block" + emptied.kind, refs: [emptied.cells] };
 		}
 	}
 
@@ -307,7 +312,7 @@ function kingdomsHint(size, regions, cells) {
 	}
 
 	const tried = free.findIndex((isFree, index) => isFree && failsAfterTrying(index));
-	return tried < 0 ? null : { index: tried, crown: false, reason: "tryOut", cells: [tried] };
+	return tried < 0 ? null : { index: tried, crown: false, reason: "tryOut", refs: [] };
 }
 
 function pickUnits(units, count, check, start = 0, chosen = []) {

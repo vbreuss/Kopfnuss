@@ -17,12 +17,12 @@
 			values: ["", "Feuer", "Eis"],
 			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
 			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
-			equal: "Das = verlangt auf beiden Seiten dasselbe. Hier kommt also {0} hin.",
-			opposite: "Das × verlangt zwei verschiedene. Hier kommt also {0} hin.",
-			pair: "Mehr als zwei gleiche nebeneinander sind nicht erlaubt. Neben diese zwei kommt also {0}.",
-			gap: "Zwischen zwei gleichen muss das andere stehen, sonst wären es drei nebeneinander. Hier kommt also {0} hin.",
-			fullRow: "Diese Zeile ist schon zur Hälfte {1}. Hier kommt also {0} hin.",
-			fullColumn: "Diese Spalte ist schon zur Hälfte {1}. Hier kommt also {0} hin.",
+			equal: "[Das =] verlangt auf [beiden Seiten] dasselbe. Hier kommt also {0} hin.",
+			opposite: "[Das ×] verlangt [zwei verschiedene]. Hier kommt also {0} hin.",
+			pair: "Mehr als zwei gleiche nebeneinander sind nicht erlaubt. Neben [diese zwei] kommt also {0}.",
+			gap: "Zwischen [zwei gleichen] muss das andere stehen, sonst wären es drei nebeneinander. Hier kommt also {0} hin.",
+			fullRow: "[Diese Zeile] ist schon zur Hälfte [{1}]. Hier kommt also {0} hin.",
+			fullColumn: "[Diese Spalte] ist schon zur Hälfte [{1}]. Hier kommt also {0} hin.",
 			tryOut: "Probier es aus: Mit {1} hier stünden bald drei gleiche nebeneinander oder zu viel von einem in einer Reihe. Hier kommt also {0} hin.",
 			reveal: "Dieses Feld bekommt {0}.",
 		},
@@ -33,12 +33,12 @@
 			values: ["", "fire", "ice"],
 			wrong: "These cells were wrong and are empty again.",
 			wrongOne: "This cell was wrong and is empty again.",
-			equal: "The = needs the same on both sides, so {0} goes here.",
-			opposite: "The × needs two different ones, so {0} goes here.",
-			pair: "No more than two of a kind may sit side by side, so {0} goes next to these two.",
-			gap: "Between two of a kind goes the other one, or there would be three in a row. So {0} goes here.",
-			fullRow: "This row is already half {1}, so {0} goes here.",
-			fullColumn: "This column is already half {1}, so {0} goes here.",
+			equal: "[The =] needs the same on [both sides], so {0} goes here.",
+			opposite: "[The ×] needs [two different ones], so {0} goes here.",
+			pair: "No more than two of a kind may sit side by side, so {0} goes next to [these two].",
+			gap: "Between [two of a kind] goes the other one, or there would be three in a row. So {0} goes here.",
+			fullRow: "[This row] is already half [{1}], so {0} goes here.",
+			fullColumn: "[This column] is already half [{1}], so {0} goes here.",
 			tryOut: "Try it: with {1} here, you'd soon get three in a row or too much of one in a line. So {0} goes here.",
 			reveal: "This cell gets {0}.",
 		},
@@ -193,7 +193,7 @@
 		const before = [...cells];
 		const wrong = cells.map((value, index) => value && value !== solution[index] ? index : -1).filter((index) => index >= 0);
 		let message;
-		let reasonCells = [];
+		let refs = [];
 		if (wrong.length > 0) {
 			wrong.forEach((index) => {
 				cells[index] = 0;
@@ -203,18 +203,21 @@
 			const hint = halvesHint(size, signs, cells) || reveal();
 			cells[hint.index] = hint.value;
 			message = text(hint.reason, hint.value);
-			reasonCells = hint.cells;
+			refs = hint.refs.map((group) => group.map((index) => cellElements[index]));
+			if (hint.sign !== undefined) {
+				refs.unshift([signElements[hint.sign]]);
+			}
 		}
 		history.push(before);
 		hints++;
 		save();
 		update();
-		frame.hint(cells.map((value, index) => value !== before[index] ? cellElements[index] : null), message, reasonCells.map((index) => cellElements[index]));
+		frame.hint(cells.map((value, index) => value !== before[index] ? cellElements[index] : null), message, refs);
 	}
 
 	function reveal() {
 		const index = cells.findIndex((value) => !value);
-		return { index, value: puzzle.solution[index], reason: "reveal", cells: [index] };
+		return { index, value: puzzle.solution[index], reason: "reveal", refs: [] };
 	}
 
 	function play(event, next) {

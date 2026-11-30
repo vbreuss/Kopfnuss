@@ -9,10 +9,10 @@
 			length: "Das Wort hat {0} Buchstaben, die Lücke {1}.",
 			wrong: "Diese Wörter lagen falsch und sind wieder in der Liste.",
 			wrongOne: "Dieses Wort lag falsch und ist wieder in der Liste.",
-			onlyLength: "Nur {0} hat {1} Buchstaben. Es gehört in diese Lücke.",
-			onlyPattern: "Nur {0} hat {1} Buchstaben und passt zu {2}.",
-			onlySlot: "{0} passt nur in diese Lücke: {1} Buchstaben und {2}.",
-			reveal: "{0} gehört in diese Lücke.",
+			onlyLength: "Nur [{0}] hat {1} Buchstaben. Es gehört in diese Lücke.",
+			onlyPattern: "Nur [{0}] hat {1} Buchstaben und passt zu [{2}].",
+			onlySlot: "[{0}] passt nur in diese Lücke: {1} Buchstaben und [{2}].",
+			reveal: "[{0}] gehört in diese Lücke.",
 		},
 		en: {
 			random: "Random",
@@ -22,10 +22,10 @@
 			length: "The word has {0} letters, the gap {1}.",
 			wrong: "These words were in the wrong place and are back in the list.",
 			wrongOne: "This word was in the wrong place and is back in the list.",
-			onlyLength: "Only {0} has {1} letters. It goes in this gap.",
-			onlyPattern: "Only {0} has {1} letters and matches {2}.",
-			onlySlot: "{0} only fits this gap: {1} letters and {2}.",
-			reveal: "{0} goes in this gap.",
+			onlyLength: "Only [{0}] has {1} letters. It goes in this gap.",
+			onlyPattern: "Only [{0}] has {1} letters and matches [{2}].",
+			onlySlot: "[{0}] only fits this gap: {1} letters and [{2}].",
+			reveal: "[{0}] goes in this gap.",
 		},
 	};
 	const RULES = {
@@ -232,11 +232,12 @@
 		const wrong = puzzle.slots.map((slot, s) => placed[s] >= 0 && words[placed[s]] !== slot.word ? s : -1).filter((s) => s >= 0);
 		let next;
 		let message;
+		let hint = null;
 		if (wrong.length > 0) {
 			next = placed.map((word, s) => wrong.includes(s) ? -1 : word);
 			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
 		} else {
-			const hint = wordGridHint(puzzle, words, placed);
+			hint = wordGridHint(puzzle, words, placed);
 			next = [...placed];
 			next[hint.slot] = hint.word;
 			const word = words[hint.word];
@@ -249,7 +250,11 @@
 		const free = next.findIndex((word) => word < 0);
 		selected = free < 0 ? null : free;
 		update();
-		frame.hint([...new Set(moved.flatMap((slot) => puzzle.slots[slot].cells))].map((cell) => cellElements[cell]), message);
+		const refs = hint ? [
+			[listElement.children[hint.word].firstChild],
+			hint.reason === "onlyPattern" || hint.reason === "onlySlot" ? puzzle.slots[hint.slot].cells.filter((_, i) => hint.pattern[i] !== "_").map((cell) => cellElements[cell]) : [],
+		] : [];
+		frame.hint([...new Set(moved.flatMap((slot) => puzzle.slots[slot].cells))].map((cell) => cellElements[cell]), message, refs);
 	}
 
 	boardElement.addEventListener("click", (event) => {
