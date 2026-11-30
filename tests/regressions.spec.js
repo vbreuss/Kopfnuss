@@ -791,3 +791,18 @@ test.describe("390 × 640 phone", () => {
 		}
 	}
 });
+
+test("picture games show every picture once before repeating one, across all three games", async ({ page }) => {
+	const readSeen = () => page.evaluate(() => JSON.parse(localStorage.getItem("kopfnuss.pictures.seen")));
+	const last = PICTURES.medium.find((picture) => picture.id !== "ghost").id;
+	const seen = PICTURES.medium.map((picture) => picture.id).filter((id) => id !== last);
+	await open(page, "/games/secret-picture/index.html", "de", { "kopfnuss.secret-picture.settings": settings("easy"), "kopfnuss.pictures.seen": seen });
+	await expect.poll(readSeen).toEqual([...seen, last]);
+
+	await page.evaluate(() => localStorage.setItem("kopfnuss.all-around.settings", JSON.stringify({ difficulty: "medium", seenRules: true })));
+	await page.goto("/games/all-around/index.html");
+	await expect.poll(async () => (await readSeen()).length).toBe(2);
+	const [kept, next] = await readSeen();
+	expect(kept).toBe(last);
+	expect(next, "after the last unseen picture, the next game starts over without repeating it").not.toBe(last);
+});

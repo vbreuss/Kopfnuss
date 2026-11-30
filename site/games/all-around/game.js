@@ -13,7 +13,6 @@
 	}
 
 	const LEVELS = { easy: 0.6, medium: 0.45, hard: 0 };
-	const RECENT_KEY = "kopfnuss.all-around.recent";
 	const EMPTY = 0;
 	const FILLED = 1;
 	const CROSS = 2;
@@ -96,38 +95,21 @@
 		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
 	}
 
-	function readRecent() {
-		try {
-			return JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
-		} catch {
-			return [];
-		}
-	}
-
-	function remember(id) {
-		try {
-			localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...readRecent().filter((recent) => recent !== id)].slice(0, 5)));
-		} catch {
-		}
-	}
-
 	function solutionOf(p) {
 		return p.rows.join("").split("").map((c) => c !== ".");
 	}
 
 	function newPuzzle() {
-		const recent = readRecent();
-		let pool = PICTURES[frame.level].filter((p) => !recent.includes(p.id));
-		if (pool.length === 0) {
-			pool = [...PICTURES[frame.level]];
-		}
-		while (pool.length > 0) {
-			const candidate = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-			const generated = generateAllAround(candidate.rows.length, solutionOf(candidate), LEVELS[frame.level]);
-			if (generated) {
-				picture = candidate;
-				clues = generated;
-				return;
+		const unseen = unseenPictures(PICTURES[frame.level]);
+		for (const pool of [[...unseen], PICTURES[frame.level].filter((p) => !unseen.includes(p))]) {
+			while (pool.length > 0) {
+				const candidate = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+				const generated = generateAllAround(candidate.rows.length, solutionOf(candidate), LEVELS[frame.level]);
+				if (generated) {
+					picture = candidate;
+					clues = generated;
+					return;
+				}
 			}
 		}
 	}
@@ -141,7 +123,7 @@
 			({ clues, cells, history, hints } = saved);
 		} else {
 			newPuzzle();
-			remember(picture.id);
+			markPictureSeen(picture.id);
 			cells = null;
 			history = [];
 			hints = 0;

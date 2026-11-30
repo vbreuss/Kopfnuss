@@ -4507,3 +4507,37 @@ const PICTURES = {
 		},
 	],
 };
+
+const SEEN_PICTURES_KEY = "kopfnuss.pictures.seen";
+
+function readSeenPictures() {
+	try {
+		return JSON.parse(localStorage.getItem(SEEN_PICTURES_KEY)) || [];
+	} catch {
+		return [];
+	}
+}
+
+function writeSeenPictures(seen) {
+	try {
+		localStorage.setItem(SEEN_PICTURES_KEY, JSON.stringify(seen));
+	} catch {
+	}
+}
+
+/** Returns the pictures not played yet in any picture game. Once all are played, starts over without the one played last. */
+function unseenPictures(pictures) {
+	const seen = readSeenPictures();
+	const unseen = pictures.filter((p) => !seen.includes(p.id));
+	if (unseen.length > 0) {
+		return unseen;
+	}
+	const ids = pictures.map((p) => p.id);
+	const last = seen.filter((id) => ids.includes(id)).pop();
+	writeSeenPictures(seen.filter((id) => !ids.includes(id) || id === last));
+	return pictures.length > 1 ? pictures.filter((p) => p.id !== last) : pictures;
+}
+
+function markPictureSeen(id) {
+	writeSeenPictures([...readSeenPictures().filter((seen) => seen !== id), id]);
+}
