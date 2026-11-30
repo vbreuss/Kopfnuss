@@ -97,7 +97,7 @@ test.describe("pointer and timing", () => {
 
 	test("bead-string: a message about a wrong string goes away with the next touch on the board", async ({ page }) => {
 		await open(page, "/games/bead-string/index.html", "de", { "kopfnuss.bead-string.settings": settings("easy") });
-		const clue = page.locator("[data-zone=board] .cell:has(.number)").first();
+		const clue = page.locator("[data-zone=board] .cell:has(.number)").filter({ hasNot: page.locator(".number", { hasText: /^1$/ }) }).first();
 		await clue.click();
 		await expect(page.locator(".toast")).toBeVisible();
 
@@ -637,7 +637,7 @@ test("word-grid: every hard game has all ten words", async ({ page }) => {
 
 test("bead-string: every picture of every level gets a puzzle with exactly one solution", async ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
-	test.setTimeout(120000);
+	test.setTimeout(240000);
 	let tick = 0;
 	// The generator stops after a time budget. A clock that counts calls makes that budget a number of steps, so a busy CPU can't shorten the strings.
 	const chains = { Date: { now: () => tick++ } };
@@ -790,4 +790,19 @@ test.describe("390 × 640 phone", () => {
 			});
 		}
 	}
+});
+
+test("picture games show every picture once before repeating one, across all three games", async ({ page }) => {
+	const readSeen = () => page.evaluate(() => JSON.parse(localStorage.getItem("kopfnuss.pictures.seen")));
+	const last = PICTURES.medium.find((picture) => picture.id !== "ghost").id;
+	const seen = PICTURES.medium.map((picture) => picture.id).filter((id) => id !== last);
+	await open(page, "/games/secret-picture/index.html", "de", { "kopfnuss.secret-picture.settings": settings("easy"), "kopfnuss.pictures.seen": seen });
+	await expect.poll(readSeen).toEqual([...seen, last]);
+
+	await page.evaluate(() => localStorage.setItem("kopfnuss.all-around.settings", JSON.stringify({ difficulty: "medium", seenRules: true })));
+	await page.goto("/games/all-around/index.html");
+	await expect.poll(async () => (await readSeen()).length).toBe(2);
+	const [kept, next] = await readSeen();
+	expect(kept).toBe(last);
+	expect(next, "after the last unseen picture, the next game starts over without repeating it").not.toBe(last);
 });

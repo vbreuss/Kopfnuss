@@ -2,7 +2,6 @@
 	const SIZES = { easy: 10, medium: 15, hard: 20 };
 	const ZOOM_BELOW = 24;
 	const MAX_CELL = 36;
-	const RECENT_KEY = "kopfnuss.secret-picture.recent";
 	const EMPTY = 0;
 	const FILLED = 1;
 	const CROSS = 2;
@@ -106,26 +105,8 @@
 		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
 	}
 
-	function readRecent() {
-		try {
-			return JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
-		} catch {
-			return [];
-		}
-	}
-
-	function remember(id) {
-		try {
-			localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...readRecent().filter((recent) => recent !== id)].slice(0, 5)));
-		} catch {
-		}
-	}
-
 	function pickPicture() {
-		const pictures = NONOGRAMS[frame.level];
-		const recent = readRecent();
-		const fresh = pictures.filter((p) => !recent.includes(p.id));
-		const pool = fresh.length > 0 ? fresh : pictures;
+		const pool = unseenPictures(NONOGRAMS[frame.level]);
 		return pool[Math.floor(Math.random() * pool.length)];
 	}
 
@@ -148,7 +129,7 @@
 			({ cells, history, hints } = saved);
 		} else {
 			picture = pickPicture();
-			remember(picture.id);
+			markPictureSeen(picture.id);
 			cells = null;
 			history = [];
 			hints = 0;

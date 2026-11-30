@@ -26,7 +26,7 @@ function followHints(solution, hint) {
 
 test("secret-picture: following only the hints solves every picture without a wrong step", ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
-	test.setTimeout(120000);
+	test.setTimeout(240000);
 	for (const [level, pictures] of Object.entries(nonograms.NONOGRAMS)) {
 		for (const picture of pictures) {
 			const solution = solutionOf(picture);

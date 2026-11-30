@@ -1,6 +1,5 @@
 (function () {
 	const MAX_LENGTHS = { easy: 8, medium: 10, hard: 12 };
-	const RECENT_KEY = "kopfnuss.bead-string.recent";
 	const SVG = "http://www.w3.org/2000/svg";
 	const STRINGS = {
 		de: {
@@ -87,21 +86,6 @@
 		return STRINGS[Kopfnuss.language][key].replaceAll("{0}", value);
 	}
 
-	function readRecent() {
-		try {
-			return JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
-		} catch {
-			return [];
-		}
-	}
-
-	function remember(id) {
-		try {
-			localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...readRecent().filter((recent) => recent !== id)].slice(0, 10)));
-		} catch {
-		}
-	}
-
 	function colorsOf(p) {
 		return p.rows.join("").split("").map((c) => c === "." ? null : c);
 	}
@@ -112,12 +96,7 @@
 	}
 
 	function newPuzzle() {
-		const recent = readRecent();
-		const fitting = PICTURES[frame.level].filter((p) => singlePixels(p) <= 1);
-		let pool = fitting.filter((p) => !recent.includes(p.id));
-		if (pool.length === 0) {
-			pool = fitting;
-		}
+		const pool = unseenPictures(PICTURES[frame.level].filter((p) => singlePixels(p) <= 1));
 		picture = pool[Math.floor(Math.random() * pool.length)];
 		({ clues, chains: solution, walls } = generateChains(picture.rows.length, colorsOf(picture), MAX_LENGTHS[frame.level], 1000));
 	}
@@ -131,7 +110,7 @@
 			({ clues, solution, walls = [], strings, history, hints } = saved);
 		} else {
 			newPuzzle();
-			remember(picture.id);
+			markPictureSeen(picture.id);
 			strings = [];
 			history = [];
 			hints = 0;
