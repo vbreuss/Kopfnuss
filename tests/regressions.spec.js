@@ -624,7 +624,9 @@ test("word-grid: every hard game has all ten words", async ({ page }) => {
 test("bead-string: every picture of every level gets a puzzle with exactly one solution", async ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
 	test.setTimeout(120000);
-	const chains = {};
+	let tick = 0;
+	// The generator stops after a time budget. A clock that counts calls makes that budget a number of steps, so a busy CPU can't shorten the strings.
+	const chains = { Date: { now: () => tick++ } };
 	const generateChains = evaluate("games/bead-string/generator.js", "generateChains", chains);
 	const maxLengths = { easy: 8, medium: 10, hard: 12 };
 	for (const [level, maxLength] of Object.entries(maxLengths)) {
@@ -636,7 +638,7 @@ test("bead-string: every picture of every level gets a puzzle with exactly one s
 			if (colors.filter((color, index) => color && chains.chainNeighbors(size, index).every((n) => colors[n] !== color)).length > 1) {
 				continue;
 			}
-			const puzzle = generateChains(size, colors, maxLength, 200);
+			const puzzle = generateChains(size, colors, maxLength, 300);
 			expect(chains.solveChains(size, puzzle.clues, puzzle.walls, 2, 100000).count, `${level} ${picture.id} must have one solution`).toBe(1);
 			expect(puzzle.chains.flat().sort((a, b) => a - b), `${level} ${picture.id} must cover the picture`).toEqual(colors.flatMap((color, index) => color ? [index] : []));
 			expect(puzzle.walls.every((cell) => !colors[cell]), `${level} ${picture.id} must only mark background cells`).toBe(true);
