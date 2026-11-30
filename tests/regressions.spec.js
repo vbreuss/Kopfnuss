@@ -152,7 +152,7 @@ test.describe("pointer and timing", () => {
 			}
 			sample();
 		}), start);
-		expect(pulsed, "the hint must pulse two islands").toBe(2);
+		expect(pulsed, "the hint must pulse the two islands of the bridge and the islands its text names").toBeGreaterThanOrEqual(2);
 		expect(shift, "an island must stay within half its size of its place").toBeLessThan(0.5);
 	});
 
@@ -758,6 +758,54 @@ test("kingdoms: a hint clears a wrong crown first and the tip stays until the ne
 	await expect(page.locator(".tip"), "the next move must close the tip").toBeHidden();
 	await expect(page.locator(".hinted"), "the next move must clear the marks").toHaveCount(0);
 });
+
+test("kingdoms: a hint marks what its words name in their colors, until the tip closes", async ({ page }) => {
+	const kingdoms = evaluate("games/kingdoms/generator.js", "({ generateKingdoms, kingdomsHint })", { Math });
+	let puzzle;
+	let cells;
+	let hint;
+	do {
+		puzzle = kingdoms.generateKingdoms(8);
+		cells = new Array(64).fill(0);
+		puzzle.crowns.slice(2).forEach((col, row) => cells[(row + 2) * 8 + col] = 2);
+		hint = kingdoms.kingdomsHint(8, puzzle.regions, cells);
+	} while (hint.refs.length === 0);
+	await open(page, "/games/kingdoms/index.html", "de", {
+		"kopfnuss.kingdoms.settings": settings("easy"),
+		"kopfnuss.kingdoms.game": savedGame("easy", { autoMarks: false }, { puzzle, colors: [], cells, auto: cells.map(() => false), history: [], hints: 0 }),
+	});
+	await page.locator(".tools .tool", { hasText: "Tipp" }).click();
+
+	const refs = page.locator(".tip .hint-ref");
+	await expect(refs).toHaveCount(hint.refs.length);
+	for (const [i, group] of hint.refs.entries()) {
+		const color = await refs.nth(i).evaluate((element) => element.style.getPropertyValue("--mark"));
+		const marked = await page.locator("[data-zone=board] .cell").evaluateAll((elements, color) => elements
+			.map((element, index) => element.classList.contains("hint-mark") && element.style.getPropertyValue("--mark") === color ? index : -1)
+			.filter((index) => index >= 0), color);
+		expect(marked, `${hint.reason}: the cells of words ${i + 1} must be marked in their color`).toEqual([...group].sort((a, b) => a - b));
+	}
+
+	await page.getByRole("button", { name: "Tipp schließen" }).click();
+	await expect(page.locator(".hint-mark"), "closing the tip must clear the marks").toHaveCount(0);
+});
+
+for (const game of PLAYABLE) {
+	test(`${game.id}: every marked part of a hint text has its marks on the board, and the other way round`, async ({ page, isMobile }) => {
+		test.skip(isMobile, "the marks don't depend on the screen");
+		await open(page, `/games/${game.id}/index.html`, "de", { [`kopfnuss.${game.id}.settings`]: settings("easy") });
+		const hint = page.locator(".tools .tool", { hasText: "Tipp" });
+		test.skip(await hint.count() === 0, "the game has no hint");
+		await hint.click();
+		await page.waitForTimeout(100);
+
+		const { refs, marks } = await page.evaluate(() => ({
+			refs: [...document.querySelectorAll(".tip .hint-ref")].map((element) => element.style.getPropertyValue("--mark")),
+			marks: [...new Set([...document.querySelectorAll(".hint-mark")].map((element) => element.style.getPropertyValue("--mark")))],
+		}));
+		expect(new Set(marks), `${await page.locator(".tip").textContent()} must mark what its words name`).toEqual(new Set(refs));
+	});
+}
 
 test("hints: the tip hangs from the top edge with a lightbulb and leaves the board free", async ({ page, isMobile }) => {
 	await openKingdomsWithWrongCrown(page);

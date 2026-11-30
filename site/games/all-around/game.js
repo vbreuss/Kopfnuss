@@ -25,9 +25,9 @@
 			empty: "Sicher leer",
 			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
 			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
-			zero: "Eine 0 heißt: Alle Felder rundherum bleiben leer.",
-			satisfied: "Um die {0} sind schon {0} Felder ausgemalt. Also bleibt dieses Feld leer.",
-			needsAll: "Die {0} braucht noch genau so viele Felder, wie um sie herum frei sind. Also wird dieses Feld ausgemalt.",
+			zero: "[Eine 0] heißt: [Alle Felder rundherum] bleiben leer.",
+			satisfied: "Um [die {0}] sind schon [{0} Felder ausgemalt]. Also bleibt dieses Feld leer.",
+			needsAll: "[Die {0}] braucht noch genau so viele Felder, wie [um sie herum frei] sind. Also wird dieses Feld ausgemalt.",
 		},
 		en: {
 			picture: "Picture",
@@ -37,9 +37,9 @@
 			empty: "Surely empty",
 			wrong: "These cells were wrong and are empty again.",
 			wrongOne: "This cell was wrong and is empty again.",
-			zero: "A 0 means every cell around it stays empty.",
-			satisfied: "The {0} already has {0} filled cells around it, so this cell stays empty.",
-			needsAll: "The {0} still needs exactly as many cells as are free around it, so this cell gets filled.",
+			zero: "[A 0] means [every cell around it] stays empty.",
+			satisfied: "[The {0}] already has [{0} filled cells] around it, so this cell stays empty.",
+			needsAll: "[The {0}] still needs exactly as many cells as are [free around it], so this cell gets filled.",
 		},
 	};
 	const RULES = {
@@ -210,7 +210,7 @@
 		const before = [...cells];
 		const mistakes = cells.map((state, index) => state === FILLED && !solution[index] || state === CROSS && solution[index] ? index : -1).filter((index) => index >= 0);
 		let message;
-		let reasonCells = [];
+		let refs = [];
 		if (mistakes.length > 0) {
 			mistakes.forEach((index) => cells[index] = EMPTY);
 			message = text(mistakes.length === 1 ? "wrongOne" : "wrong");
@@ -218,13 +218,14 @@
 			const step = allAroundHint(clues, neighborhoods, cells.map((state) => state === FILLED ? true : state === CROSS ? false : null));
 			cells[step.index] = step.fill ? FILLED : CROSS;
 			message = text(step.reason, clues[step.clue]);
-			reasonCells = neighborhoods[step.clue];
+			const around = { zero: () => true, satisfied: (index) => before[index] === FILLED, needsAll: (index) => before[index] === EMPTY }[step.reason];
+			refs = [[cellElements[step.clue].querySelector(".clue")], neighborhoods[step.clue].filter(around).map((index) => cellElements[index])];
 		}
 		history.push(before);
 		hints++;
 		save();
 		update();
-		frame.hint(cells.map((state, index) => state !== before[index] ? cellElements[index] : null), message, reasonCells.map((index) => cellElements[index]));
+		frame.hint(cells.map((state, index) => state !== before[index] ? cellElements[index] : null), message, refs);
 	}
 
 	function renderMode() {

@@ -1045,6 +1045,19 @@ html[lang="en"] .legal article:not([lang="en"]) {
 	outline-offset: -3px;
 }
 
+.hint-mark {
+	box-shadow: inset 0 0 0 3px var(--mark), inset 0 0 0 999px color-mix(in srgb, var(--mark) 25%, transparent) !important;
+}
+
+.hint-ref {
+	padding: 0 3px;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--mark) 25%, transparent);
+	box-shadow: inset 0 -3px var(--mark);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+
 dialog {
 	width: min(440px, calc(100% - 32px));
 	max-height: calc(100% - 32px);

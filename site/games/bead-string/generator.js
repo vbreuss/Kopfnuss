@@ -182,20 +182,23 @@ function chainsHint(size, clues, walls, strings) {
 	const longer = open.filter((i) => clues[i].value > 1 && options.get(i));
 	const only = longer.find((i) => options.get(i).length === 1);
 	if (only !== undefined) {
-		return { path: options.get(only)[0].path, reason: "onlyPath", value: clues[only].value };
+		const { path, partner } = options.get(only)[0];
+		return { path, reason: "onlyPath", value: clues[only].value, refs: [[clues[only].cell], [clues[partner].cell]] };
 	}
 	for (const i of longer) {
-		const fitting = options.get(i).filter((option) => {
+		const blockedBy = (option) => {
 			const cells = new Set(option.path);
-			return open.every((k) => k === i || k === option.partner || !options.get(k)
-				|| options.get(k).some((other) => other.partner !== i && other.partner !== option.partner && other.path.every((cell) => !cells.has(cell))));
-		});
+			return open.find((k) => k !== i && k !== option.partner && options.get(k)
+				&& !options.get(k).some((other) => other.partner !== i && other.partner !== option.partner && other.path.every((cell) => !cells.has(cell))));
+		};
+		const fitting = options.get(i).filter((option) => blockedBy(option) === undefined);
 		if (fitting.length === 1) {
-			return { path: fitting[0].path, reason: "blocks", value: clues[i].value };
+			const other = options.get(i).find((option) => option !== fitting[0]);
+			return { path: fitting[0].path, reason: "blocks", value: clues[i].value, refs: [[clues[i].cell], [clues[blockedBy(other)].cell]] };
 		}
 	}
 	const single = open.find((i) => clues[i].value === 1);
-	return single === undefined ? null : { path: [clues[single].cell], reason: "single", value: 1 };
+	return single === undefined ? null : { path: [clues[single].cell], reason: "single", value: 1, refs: [] };
 }
 
 function chainKey(chain) {

@@ -131,7 +131,7 @@ function islandsHint(islands, clues, edges, crossings, values) {
 	const incident = islands.map((_, island) => edges.map((edge, e) => edge.a === island || edge.b === island ? e : -1).filter((e) => e >= 0));
 	const sumOf = (test, island) => incident[island].reduce((sum, e) => sum + test[e], 0);
 	const remaining = islands.map((_, island) => clues[island] - sumOf(values, island));
-	function cuts(e, count) {
+	function cutOff(e, count) {
 		const test = [...values];
 		test[e] = count;
 		const seen = new Set([edges[e].a]);
@@ -145,7 +145,7 @@ function islandsHint(islands, clues, edges, crossings, values) {
 				}
 			}
 		}
-		return seen.size < islands.length && [...seen].every((island) => sumOf(test, island) === clues[island]);
+		return seen.size < islands.length && [...seen].every((island) => sumOf(test, island) === clues[island]) ? [...seen] : null;
 	}
 	function most(e, withCuts) {
 		if (crossings[e].some((other) => values[other] > 0)) {
@@ -153,7 +153,7 @@ function islandsHint(islands, clues, edges, crossings, values) {
 		}
 		let high = Math.min(2, values[e] + Math.min(remaining[edges[e].a], remaining[edges[e].b]));
 		for (let count = values[e] + 1; withCuts && count <= high; count++) {
-			if (cuts(e, count)) {
+			if (cutOff(e, count)) {
 				high = count - 1;
 			}
 		}
@@ -170,7 +170,10 @@ function islandsHint(islands, clues, edges, crossings, values) {
 			const edge = open.find((e) => remaining[island] > total - spare[e]);
 			if (edge !== undefined) {
 				const reason = withCuts ? "cut" : open.length === 1 ? "onlyOne" : "needs";
-				return { edge, island, reason, count: remaining[island] };
+				const others = open.filter((e) => e !== edge).map((e) => edges[e].a === island ? edges[e].b : edges[e].a);
+				const cut = incident[island].filter((e) => e !== edge && most(e, true) < most(e, false)).map((e) => cutOff(e, most(e, true) + 1)).find(Boolean);
+				const refs = { onlyOne: [[island]], needs: [[island], others], cut: [[island], (cut || []).filter((other) => other !== island)] }[reason];
+				return { edge, island, reason, count: remaining[island], refs };
 			}
 		}
 	}

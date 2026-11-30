@@ -10,9 +10,9 @@
 			erase: "Löschen",
 			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
 			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
-			single: "Hier passt nur noch die {0}. Alle anderen Zahlen stehen schon in dieser Zeile oder Spalte.",
-			sure: "Dieser Abschnitt braucht sicher die {0}, egal wo seine Reihe anfängt. Und die {0} passt nur in dieses Feld.",
-			run: "Hier passt nur noch die {0}. Andere Zahlen stehen schon in Zeile oder Spalte, würden eine Lücke in den Abschnitt reißen oder werden von einem anderen Abschnitt gebraucht.",
+			single: "Hier passt nur noch die {0}. [Alle anderen Zahlen] stehen schon in dieser Zeile oder Spalte.",
+			sure: "[Dieser Abschnitt] braucht sicher die {0}, egal wo seine Reihe anfängt. Und die {0} passt nur in dieses Feld.",
+			run: "Hier passt nur noch die {0}. Andere Zahlen stehen schon in Zeile oder Spalte, würden eine Lücke in [seine Abschnitte] reißen oder werden von einem anderen Abschnitt gebraucht.",
 			tryOut: "Probier es aus: Jede andere Zahl führt hier nach ein paar sicheren Zügen zu einem Widerspruch. Also gehört die {0} hierher.",
 			reveal: "Hier gehört die {0} hin.",
 		},
@@ -21,9 +21,9 @@
 			erase: "Erase",
 			wrong: "These cells were wrong and are empty again.",
 			wrongOne: "This cell was wrong and is empty again.",
-			single: "Only {0} fits here. All other numbers are already in this row or column.",
-			sure: "This section surely needs a {0}, wherever its run starts. And {0} only fits in this cell.",
-			run: "Only {0} fits here. Other numbers are already in the row or column, would leave a gap in the section, or are needed by another section.",
+			single: "Only {0} fits here. [All other numbers] are already in this row or column.",
+			sure: "[This section] surely needs a {0}, wherever its run starts. And {0} only fits in this cell.",
+			run: "Only {0} fits here. Other numbers are already in the row or column, would leave a gap in [its sections], or are needed by another section.",
 			tryOut: "Try it: every other number here leads to a contradiction after a few sure steps. So {0} goes here.",
 			reveal: "{0} goes here.",
 		},
@@ -281,23 +281,23 @@
 		const before = snapshot();
 		const wrong = values.map((value, index) => !puzzle.black[index] && value !== 0 && value !== puzzle.solution[index] ? index : -1).filter((index) => index >= 0);
 		let message;
-		let reasonCells = [];
+		let refs = [];
 		if (wrong.length > 0) {
 			wrong.forEach((index) => place(index, 0));
 			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
 		} else {
 			const empty = values.findIndex((value, index) => !puzzle.black[index] && value === 0);
-			const hint = lueckenlosHint(puzzle.size, puzzle.black, puzzle.clues, values) || { index: empty, value: puzzle.solution[empty], reason: "reveal", cells: [empty] };
+			const hint = lueckenlosHint(puzzle.size, puzzle.black, puzzle.clues, values) || { index: empty, value: puzzle.solution[empty], reason: "reveal", refs: [] };
 			place(hint.index, hint.value);
 			selected = hint.index;
 			message = text(hint.reason, hint.value);
-			reasonCells = hint.cells;
+			refs = hint.refs;
 		}
 		history.push(before);
 		hints++;
 		save();
 		update();
-		frame.hint(values.map((value, index) => value !== before.values[index] ? cellElements[index] : null), message, reasonCells.map((index) => cellElements[index]));
+		frame.hint(values.map((value, index) => value !== before.values[index] ? cellElements[index] : null), message, refs.map((group) => group.map((index) => cellElements[index])));
 	}
 
 	function select(index) {

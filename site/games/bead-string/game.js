@@ -10,8 +10,8 @@
 			drag: "Zieh von dieser {0} über die Felder zur anderen {0} in derselben Farbe.",
 			wrong: "Diese Schnüre waren falsch und sind jetzt weg.",
 			wrongOne: "Diese Schnur war falsch und ist jetzt weg.",
-			onlyPath: "Diese {0} kann nur noch auf einem Weg mit der anderen {0} verbunden werden.",
-			blocks: "Jeder andere Weg dieser {0} würde einer anderen Zahl den letzten Weg versperren.",
+			onlyPath: "[Diese {0}] kann nur noch auf einem Weg mit [der anderen {0}] verbunden werden.",
+			blocks: "Jeder andere Weg [dieser {0}] würde [einer anderen Zahl] den letzten Weg versperren.",
 			single: "Eine 1 ist eine Schnur aus einer einzigen Perle.",
 			reveal: "Diese Schnur gehört zur Lösung.",
 		},
@@ -23,8 +23,8 @@
 			drag: "Drag from this {0} across the cells to the other {0} of the same color.",
 			wrong: "These strings were wrong and are gone now.",
 			wrongOne: "This string was wrong and is gone now.",
-			onlyPath: "This {0} can only be connected to the other {0} in one way now.",
-			blocks: "Any other way for this {0} would block the last way for another number.",
+			onlyPath: "[This {0}] can only be connected to [the other {0}] in one way now.",
+			blocks: "Any other way for [this {0}] would block the last way for [another number].",
 			single: "A 1 is a string of a single bead.",
 			reveal: "This string is part of the solution.",
 		},
@@ -279,21 +279,23 @@
 		const wrong = strings.filter((string) => !correct.has(chainKey(string)));
 		let changed;
 		let message;
+		let refs = [];
 		if (wrong.length > 0) {
 			commit(strings.filter((string) => correct.has(chainKey(string))));
 			changed = wrong.flat();
 			message = text(wrong.length === 1 ? "wrongOne" : "wrong");
 		} else {
 			const placed = new Set(strings.map(chainKey));
-			const hint = chainsHint(size, clues, walls, strings) || { path: solution.find((chain) => !placed.has(chainKey(chain))), reason: "reveal" };
+			const hint = chainsHint(size, clues, walls, strings) || { path: solution.find((chain) => !placed.has(chainKey(chain))), reason: "reveal", refs: [] };
 			commit([...strings, [...hint.path]]);
 			changed = hint.path;
 			message = text(hint.reason, hint.value);
+			refs = hint.refs.map((group) => group.map((cell) => cellElements[cell].querySelector(".number")));
 		}
 		hints++;
 		save();
 		update();
-		frame.hint(changed.map((cell) => cellElements[cell]), message);
+		frame.hint(changed.map((cell) => cellElements[cell]), message, refs);
 	}
 
 	function cellAt(x, y) {

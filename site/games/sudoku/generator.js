@@ -130,7 +130,7 @@ function sudokuHint(size, values, peers) {
 	for (const i of byCount) {
 		const left = options[i].filter((value) => !fails(order[i], value));
 		if (left.length === 1) {
-			return { index: order[i], value: left[0], reason: "tryOut", cells: [order[i]] };
+			return { index: order[i], value: left[0], reason: "tryOut", refs: [] };
 		}
 	}
 	return null;
@@ -155,7 +155,7 @@ function sudokuSimpleHint(size, values, peers) {
 		const empty = unit.cells.filter((index) => values[index] === 0);
 		if (empty.length === 1) {
 			const value = symbols.find((v) => !unit.cells.some((index) => values[index] === v));
-			return { index: empty[0], value, reason: "last" + unit.kind, cells: unit.cells };
+			return { index: empty[0], value, reason: "last" + unit.kind, refs: [unit.cells] };
 		}
 	}
 	for (const unit of units) {
@@ -168,7 +168,10 @@ function sudokuSimpleHint(size, values, peers) {
 				return { contradiction: true };
 			}
 			if (places.length === 1) {
-				return { index: places[0], value, reason: "only" + unit.kind, cells: unit.cells };
+				const blockers = unit.cells
+					.filter((index) => values[index] === 0 && index !== places[0])
+					.flatMap((index) => peers[index].filter((peer) => values[peer] === value));
+				return { index: places[0], value, reason: "only" + unit.kind, refs: [unit.cells, [...new Set(blockers)]] };
 			}
 		}
 	}
@@ -178,7 +181,7 @@ function sudokuSimpleHint(size, values, peers) {
 			return { contradiction: true };
 		}
 		if (options.length === 1) {
-			return { index, value: options[0], reason: "single", cells: peers[index].filter((peer) => values[peer] !== 0) };
+			return { index, value: options[0], reason: "single", refs: [peers[index].filter((peer) => values[peer] !== 0)] };
 		}
 	}
 	return null;

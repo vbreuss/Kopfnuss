@@ -242,20 +242,20 @@ function lueckenlosHint(size, black, clues, values) {
 
 	for (let index = 0; index < values.length; index++) {
 		if (base[index].length === 1) {
-			return { index, value: base[index][0], reason: "single", cells: lineOf(index).filter((cell) => shown(cell)) };
+			return { index, value: base[index][0], reason: "single", refs: [lineOf(index).filter((cell) => shown(cell))] };
 		}
 	}
 	for (let s = 0; s < sections.length; s++) {
 		for (const n of sure[s].filter((n) => !sections[s].some((cell) => values[cell] === n))) {
 			const places = sections[s].filter((cell) => options[cell].includes(n));
 			if (places.length === 1) {
-				return { index: places[0], value: n, reason: "sure", cells: sections[s] };
+				return { index: places[0], value: n, reason: "sure", refs: [sections[s]] };
 			}
 		}
 	}
 	for (let index = 0; index < values.length; index++) {
 		if (options[index].length === 1) {
-			return { index, value: options[index][0], reason: "run", cells: cellSections[index].flatMap((s) => sections[s]) };
+			return { index, value: options[index][0], reason: "run", refs: [cellSections[index].flatMap((s) => sections[s])] };
 		}
 	}
 	const fails = (index, n) => {
@@ -281,7 +281,7 @@ function tryOut(options, fails) {
 	for (const index of order) {
 		const left = options[index].filter((n) => !fails(index, n));
 		if (left.length === 1) {
-			return { index, value: left[0], reason: "tryOut", cells: [index] };
+			return { index, value: left[0], reason: "tryOut", refs: [] };
 		}
 	}
 	return null;

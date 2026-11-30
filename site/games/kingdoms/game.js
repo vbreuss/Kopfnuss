@@ -12,20 +12,20 @@
 			hints: "Tipps",
 			wrong: "Diese Felder waren falsch und sind jetzt wieder leer.",
 			wrongOne: "Dieses Feld war falsch und ist jetzt wieder leer.",
-			lastRow: "In dieser Zeile ist nur noch dieses Feld frei. Hier muss die Krone hin.",
-			lastColumn: "In dieser Spalte ist nur noch dieses Feld frei. Hier muss die Krone hin.",
-			lastKingdom: "In diesem Königreich ist nur noch dieses Feld frei. Hier muss die Krone hin.",
-			kingdomInRow: "Alle freien Felder dieses Königreichs liegen in einer Zeile. Seine Krone steht also in dieser Zeile, und hier kann keine stehen.",
-			kingdomInColumn: "Alle freien Felder dieses Königreichs liegen in einer Spalte. Seine Krone steht also in dieser Spalte, und hier kann keine stehen.",
-			rowInKingdom: "Alle freien Felder dieser Zeile liegen in einem Königreich. Dessen Krone steht also in dieser Zeile, und hier kann keine stehen.",
-			columnInKingdom: "Alle freien Felder dieser Spalte liegen in einem Königreich. Dessen Krone steht also in dieser Spalte, und hier kann keine stehen.",
-			kingdomInRowMany: "Diese {0} Königreiche haben nur in {0} Zeilen freie Felder. Ihre Kronen füllen diese Zeilen, also kann hier keine stehen.",
-			kingdomInColumnMany: "Diese {0} Königreiche haben nur in {0} Spalten freie Felder. Ihre Kronen füllen diese Spalten, also kann hier keine stehen.",
-			rowInKingdomMany: "Die freien Felder dieser {0} Zeilen liegen in nur {0} Königreichen. Deren Kronen stehen also in diesen Zeilen, und hier kann keine stehen.",
-			columnInKingdomMany: "Die freien Felder dieser {0} Spalten liegen in nur {0} Königreichen. Deren Kronen stehen also in diesen Spalten, und hier kann keine stehen.",
-			blockRow: "Eine Krone hier würde jedes freie Feld dieser Zeile sperren. Hier kann also keine stehen.",
-			blockColumn: "Eine Krone hier würde jedes freie Feld dieser Spalte sperren. Hier kann also keine stehen.",
-			blockKingdom: "Eine Krone hier würde jedes freie Feld dieses Königreichs sperren. Hier kann also keine stehen.",
+			lastRow: "In [dieser Zeile] ist nur noch dieses Feld frei. Hier muss die Krone hin.",
+			lastColumn: "In [dieser Spalte] ist nur noch dieses Feld frei. Hier muss die Krone hin.",
+			lastKingdom: "In [diesem Königreich] ist nur noch dieses Feld frei. Hier muss die Krone hin.",
+			kingdomInRow: "Alle freien Felder [dieses Königreichs] liegen in [einer Zeile]. Seine Krone steht also in dieser Zeile, und hier kann keine stehen.",
+			kingdomInColumn: "Alle freien Felder [dieses Königreichs] liegen in [einer Spalte]. Seine Krone steht also in dieser Spalte, und hier kann keine stehen.",
+			rowInKingdom: "Alle freien Felder [dieser Zeile] liegen in [einem Königreich]. Dessen Krone steht also in dieser Zeile, und hier kann keine stehen.",
+			columnInKingdom: "Alle freien Felder [dieser Spalte] liegen in [einem Königreich]. Dessen Krone steht also in dieser Spalte, und hier kann keine stehen.",
+			kingdomInRowMany: "[Diese {0} Königreiche] haben nur in [{0} Zeilen] freie Felder. Ihre Kronen füllen diese Zeilen, also kann hier keine stehen.",
+			kingdomInColumnMany: "[Diese {0} Königreiche] haben nur in [{0} Spalten] freie Felder. Ihre Kronen füllen diese Spalten, also kann hier keine stehen.",
+			rowInKingdomMany: "Die freien Felder [dieser {0} Zeilen] liegen in nur [{0} Königreichen]. Deren Kronen stehen also in diesen Zeilen, und hier kann keine stehen.",
+			columnInKingdomMany: "Die freien Felder [dieser {0} Spalten] liegen in nur [{0} Königreichen]. Deren Kronen stehen also in diesen Spalten, und hier kann keine stehen.",
+			blockRow: "Eine Krone hier würde jedes freie Feld [dieser Zeile] sperren. Hier kann also keine stehen.",
+			blockColumn: "Eine Krone hier würde jedes freie Feld [dieser Spalte] sperren. Hier kann also keine stehen.",
+			blockKingdom: "Eine Krone hier würde jedes freie Feld [dieses Königreichs] sperren. Hier kann also keine stehen.",
 			tryOut: "Probier es aus: Mit einer Krone hier bleibt nach ein paar Kronen, die dann sicher sind, in einer Zeile, Spalte oder einem Königreich kein Feld frei.",
 			reveal: "Hier steht eine Krone.",
 		},
@@ -35,20 +35,20 @@
 			hints: "Hints",
 			wrong: "These cells were wrong and are empty again.",
 			wrongOne: "This cell was wrong and is empty again.",
-			lastRow: "This is the only free cell left in this row. The crown goes here.",
-			lastColumn: "This is the only free cell left in this column. The crown goes here.",
-			lastKingdom: "This is the only free cell left in this kingdom. The crown goes here.",
-			kingdomInRow: "All free cells of this kingdom are in one row. Its crown is in that row, so none can go here.",
-			kingdomInColumn: "All free cells of this kingdom are in one column. Its crown is in that column, so none can go here.",
-			rowInKingdom: "All free cells of this row are in one kingdom. That kingdom's crown is in this row, so none can go here.",
-			columnInKingdom: "All free cells of this column are in one kingdom. That kingdom's crown is in this column, so none can go here.",
-			kingdomInRowMany: "These {0} kingdoms only have free cells in {0} rows. Their crowns fill those rows, so none can go here.",
-			kingdomInColumnMany: "These {0} kingdoms only have free cells in {0} columns. Their crowns fill those columns, so none can go here.",
-			rowInKingdomMany: "The free cells of these {0} rows are in just {0} kingdoms. Those crowns are in these rows, so none can go here.",
-			columnInKingdomMany: "The free cells of these {0} columns are in just {0} kingdoms. Those crowns are in these columns, so none can go here.",
-			blockRow: "A crown here would block every free cell of this row. So none can go here.",
-			blockColumn: "A crown here would block every free cell of this column. So none can go here.",
-			blockKingdom: "A crown here would block every free cell of this kingdom. So none can go here.",
+			lastRow: "This is the only free cell left in [this row]. The crown goes here.",
+			lastColumn: "This is the only free cell left in [this column]. The crown goes here.",
+			lastKingdom: "This is the only free cell left in [this kingdom]. The crown goes here.",
+			kingdomInRow: "All free cells of [this kingdom] are in [one row]. Its crown is in that row, so none can go here.",
+			kingdomInColumn: "All free cells of [this kingdom] are in [one column]. Its crown is in that column, so none can go here.",
+			rowInKingdom: "All free cells of [this row] are in [one kingdom]. That kingdom's crown is in this row, so none can go here.",
+			columnInKingdom: "All free cells of [this column] are in [one kingdom]. That kingdom's crown is in this column, so none can go here.",
+			kingdomInRowMany: "[These {0} kingdoms] only have free cells in [{0} rows]. Their crowns fill those rows, so none can go here.",
+			kingdomInColumnMany: "[These {0} kingdoms] only have free cells in [{0} columns]. Their crowns fill those columns, so none can go here.",
+			rowInKingdomMany: "The free cells of [these {0} rows] are in just [{0} kingdoms]. Those crowns are in these rows, so none can go here.",
+			columnInKingdomMany: "The free cells of [these {0} columns] are in just [{0} kingdoms]. Those crowns are in these columns, so none can go here.",
+			blockRow: "A crown here would block every free cell of [this row]. So none can go here.",
+			blockColumn: "A crown here would block every free cell of [this column]. So none can go here.",
+			blockKingdom: "A crown here would block every free cell of [this kingdom]. So none can go here.",
 			tryOut: "Try it: with a crown here, after a few crowns that are then certain, a row, column or kingdom has no free cell left.",
 			reveal: "A crown goes here.",
 		},
@@ -128,7 +128,7 @@
 		const isCrown = (index) => crowns[Math.floor(index / size)] === index % size;
 		const wrong = cells.map((state, index) => (state === CROWN && !isCrown(index)) || (state === MARK && isCrown(index)) ? index : -1).filter((index) => index >= 0);
 		let message;
-		let reasonCells = [];
+		let refs = [];
 		if (wrong.length > 0) {
 			for (const index of wrong) {
 				const was = cells[index];
@@ -147,19 +147,19 @@
 				autoMark(hint.index, true);
 			}
 			message = text(hint.reason + (hint.count > 1 ? "Many" : ""), hint.count);
-			reasonCells = hint.cells;
+			refs = hint.refs;
 		}
 		history.push(before);
 		hints++;
 		save();
 		update();
-		frame.hint(cells.map((state, index) => state !== before.cells[index] ? cellElements[index] : null), message, reasonCells.map((index) => cellElements[index]));
+		frame.hint(cells.map((state, index) => state !== before.cells[index] ? cellElements[index] : null), message, refs.map((group) => group.map((index) => cellElements[index])));
 	}
 
 	function revealCrown() {
 		const row = puzzle.crowns.findIndex((col, r) => cells[r * puzzle.size + col] !== CROWN);
 		const index = row * puzzle.size + puzzle.crowns[row];
-		return { index, crown: true, reason: "reveal", cells: [index] };
+		return { index, crown: true, reason: "reveal", refs: [] };
 	}
 
 	function snapshot() {

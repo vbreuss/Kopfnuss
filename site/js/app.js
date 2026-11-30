@@ -3,6 +3,7 @@
 	const THEMES = ["light", "dark", "auto"];
 	const LEVELS = ["easy", "medium", "hard", "expert"];
 	const CATEGORIES = ["words", "numbers", "logic"];
+	const HUES = ["red", "orange", "lime", "green", "teal", "cyan", "blue", "indigo", "violet", "fuchsia", "pink"];
 	const HINT_PAUSE = { easy: 2000, medium: 3000, hard: 5000, expert: 7000 };
 	const TOOLS = {
 		undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
@@ -573,7 +574,10 @@
 		const toast = el("p", "toast");
 		const tip = el("p", "tip");
 		const tipText = el("span");
-		const tipClose = button("tip-close", "×", () => hideBanner(tip));
+		const tipClose = button("tip-close", "×", () => {
+			hideBanner(tip);
+			clearMarks();
+		});
 		const tipIcon = strokeIcon(TOOLS.hint);
 		const rulesDialog = el("dialog");
 		const settingsDialog = el("dialog");
@@ -592,6 +596,11 @@
 		let pendingLevel = null;
 		let endTimeouts = [];
 		let hinted = [];
+		let marked = [];
+		const markColors = ["blue", "orange", "fuchsia", "teal", "red"].filter((hue) => {
+			const distance = Math.abs(HUES.indexOf(hue) - HUES.indexOf(gameInfo.color));
+			return Math.min(distance, HUES.length - distance) > 1;
+		}).map((hue) => "var(--" + hue + ")");
 		let linkKey = null;
 		let generating = false;
 		let pendingLink = null;
@@ -833,6 +842,7 @@
 						return;
 					}
 					if (name === "hint" && !tip.hidden) {
+						wave(marked.flat());
 						wave(hinted);
 						return;
 					}
@@ -1069,19 +1079,43 @@
 			}
 			hinted = cells.filter(Boolean);
 			hinted.forEach((cell) => cell.classList.add("hinted"));
+			marked = reasons.map((group, i) => {
+				const elements = [group].flat().filter(Boolean);
+				elements.forEach((element) => {
+					element.classList.add("hint-mark");
+					element.style.setProperty("--mark", markColors[i % markColors.length]);
+				});
+				return elements;
+			});
 			if (text) {
 				toast.hidden = true;
-				tipText.textContent = text;
+				tipText.replaceChildren(...text.split(/\[([^\]]*)\]/).map((part, i) => {
+					if (i % 2 === 0) {
+						return part;
+					}
+					const ref = el("span", "hint-ref", part);
+					ref.style.setProperty("--mark", markColors[(i - 1) / 2 % markColors.length]);
+					return ref;
+				}));
 				tipClose.setAttribute("aria-label", t("closeTip"));
 				showBanner(tip);
 			}
-			wave(reasons);
+			wave(marked.flat());
 			wave(hinted);
+		}
+
+		function clearMarks() {
+			marked.flat().forEach((element) => {
+				element.classList.remove("hint-mark");
+				element.style.removeProperty("--mark");
+			});
+			marked = [];
 		}
 
 		function clearHint() {
 			hinted.forEach((cell) => cell.classList.remove("hinted"));
 			hinted = [];
+			clearMarks();
 			hideBanner(tip);
 		}
 
