@@ -1,5 +1,5 @@
 (function () {
-	const LEVELS = { easy: { size: 4, presses: 5 }, medium: { size: 5, presses: 8 }, hard: { size: 6, presses: 12 } };
+	const LEVELS = { easy: { size: 4, presses: 5 }, medium: { size: 5, presses: 8, chaseOnly: true }, hard: { size: 6, presses: 12 } };
 	const STRINGS = {
 		de: {
 			lightsOn: "Lichter an",
@@ -68,8 +68,8 @@
 		if (saved) {
 			({ puzzle, lights, pressed, history, moves, hints } = saved);
 		} else {
-			const { size, presses } = LEVELS[frame.level];
-			puzzle = generateLights(size, presses);
+			const { size, presses, chaseOnly } = LEVELS[frame.level];
+			puzzle = generateLights(size, presses, chaseOnly);
 			lights = [...puzzle.lights];
 			pressed = new Array(lights.length).fill(false);
 			history = [];
