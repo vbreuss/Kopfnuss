@@ -147,6 +147,17 @@
 		return result;
 	}
 
+	/** The filled grid with the given letters in plain ink, for the start page. */
+	function pictureSvg() {
+		const safe = (value) => value.replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+		const cells = [...letters()].map(([index, list]) => {
+			const x = index % puzzle.width * 20;
+			const y = Math.floor(index / puzzle.width) * 20;
+			return '<rect class="cell" x="' + (x + 1) + '" y="' + (y + 1) + '" width="18" height="18" rx="3" stroke-width="1.5"/><text class="' + (fixed.has(index) ? "ink" : "pick") + '" x="' + (x + 10) + '" y="' + (y + 14.5) + '">' + safe(fixed.get(index) || list[0]) + "</text>";
+		}).join("");
+		return '<svg viewBox="0 0 ' + puzzle.width * 20 + " " + puzzle.height * 20 + '"><g font-size="12" font-weight="900" text-anchor="middle">' + cells + "</g></svg>";
+	}
+
 	function update() {
 		const current = letters();
 		let conflicts = 0;
@@ -188,7 +199,7 @@
 		if (solved && !wasSolved) {
 			selected = null;
 			cellElements.forEach((cell) => cell.classList.remove("selected"));
-			frame.finish({ won: true, cells: cellElements.filter((cell) => !cell.classList.contains("gap")), stats: [[text("hints"), hints]] });
+			frame.finish({ won: true, cells: cellElements.filter((cell) => !cell.classList.contains("gap")), stats: [[text("hints"), hints]], picture: pictureSvg() });
 		}
 	}
 

@@ -207,6 +207,22 @@
 		}
 	}
 
+	/** The board with the colored guesses up to the solved word, for the start page. */
+	function pictureSvg() {
+		const classes = { correct: "ok", present: "near", absent: "miss" };
+		const safe = (value) => value.replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+		let tiles = "";
+		for (let row = 0; row < MAX_GUESSES; row++) {
+			const guess = game.guesses[row];
+			for (let i = 0; i < game.length; i++) {
+				tiles += guess
+					? '<rect class="' + classes[guess.result[i]] + '" x="' + i * 26 + '" y="' + row * 26 + '" width="22" height="22" rx="5"/><text x="' + (i * 26 + 11) + '" y="' + (row * 26 + 16.5) + '"' + (guess.result[i] === "present" ? ' fill="#1d2742"' : "") + ">" + safe(guess.word[i]) + "</text>"
+					: '<rect class="cell" x="' + (i * 26 + 1) + '" y="' + (row * 26 + 1) + '" width="20" height="20" rx="5" stroke-width="2"/>';
+			}
+		}
+		return '<svg viewBox="-1 -1 ' + (game.length * 26 - 2) + " " + (MAX_GUESSES * 26 - 2) + '"><g font-size="14" font-weight="900" text-anchor="middle" fill="#fff">' + tiles + "</g></svg>";
+	}
+
 	function renderKeyboard() {
 		keyboardElement.innerHTML = "";
 		for (const keys of KEYBOARDS[game.language]) {
@@ -293,7 +309,7 @@
 		const stats = [[text("tries"), game.guesses.length + "/" + MAX_GUESSES]];
 		if (word === game.answer) {
 			const row = [...boardElement.children].slice((game.guesses.length - 1) * game.length, game.guesses.length * game.length);
-			frame.finish({ won: true, cells: row, stats });
+			frame.finish({ won: true, cells: row, stats, picture: pictureSvg() });
 		} else if (game.guesses.length === MAX_GUESSES) {
 			frame.finish({ won: false, solution: game.answer, stats });
 		} else {

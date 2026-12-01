@@ -129,8 +129,34 @@
 		frame.tool("hint", !solved);
 		if (solved && !wasSolved) {
 			drawing = false;
-			frame.finish({ won: true, cells: path.map((index) => cellElements[index]), stats: [[text("cellsTitle"), size * size]] });
+			frame.finish({ won: true, cells: path.map((index) => cellElements[index]), stats: [[text("cellsTitle"), size * size]], picture: pictureSvg() });
 		}
+	}
+
+	/** The line through every cell and number with the walls, for the start page; larger boards leave out the digits, which would be too small to read. */
+	function pictureSvg() {
+		const { size, checkpoints } = puzzle;
+		const full = size * 100;
+		const center = (index) => [index % size * 100 + 50, Math.floor(index / size) * 100 + 50];
+		let grid = "";
+		for (let i = 1; i < size; i++) {
+			grid += "M0 " + i * 100 + "H" + full + "M" + i * 100 + " 0V" + full;
+		}
+		const walls = (puzzle.walls || []).map((wall) => {
+			const [a, b] = wall.split("-").map(Number);
+			const vertical = b - a === 1;
+			const x = (vertical ? b % size : a % size) * 100;
+			const y = (vertical ? Math.floor(a / size) : Math.floor(b / size)) * 100;
+			return "M" + x + " " + y + (vertical ? "v100" : "h100");
+		}).join("");
+		const numbers = Object.entries(checkpoints).map(([index, number]) => {
+			const [x, y] = center(Number(index));
+			return '<circle class="dot" cx="' + x + '" cy="' + y + '" r="' + (size <= 5 ? 40 : 30) + '"/>' + (size <= 5 ? '<text class="dot-text" x="' + x + '" y="' + (y + 17) + '">' + number + "</text>" : "");
+		}).join("");
+		return '<svg viewBox="-4 -4 ' + (full + 8) + " " + (full + 8) + '"><rect class="cell" width="' + full + '" height="' + full + '" rx="12" stroke-width="6"/><rect class="mark" width="' + full + '" height="' + full + '" rx="12"/><path class="cell" d="' + grid + '" stroke-width="3"/>'
+			+ '<path class="frame" d="' + walls + '" stroke-width="12" stroke-linecap="round"/>'
+			+ '<polyline class="line" points="' + path.map((index) => center(index).join(",")).join(" ") + '" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>'
+			+ '<g font-size="48" font-weight="900" text-anchor="middle">' + numbers + "</g></svg>";
 	}
 
 	function nextNumber() {

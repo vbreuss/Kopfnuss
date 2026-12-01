@@ -935,6 +935,11 @@ a.game-tile:focus-visible {
 	stroke: var(--border);
 }
 
+.game-preview .picture {
+	fill: var(--picture);
+	stroke: var(--border);
+}
+
 .game-preview .ink {
 	fill: var(--text);
 }

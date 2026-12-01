@@ -108,8 +108,21 @@
 		frame.tool("reset", !solved && pressed.some(Boolean));
 		frame.tool("hint", !solved);
 		if (solved && !wasSolved) {
-			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[text("moves"), moves], [text("hints"), hints]] });
+			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[text("moves"), moves], [text("hints"), hints]], picture: pictureSvg() });
 		}
+	}
+
+	/** The dark board with every light off and a dot where a tap was needed, for the start page. */
+	function pictureSvg() {
+		const size = puzzle.size;
+		const full = size * 100 + 20;
+		const cells = lights.map((_, index) => {
+			const x = index % size * 100 + 20;
+			const y = Math.floor(index / size) * 100 + 20;
+			return '<rect class="miss" x="' + x + '" y="' + y + '" width="80" height="80" rx="18"/>'
+				+ (pressed[index] ? '<circle class="pick" cx="' + (x + 40) + '" cy="' + (y + 40) + '" r="18"/>' : "");
+		}).join("");
+		return '<svg viewBox="0 0 ' + full + " " + full + '"><rect class="cell" x="3" y="3" width="' + (full - 6) + '" height="' + (full - 6) + '" rx="30" stroke-width="6"/>' + cells + "</svg>";
 	}
 
 	function press(index) {

@@ -212,8 +212,29 @@
 			selected = null;
 			islandElements.forEach((group) => group.classList.remove("selected"));
 			optionLayer.innerHTML = "";
-			frame.finish({ won: true, cells: islandElements, stats: [[text("hints"), hints]] });
+			frame.finish({ won: true, cells: islandElements, stats: [[text("hints"), hints]], picture: pictureSvg() });
 		}
+	}
+
+	/** The islands with all their bridges, cropped to where the islands are, for the start page; larger boards leave out the numbers, which would be too small to read. */
+	function pictureSvg() {
+		const points = puzzle.islands.map((_, index) => center(index).map((value) => value * 100));
+		const xs = points.map(([x]) => x);
+		const ys = points.map(([, y]) => y);
+		const left = Math.min(...xs) - 54;
+		const top = Math.min(...ys) - 54;
+		const bridges = puzzle.edges.map((edge, index) => {
+			const [x1, y1] = points[edge.a];
+			const [x2, y2] = points[edge.b];
+			return (values[index] === 2 ? [-15, 15] : values[index] === 1 ? [0] : []).map((offset) => {
+				const dx = edge.horizontal ? 0 : offset;
+				const dy = edge.horizontal ? offset : 0;
+				return "M" + (x1 + dx) + " " + (y1 + dy) + "L" + (x2 + dx) + " " + (y2 + dy);
+			}).join("");
+		}).join("");
+		const islands = points.map(([x, y], index) => '<circle class="on" cx="' + x + '" cy="' + y + '" r="46" stroke-width="7"/>' + (puzzle.size <= 7 ? '<text class="dot-text" x="' + x + '" y="' + (y + 21) + '">' + puzzle.clues[index] + "</text>" : "")).join("");
+		return '<svg viewBox="' + left + " " + top + " " + (Math.max(...xs) + 54 - left) + " " + (Math.max(...ys) + 54 - top) + '"><path class="frame" d="' + bridges + '" stroke-width="11"/>'
+			+ '<g font-size="60" font-weight="900" text-anchor="middle">' + islands + "</g></svg>";
 	}
 
 	function cycle(edgeIndex) {

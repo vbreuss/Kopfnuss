@@ -227,6 +227,40 @@
 		});
 	}
 
+	/** The solved map for the start page: the kingdoms in their colors with one crown each. */
+	function pictureSvg() {
+		const { size, regions } = puzzle;
+		const width = size * 20;
+		const fills = {};
+		let lines = "";
+		let borders = "";
+		regions.forEach((region, index) => {
+			const col = index % size;
+			const x = col * 20;
+			const y = Math.floor(index / size) * 20;
+			if (col === 0 || regions[index - 1] !== region) {
+				let run = 1;
+				while (col + run < size && regions[index + run] === region) {
+					run++;
+				}
+				fills[region] = (fills[region] || "") + "M" + x + " " + y + "h" + run * 20 + "v20h-" + run * 20 + "z";
+			}
+			if (col < size - 1 && regions[index + 1] !== region) {
+				borders += "M" + (x + 20) + " " + y + "v20";
+			}
+			if (index + size < regions.length && regions[index + size] !== region) {
+				borders += "M" + x + " " + (y + 20) + "h20";
+			}
+		});
+		for (let k = 1; k < size; k++) {
+			lines += "M0 " + k * 20 + "H" + width + "M" + k * 20 + " 0V" + width;
+		}
+		const crowns = cells.map((state, index) => state === CROWN ? '<use href="#kingdoms-crown" x="' + (index % size * 20 + 3.8) + '" y="' + (Math.floor(index / size) * 20 + 3.8) + '" width="12.4" height="12.4"/>' : "").join("");
+		return '<svg viewBox="-1.5 -1.5 ' + (width + 3) + " " + (width + 3) + '"><defs>' + CROWN_SVG.replace('<svg class="crown"', '<symbol id="kingdoms-crown"').replace("</svg>", "</symbol>") + "</defs>"
+			+ Object.entries(fills).map(([region, d]) => '<path fill="' + colors[region] + '" d="' + d + '"/>').join("")
+			+ '<g fill="none" stroke="#1d2742"><path d="' + lines + '" stroke-opacity="0.15"/><path d="' + borders + '" stroke-width="2.5" stroke-linecap="square"/><rect width="' + width + '" height="' + width + '" stroke-width="2.5"/></g><g fill="#1d2742">' + crowns + "</g></svg>";
+	}
+
 	function conflicts() {
 		const { size, regions } = puzzle;
 		const crowns = [];
@@ -272,7 +306,7 @@
 		frame.tool("reset", !solved && cells.some((state) => state !== EMPTY));
 		frame.tool("hint", !solved);
 		if (solved && !wasSolved) {
-			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[text("crownsTitle"), puzzle.size], [text("hints"), hints]] });
+			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[text("crownsTitle"), puzzle.size], [text("hints"), hints]], picture: pictureSvg() });
 		}
 	}
 
