@@ -751,6 +751,17 @@ test("letter-wheel: any word that uses all letters counts as the long word", asy
 	await expect(page.locator("#slots")).toHaveClass(/hinting/);
 });
 
+test("letter-wheel: no puzzle accepts an offensive word", ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const puzzles = evaluate("games/letter-wheel/puzzles.js", "WHEEL_PUZZLES");
+	const blocked = require("./letter-wheel-blocked");
+	for (const language of ["de", "en"]) {
+		const words = new Set(Object.values(puzzles[language]).flat().flatMap((entry) => entry.split(":")[1].split(" ")));
+
+		expect(blocked[language].filter((word) => words.has(word)), language).toEqual([]);
+	}
+});
+
 for (const id of ["letter-wheel", "codeword"]) {
 	test(`${id}: Enter on a focused game bar button presses it`, async ({ page }) => {
 		await open(page, `/games/${id}/index.html`, "de", { [`kopfnuss.${id}.settings`]: settings("easy") });
