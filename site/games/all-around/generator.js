@@ -64,6 +64,19 @@ function allAroundHint(clues, neighborhoods, known) {
 	return best ? best[Math.floor(Math.random() * best.length)] : null;
 }
 
+/**
+ * The share of cells a 0 or a full number settles alone, without combining numbers; puzzles above half are boring.
+ */
+function allAroundTrivialShare(clues, neighborhoods) {
+	const settled = new Set();
+	clues.forEach((clue, index) => {
+		if (clue === 0 || clue === neighborhoods[index].length) {
+			neighborhoods[index].forEach((cell) => settled.add(cell));
+		}
+	});
+	return settled.size / clues.length;
+}
+
 function generateAllAround(size, solution, keep) {
 	const neighborhoods = allAroundNeighborhoods(size);
 	const clues = neighborhoods.map((cells) => cells.filter((cell) => solution[cell]).length);
@@ -71,11 +84,13 @@ function generateAllAround(size, solution, keep) {
 	if (!solvable()) {
 		return null;
 	}
-	const order = [...clues.keys()];
-	for (let i = order.length - 1; i > 0; i--) {
+	const shuffled = [...clues.keys()];
+	for (let i = shuffled.length - 1; i > 0; i--) {
 		const j = Math.floor(Math.random() * (i + 1));
-		[order[i], order[j]] = [order[j], order[i]];
+		[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
 	}
+	const trivial = (index) => clues[index] === 0 || clues[index] === neighborhoods[index].length;
+	const order = [...shuffled.filter(trivial), ...shuffled.filter((index) => !trivial(index))];
 	let shown = clues.length;
 	const target = Math.round(clues.length * keep);
 	for (const index of order) {
@@ -90,5 +105,5 @@ function generateAllAround(size, solution, keep) {
 			clues[index] = clue;
 		}
 	}
-	return clues;
+	return allAroundTrivialShare(clues, neighborhoods) > 0.5 ? null : clues;
 }

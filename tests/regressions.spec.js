@@ -1021,3 +1021,24 @@ test("picture games show every picture once before repeating one, across all thr
 	expect(kept).toBe(last);
 	expect(next, "after the last unseen picture, the next game starts over without repeating it").not.toBe(last);
 });
+
+test("all-around: 0s and full numbers alone settle at most half of a puzzle, and most pictures stay", ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const { allAroundNeighborhoods, generateAllAround } = evaluate("games/all-around/generator.js", "({ allAroundNeighborhoods, generateAllAround })", { Math });
+	const keep = { easy: 0.6, medium: 0.45, hard: 0 };
+	for (const [level, pictures] of Object.entries(PICTURES)) {
+		let kept = 0;
+		for (const picture of pictures) {
+			const size = picture.rows.length;
+			const clues = generateAllAround(size, picture.rows.join("").split("").map((c) => c !== "."), keep[level]);
+			if (!clues) {
+				continue;
+			}
+			kept++;
+			const neighborhoods = allAroundNeighborhoods(size);
+			const settled = new Set(clues.flatMap((clue, index) => clue === 0 || clue === neighborhoods[index].length ? neighborhoods[index] : []));
+			expect(settled.size, `${level} ${picture.id}: a puzzle of 9s and 0s is just colouring in`).toBeLessThanOrEqual(clues.length / 2);
+		}
+		expect(kept, `${level}: Rundherum needs enough pictures`).toBeGreaterThan(pictures.length / 2);
+	}
+});
