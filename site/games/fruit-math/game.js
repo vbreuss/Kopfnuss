@@ -1,8 +1,8 @@
 (function () {
 	const LEVELS = {
-		easy: { count: 2, maxValue: 10, operators: ["+"] },
-		medium: { count: 3, maxValue: 12, operators: ["+", "-"] },
-		hard: { count: 4, maxValue: 12, operators: ["+", "-", "×"] },
+		easy: { count: 3, maxValue: 10, operators: ["+"] },
+		medium: { count: 4, maxValue: 15, operators: ["+", "-"] },
+		hard: { count: 5, maxValue: 15, operators: ["+", "-", "×"], pair: true },
 	};
 	const STRINGS = {
 		de: {
@@ -15,6 +15,8 @@
 			wrong: "Diese Zahlen stimmen nicht und sind jetzt gelöscht.",
 			wrongOne: "Diese Zahl stimmt nicht und ist jetzt gelöscht.",
 			solve: "In [dieser Rechnung] ist nur noch {0} unbekannt: {1}. Also ist {0} = {2}.",
+			add: "[Diese Rechnung] plus [diese]: {1} fällt weg, {0} + {0} = {2} + {3} = {4}, also ist {0} = {5}.",
+			more: "[Diese Rechnung] hat ein {0} mehr als [diese] und ist um {1} − {2} = {3} größer. Also ist {0} = {3}.",
 		},
 		en: {
 			fruits: "fruits",
@@ -26,6 +28,8 @@
 			wrong: "These numbers are wrong and have been deleted.",
 			wrongOne: "This number is wrong and has been deleted.",
 			solve: "Only {0} is still unknown in [this sum]: {1}. So {0} = {2}.",
+			add: "[This sum] plus [that one]: {1} drops out, {0} + {0} = {2} + {3} = {4}, so {0} = {5}.",
+			more: "[This sum] has one more {0} than [that one] and is {1} − {2} = {3} bigger. So {0} = {3}.",
 		},
 	};
 	const RULES = {
@@ -33,7 +37,7 @@
 			goal: "Finde heraus, wie viel jede Frucht wert ist.",
 			steps: [
 				"Gleiche Früchte haben überall denselben Wert.",
-				"Fang oben an: In jeder Zeile kommt genau eine neue Frucht dazu.",
+				"Fang oben an: Meist verrät jede Zeile eine neue Frucht, in Schwer manchmal erst zwei Zeilen zusammen.",
 				"Trag für jede Frucht eine Zahl ein und tippe auf ✓.",
 				"Bei Mal gilt Punkt vor Strich: erst malnehmen, dann plus und minus.",
 				"Richtige Zahlen werden grün und bleiben stehen, falsche werden rot.",
@@ -41,14 +45,14 @@
 			controls: [
 				"Tippe auf das Feld einer Frucht und dann auf die Zahlen.",
 				"Mit der Tastatur: Ziffern, Rücktaste, Pfeiltasten und Eingabe zum Prüfen.",
-				"Tipp löscht falsche Zahlen oder rechnet dir eine Frucht aus einer Zeile vor, in der nur sie noch unbekannt ist.",
+				"Tipp löscht falsche Zahlen oder rechnet dir eine Frucht aus einer Zeile vor, in der nur sie noch unbekannt ist, oder aus zwei Zeilen mit denselben zwei unbekannten Früchten.",
 			],
 		},
 		en: {
 			goal: "Find out how much each fruit is worth.",
 			steps: [
 				"The same fruit has the same value everywhere.",
-				"Start at the top: each line adds exactly one new fruit.",
+				"Start at the top: most lines reveal one new fruit, in Hard sometimes only two lines together.",
 				"Enter a number for every fruit and tap ✓.",
 				"With times, multiply first, then add and subtract.",
 				"Right numbers turn green and stay, wrong ones turn red.",
@@ -56,7 +60,7 @@
 			controls: [
 				"Tap a fruit's box, then the numbers.",
 				"With a keyboard: digits, Backspace, arrow keys and Enter to check.",
-				"Hint deletes wrong numbers or works out a fruit from a line where only it is still unknown.",
+				"Hint deletes wrong numbers or works out a fruit from a line where only it is still unknown, or from two lines with the same two unknown fruits.",
 			],
 		},
 	};
@@ -83,8 +87,8 @@
 		if (saved) {
 			({ puzzle, answers, correct, wrong, tries, hints } = saved);
 		} else {
-			const { count, maxValue, operators } = LEVELS[frame.level];
-			puzzle = generateFruitMath(count, maxValue, operators);
+			const { count, maxValue, operators, pair } = LEVELS[frame.level];
+			puzzle = generateFruitMath(count, maxValue, operators, pair);
 			answers = puzzle.fruits.map(() => "");
 			correct = puzzle.fruits.map(() => false);
 			wrong = puzzle.fruits.map(() => false);
@@ -267,7 +271,7 @@
 			frame.hint(mistakes.map((index) => answerElements[index]), text(mistakes.length === 1 ? "wrongOne" : "wrong"));
 			return;
 		}
-		const { equation, fruit } = fruitHint(puzzle, correct);
+		const { kind, equations, fruit, other } = fruitHint(puzzle, correct);
 		correct[fruit] = true;
 		wrong[fruit] = false;
 		answers[fruit] = String(puzzle.values[fruit]);
@@ -276,10 +280,19 @@
 		}
 		save();
 		update();
-		const shown = puzzle.equations[equation].tokens
-			.map((token) => "fruit" in token ? (token.fruit === fruit ? puzzle.fruits[fruit] : puzzle.values[token.fruit]) : token.op === "-" ? "−" : token.op)
-			.join(" ") + " = " + puzzle.equations[equation].result;
-		frame.hint([answerElements[fruit]], text("solve", puzzle.fruits[fruit], shown, puzzle.values[fruit]), [[equationsElement.children[equation]]]);
+		const [first, second] = equations.map((index) => puzzle.equations[index].result);
+		const reasons = equations.map((index) => [equationsElement.children[index]]);
+		const name = puzzle.fruits[fruit];
+		if (kind === "add") {
+			frame.hint([answerElements[fruit]], text("add", name, puzzle.fruits[other], first, second, first + second, puzzle.values[fruit]), reasons);
+		} else if (kind === "more") {
+			frame.hint([answerElements[fruit]], text("more", name, first, second, first - second), reasons);
+		} else {
+			const shown = puzzle.equations[equations[0]].tokens
+				.map((token) => "fruit" in token ? (token.fruit === fruit ? name : puzzle.values[token.fruit]) : token.op === "-" ? "−" : token.op)
+				.join(" ") + " = " + first;
+			frame.hint([answerElements[fruit]], text("solve", name, shown, puzzle.values[fruit]), reasons);
+		}
 	}
 
 	document.addEventListener("keydown", (event) => {
@@ -306,9 +319,9 @@
 
 	const frame = Kopfnuss.registerGame({
 		levels: {
-			easy: { de: "2 Früchte, nur Plus", en: "2 fruits, plus only" },
-			medium: { de: "3 Früchte, Plus und Minus", en: "3 fruits, plus and minus" },
-			hard: { de: "4 Früchte, auch Mal", en: "4 fruits, also times" },
+			easy: { de: "3 Früchte, nur Plus", en: "3 fruits, plus only" },
+			medium: { de: "4 Früchte, Plus und Minus", en: "4 fruits, plus and minus" },
+			hard: { de: "5 Früchte, auch Mal und Zeilenpaare", en: "5 fruits, also times and line pairs" },
 		},
 		tools: ["hint"],
 		rules: RULES,
