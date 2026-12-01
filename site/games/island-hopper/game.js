@@ -1,5 +1,5 @@
 (function () {
-	const LEVELS = { easy: { size: 7, islands: 8 }, medium: { size: 9, islands: 14 }, hard: { size: 11, islands: 20 } };
+	const LEVELS = { easy: { size: 7, islands: 8 }, medium: { size: 9, islands: 14 }, hard: { size: 11, islands: 20, needsCut: true } };
 	const SVG = "http://www.w3.org/2000/svg";
 	const STRINGS = {
 		de: {
@@ -92,8 +92,8 @@
 		if (saved) {
 			({ puzzle, values, history, hints } = saved);
 		} else {
-			const { size, islands } = LEVELS[frame.level];
-			puzzle = generateIslands(size, islands);
+			const { size, islands, needsCut } = LEVELS[frame.level];
+			puzzle = generateIslands(size, islands, needsCut);
 			values = new Array(puzzle.edges.length).fill(0);
 			history = [];
 			hints = 0;

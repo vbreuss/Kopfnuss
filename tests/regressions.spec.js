@@ -936,6 +936,23 @@ test("bead-string: every picture of every level gets a puzzle with exactly one s
 	}
 });
 
+test("island-hopper: every hard puzzle needs at least one isolation step", ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const seeded = Object.assign(Object.create(Math), { random: evaluate("js/share.js", "seededRandom")(1) });
+	const islands = evaluate("games/island-hopper/generator.js", "({ generateIslands, islandsHint, islandCrossings })", { Math: seeded });
+	for (let game = 0; game < 30; game++) {
+		const puzzle = islands.generateIslands(11, 20, true);
+		const crossings = islands.islandCrossings(puzzle.islands, puzzle.edges);
+		const values = puzzle.edges.map(() => 0);
+		const reasons = [];
+		for (let hint; (hint = islands.islandsHint(puzzle.islands, puzzle.clues, puzzle.edges, crossings, values));) {
+			reasons.push(hint.reason);
+			values[hint.edge]++;
+		}
+		expect(reasons, "hard was only longer than medium, not harder, until it asked for a cut").toContain("cut");
+	}
+});
+
 test("lights-off: following only the hints switches every light off", async ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
 	const lights = {};
