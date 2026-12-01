@@ -1040,6 +1040,13 @@ for (const [level, size] of [["easy", 5], ["medium", 7], ["hard", 9]]) {
 	});
 }
 
+test("lueckenlos hard: gives as few numbers as medium, so the bigger board also needs harder reasoning", async ({ page }) => {
+	await open(page, "/games/lueckenlos/index.html#h0abc", "de", { "kopfnuss.lueckenlos.settings": settings("hard") });
+
+	await expect(page.locator("[data-zone=board] .cell")).toHaveCount(81);
+	expect(await page.locator("[data-zone=board] .cell.given").count(), "with 13 or more givens only one hard puzzle in seven needed trying something out, fewer than on medium").toBeLessThan(13);
+});
+
 test.describe("390 × 640 phone", () => {
 	test.skip(({ isMobile }) => !isMobile, "phone layout");
 	test.use({ viewport: { width: 390, height: 640 } });

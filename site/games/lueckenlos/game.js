@@ -2,7 +2,7 @@
 	const LEVELS = {
 		easy: { size: 5, density: 0.2, givens: 6 },
 		medium: { size: 7, density: 0.24, givens: 9 },
-		hard: { size: 9, density: 0.34, givens: 13 },
+		hard: { size: 9, density: 0.34, givens: 9 },
 	};
 	const STRINGS = {
 		de: {
