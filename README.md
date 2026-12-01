@@ -47,3 +47,5 @@ The Codeword dictionaries in `site/games/codeword/dictionary` check whether a gu
 
 - English: [ENABLE](https://norvig.com/ngrams/enable1.txt) (public domain)
 - German: [enz/german-wordlist](https://github.com/enz/german-wordlist) (CC0 1.0)
+
+Sexual, vulgar, slur and drug words listed in `tests/letter-wheel-blocked.js` are removed from `puzzles.js`, and a test keeps them out.
