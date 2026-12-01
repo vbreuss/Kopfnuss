@@ -28,6 +28,11 @@
 }
 
 .fruit {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.2em;
+	height: 1.2em;
 	font-size: 2rem;
 	line-height: 1;
 }
@@ -141,13 +146,22 @@
 	}
 
 	.answers {
+		flex-wrap: nowrap;
 		gap: 6px;
+		width: 100%;
 	}
 
 	.answer {
+		flex: 1 1 0;
+		justify-content: center;
+		min-width: 0;
 		gap: 3px;
-		padding: 4px 7px;
+		padding: 4px;
 		font-size: 1.1rem;
+	}
+
+	.answer .operator {
+		display: none;
 	}
 
 	.pad button {

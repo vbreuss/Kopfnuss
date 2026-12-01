@@ -188,8 +188,8 @@ const GAMES = [
 		icon: '<circle cx="11" cy="15" r="7" fill="#fff"/><path d="M11 8c0-3 2-5 5-5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="11" cy="31" r="5" fill="#fff" fill-opacity=".6"/><path d="M27 9v10M22 14h10M21 27h13M21 32h13" stroke="#fff" stroke-width="2.5"/>',
 		name: { de: "Obstrechnen", en: "Fruit Math" },
 		description: {
-			de: "Finde heraus, wie viel jede Frucht wert ist. Jede Zeile verrät eine neue.",
-			en: "Find out how much each fruit is worth. Every line reveals a new one.",
+			de: "Finde heraus, wie viel jede Frucht wert ist. Rechne dich Zeile für Zeile durch.",
+			en: "Find out how much each fruit is worth. Work your way through line by line.",
 		},
 	},
 	{
