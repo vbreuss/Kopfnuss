@@ -180,7 +180,23 @@ function islandsHint(islands, clues, edges, crossings, values) {
 	return null;
 }
 
-function generateIslands(size, target) {
+function islandsNeedCut({ islands, clues, edges }) {
+	const crossings = islandCrossings(islands, edges);
+	const values = new Array(edges.length).fill(0);
+	for (let hint; (hint = islandsHint(islands, clues, edges, crossings, values));) {
+		if (hint.reason === "cut") {
+			return true;
+		}
+		values[hint.edge]++;
+	}
+	return false;
+}
+
+/**
+ * With needsCut it only returns a puzzle whose hints need an isolation step, or after 200 tries the last one it found.
+ */
+function generateIslands(size, target, needsCut) {
+	let tries = 0;
 	for (;;) {
 		const islands = [{ row: Math.floor(Math.random() * size), col: Math.floor(Math.random() * size) }];
 		const bridges = [];
@@ -218,7 +234,10 @@ function generateIslands(size, target) {
 		}
 		const result = solveIslands(size, islands, clues, 2, 20000);
 		if (result.count === 1) {
-			return { size, islands, clues, edges: result.edges, solution: result.solution };
+			const puzzle = { size, islands, clues, edges: result.edges, solution: result.solution };
+			if (!needsCut || islandsNeedCut(puzzle) || ++tries >= 200) {
+				return puzzle;
+			}
 		}
 	}
 }
