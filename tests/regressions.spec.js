@@ -1097,3 +1097,9 @@ test("all-around: 0s and full numbers alone settle at most half of a puzzle, and
 		expect(kept, `${level}: Rundherum needs enough pictures`).toBeGreaterThan(pictures.length / 2);
 	}
 });
+
+test("sudoku: new players see numbers, not animals", async ({ page }) => {
+	await open(page, "/games/sudoku/index.html", "de", { "kopfnuss.sudoku.settings": settings("easy") });
+	const given = page.locator("[data-zone=board] .given").first();
+	await expect(given, "numbers are the default, animals stay an option").toHaveText(/^[1-9]$/);
+});

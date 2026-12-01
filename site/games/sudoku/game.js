@@ -328,7 +328,7 @@
 			{
 				id: "animals",
 				type: "toggle",
-				default: true,
+				default: false,
 				label: { de: "Tiere statt Zahlen", en: "Animals instead of numbers" },
 				help: {
 					de: "Zeigt Tiere wie 🐶 und 🐱 statt der Zahlen 1 bis 9.",
