@@ -108,7 +108,7 @@ While `start(null)` runs, `Math.random` gives the numbers of the game's seed, so
 
 The start page offers one "Tagesrätsel" a day, the same for everyone without a server. `dailyPuzzle()` in `app.js` takes the local date: every playable game comes up once per round, in an order shuffled with the round's seed, and the puzzle's seed comes from the date. The card links to `games/<id>/index.html#daily`; the frame starts that game with the level chosen under "Schwierigkeit" in ⚙ (Leicht by default), the default options and that seed, and marks the saved game with `daily`. The puzzle is the same for everyone at the same level, and for word games with the same language.
 
-Before it is solved, the card shows only the game's icon and name, never the board, so nothing can be studied while the timer is paused. After a win the frame stores the time, the hints, a challenge link with the time and the game's `picture` in `kopfnuss.daily`, and the card shows the picture, a medal (gold without hints, silver with) and "Freunde herausfordern". Only the daily puzzle keeps the streak alive. A solved daily puzzle can't be started again from `#daily`.
+Before it is solved, the card shows only the game's icon and name, never the board, so nothing can be studied while the timer is paused. After a win the frame stores the time, the hints, a challenge link with the time and the game's `picture` in `kopfnuss.daily`, and the card shows the picture, a medal (gold without hints, silver with) and "Freunde herausfordern". Only the daily puzzle keeps the streak alive. Every level has its own daily puzzle: the card follows the level from ⚙, and a level solved today can't be started again from `#daily`, while the other levels stay open.
 
 ## Storage
 
@@ -121,7 +121,7 @@ All keys live in `localStorage` and stay on the device.
 | `kopfnuss.sound` | `on` or `off` (default) |
 | `kopfnuss.streak` | `{ last, days }`: days in a row with a solved daily puzzle |
 | `kopfnuss.level` | `easy`, `medium` or `hard`: the level of new games and of the daily puzzle |
-| `kopfnuss.daily` | The last solved daily puzzle: `{ date, id, level, seconds, hints, link, picture }` |
+| `kopfnuss.daily` | Today's solved daily puzzles, one per level: `{ date, levels: { <level>: { id, level, seconds, hints, link, picture } } }` |
 | `kopfnuss.<id>.settings` | `{ difficulty, <options>, seenRules }`, where `difficulty` is only set once the player picked a level in this game |
 | `kopfnuss.<id>.game` | The running game: `{ level, options, elapsed, hints, savedAt, seed, key, target, daily, state }`, where `target` is the time to beat from a share link and `daily` the date of the daily puzzle it is |
 | `kopfnuss.<id>.stats` | `{ played, won, lastWon, lastPlayed, best: { <level>: seconds } }` |

@@ -100,8 +100,8 @@ test.describe("pointer and timing", () => {
 		await expect(page.locator(".end-card")).toBeVisible();
 
 		const stored = await page.evaluate(() => ({ daily: JSON.parse(localStorage.getItem("kopfnuss.daily")), streak: JSON.parse(localStorage.getItem("kopfnuss.streak")) }));
-		expect(stored.daily.picture, "the start page shows the uncovered picture").toContain("<path");
-		expect(stored.daily.link).toContain("/games/secret-picture/index.html#");
+		expect(stored.daily.levels.easy.picture, "the start page shows the uncovered picture").toContain("<path");
+		expect(stored.daily.levels.easy.link).toContain("/games/secret-picture/index.html#");
 		expect(stored.streak.days).toBe(1);
 	});
 
@@ -626,7 +626,7 @@ test("start page: a started daily puzzle continues on its card and not as a chip
 test("start page: a solved daily puzzle shows the medal and challenges friends with the time", async ({ page }) => {
 	const link = "http://127.0.0.1/games/sudoku/index.html#m0abc";
 	await open(page, "/index.html", "de", {
-		"kopfnuss.daily": { date: today(), id: "sudoku", level: "medium", seconds: 221, hints: 0, link, picture: null },
+		"kopfnuss.daily": { date: today(), levels: { easy: { id: "sudoku", level: "easy", seconds: 221, hints: 0, link, picture: null } } },
 		"kopfnuss.streak": { last: today(), days: 4 },
 	});
 	const card = page.locator(".daily");
@@ -637,6 +637,21 @@ test("start page: a solved daily puzzle shows the medal and challenges friends w
 
 	await card.getByRole("button", { name: "Freunde herausfordern" }).click();
 	await expect(page.locator("dialog.share .share-link")).toHaveValue(link);
+});
+
+test("start page: every level has its own daily puzzle", async ({ page }) => {
+	await open(page, "/index.html", "de", {
+		"kopfnuss.daily": { date: today(), levels: { easy: { id: "sudoku", level: "easy", seconds: 221, hints: 0, link: "", picture: null } } },
+	});
+	await expect(page.locator(".daily .pill.solved")).toHaveCount(1);
+
+	await page.evaluate(() => localStorage.setItem("kopfnuss.level", "hard"));
+	await page.reload();
+	await expect(page.locator(".daily .pill.solved"), "solving it on easy leaves the hard one open").toHaveCount(0);
+	const href = await page.locator(".daily-go").getAttribute("href");
+	await page.goto("/" + href);
+	await expect(page.locator(".level-switch [aria-pressed=true]")).toHaveAttribute("aria-label", "Schwer");
+	expect(await page.evaluate(() => location.hash), "the hard daily puzzle starts, not a random game").not.toBe("");
 });
 
 test("start page: × deletes a running game, and Zurückholen brings it back", async ({ page }) => {

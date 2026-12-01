@@ -432,6 +432,11 @@
 		return days;
 	}
 
+	function dailyResults(date) {
+		const stored = read("kopfnuss.daily");
+		return stored && stored.date === date && stored.levels ? stored.levels : {};
+	}
+
 	function roundOrder(round, games) {
 		const random = seededRandom(round * 7919 + 17);
 		const order = games.map((game) => game.id);
@@ -606,13 +611,12 @@
 		main.innerHTML = "";
 
 		const today = dailyPuzzle();
-		const stored = read("kopfnuss.daily");
-		const result = stored && stored.date === today.date ? stored : null;
+		const result = dailyResults(today.date)[globalLevel] || null;
 		const running = GAMES
 			.map((game) => ({ game, saved: read(storageKey(game.id, "game")) }))
 			.filter((entry) => entry.saved && LEVELS.includes(entry.saved.level))
 			.sort((a, b) => (b.saved.savedAt || 0) - (a.saved.savedAt || 0));
-		const daily = running.find((entry) => entry.saved.daily === today.date) || null;
+		const daily = running.find((entry) => entry.saved.daily === today.date && entry.saved.level === globalLevel) || null;
 		const others = running.filter((entry) => entry !== daily);
 		if (others.length > 0) {
 			main.append(resumeSection(others));
@@ -1254,8 +1258,7 @@
 		/** Today's puzzle with the level from ⚙ and the default options, so everyone at that level gets the same one. */
 		function dailyLink() {
 			const today = dailyPuzzle();
-			const solved = read("kopfnuss.daily");
-			if (today.id !== gameInfo.id || (solved && solved.date === today.date)) {
+			if (today.id !== gameInfo.id || dailyResults(today.date)[globalLevel]) {
 				return null;
 			}
 			const defaults = {};
@@ -1300,7 +1303,7 @@
 
 		function isCurrent(link) {
 			if (link.daily) {
-				return current.daily === link.daily;
+				return current.daily === link.daily && current.level === link.level;
 			}
 			return link.level === current.level && link.seed === current.seed && link.key === current.key && link.settings === shareSettings();
 		}
@@ -1806,7 +1809,9 @@
 					}
 					if (current.daily === dateString(0)) {
 						days = recordWin();
-						write("kopfnuss.daily", { date: current.daily, id: gameInfo.id, level: current.level, seconds, hints: current.hints, link: shareLink(true), picture: result.picture || null });
+						const levels = dailyResults(current.daily);
+						levels[current.level] = { id: gameInfo.id, level: current.level, seconds, hints: current.hints, link: shareLink(true), picture: result.picture || null };
+						write("kopfnuss.daily", { date: current.daily, levels });
 					}
 				}
 				write(keys.stats, stats);
