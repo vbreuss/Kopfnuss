@@ -39,7 +39,7 @@ test("sudoku: following only the hints solves the puzzle without a wrong step", 
 test("lueckenlos: following only the hints solves the puzzle without a wrong step", ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
 	let reveals = 0;
-	for (const [size, density, givens] of [[5, 0.2, 6], [6, 0.22, 7], [7, 0.24, 9]]) {
+	for (const [size, density, givens] of [[5, 0.2, 6], [7, 0.24, 9], [9, 0.34, 13]]) {
 		for (let game = 0; game < 10; game++) {
 			const puzzle = lueckenlos.generateLueckenlos(size, density, givens);
 			const values = puzzle.givens.map((value, index) => puzzle.black[index] ? 0 : value);

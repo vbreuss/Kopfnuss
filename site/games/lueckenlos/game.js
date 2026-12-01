@@ -1,8 +1,8 @@
 (function () {
 	const LEVELS = {
 		easy: { size: 5, density: 0.2, givens: 6 },
-		medium: { size: 6, density: 0.22, givens: 7 },
-		hard: { size: 7, density: 0.24, givens: 9 },
+		medium: { size: 7, density: 0.24, givens: 9 },
+		hard: { size: 9, density: 0.34, givens: 13 },
 	};
 	const STRINGS = {
 		de: {
@@ -374,8 +374,8 @@
 	const frame = Kopfnuss.registerGame({
 		levels: {
 			easy: { de: "5×5, Zahlen 1 bis 5", en: "5×5, numbers 1 to 5" },
-			medium: { de: "6×6, Zahlen 1 bis 6", en: "6×6, numbers 1 to 6" },
-			hard: { de: "7×7, Zahlen 1 bis 7", en: "7×7, numbers 1 to 7" },
+			medium: { de: "7×7, Zahlen 1 bis 7", en: "7×7, numbers 1 to 7" },
+			hard: { de: "9×9, Zahlen 1 bis 9", en: "9×9, numbers 1 to 9" },
 		},
 		tools: ["undo", "notes", "hint"],
 		rules: RULES,
