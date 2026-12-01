@@ -4,9 +4,11 @@
 	const STRINGS = {
 		de: {
 			strings: "Schnüre",
+			beads: "Perlen",
 			picture: "Bild",
 			hints: "Tipps",
 			mismatch: "Eine Schnur mit {0} Perlen endet bei einer gleichen {0} in derselben Farbe.",
+			short: "Diese Schnur hat {1} Perlen, die {0} braucht aber {0} Perlen.",
 			drag: "Zieh von dieser {0} über die Felder zur anderen {0} in derselben Farbe.",
 			wrong: "Diese Schnüre waren falsch und sind jetzt weg.",
 			wrongOne: "Diese Schnur war falsch und ist jetzt weg.",
@@ -17,9 +19,11 @@
 		},
 		en: {
 			strings: "strings",
+			beads: "beads",
 			picture: "Picture",
 			hints: "Hints",
 			mismatch: "A string of {0} beads ends at a matching {0} in the same color.",
+			short: "This string has {1} beads, but the {0} needs {0} beads.",
 			drag: "Drag from this {0} across the cells to the other {0} of the same color.",
 			wrong: "These strings were wrong and are gone now.",
 			wrongOne: "This string was wrong and is gone now.",
@@ -212,7 +216,7 @@
 		const covered = clues.filter((clue) => owner.has(clue.cell)).length;
 		const wasSolved = solved;
 		solved = covered === clues.length;
-		frame.progress(strings.length + " / " + solution.length + " " + text("strings"));
+		frame.progress(draft ? draft.length + " / " + clues[clueAt.get(draft[0])].value + " " + text("beads") : strings.length + " / " + solution.length + " " + text("strings"));
 		frame.tool("undo", !solved && history.length > 0);
 		frame.tool("reset", !solved && strings.length > 0);
 		frame.tool("hint", !solved);
@@ -278,6 +282,8 @@
 		const endClue = clueAt.has(end) ? clues[clueAt.get(end)] : null;
 		if (draft.length === start.value && end !== draft[0] && endClue && endClue.value === start.value && endClue.color === start.color) {
 			commit([...strings, [...draft]]);
+		} else if (draft.length > 1 && (!endClue || (endClue.value === start.value && endClue.color === start.color))) {
+			frame.message(text("short", start.value).replace("{1}", draft.length));
 		} else if (draft.length > 1) {
 			frame.message(text("mismatch", start.value));
 		} else if (!removedOnTap) {
