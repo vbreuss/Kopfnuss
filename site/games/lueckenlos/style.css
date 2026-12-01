@@ -88,14 +88,14 @@
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 6px;
+	gap: 4px;
 	width: min(100%, 560px);
 	margin: 12px auto 0;
 }
 
 .pad button {
 	flex: 1;
-	min-width: 32px;
+	min-width: 28px;
 	max-width: 56px;
 	height: 52px;
 	padding: 0;

@@ -1000,6 +1000,14 @@ test("hints: the tip closes with its × button", async ({ page }) => {
 	await expect(page.locator(".hinted"), "closing the tip keeps the marks until the next move").not.toHaveCount(0);
 });
 
+for (const [level, size] of [["easy", 5], ["medium", 7], ["hard", 9]]) {
+	test(`lueckenlos ${level}: draws a ${size}×${size} board with numbers 1 to ${size}`, async ({ page }) => {
+		await open(page, "/games/lueckenlos/index.html", "de", { "kopfnuss.lueckenlos.settings": settings(level) });
+		await expect(page.locator("[data-zone=board] .cell")).toHaveCount(size * size);
+		await expect(page.locator(".pad button:not(.erase)")).toHaveCount(size);
+	});
+}
+
 test.describe("390 × 640 phone", () => {
 	test.skip(({ isMobile }) => !isMobile, "phone layout");
 	test.use({ viewport: { width: 390, height: 640 } });
