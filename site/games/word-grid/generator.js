@@ -75,9 +75,6 @@ function wordGridLayout(words, count, maxSize) {
 				}
 			});
 		}
-		if (options.length === 0) {
-			continue;
-		}
 		const cells = placed.flatMap((p) => p.cells);
 		const spread = (option) => {
 			const ends = [[option.row, option.col], [option.row + (option.across ? 0 : word.length - 1), option.col + (option.across ? word.length - 1 : 0)]];
@@ -85,9 +82,13 @@ function wordGridLayout(words, count, maxSize) {
 			const cols = [...cells, ...ends].map(([, c]) => c);
 			return Math.max(Math.max(...rows) - Math.min(...rows), Math.max(...cols) - Math.min(...cols));
 		};
+		const fitting = options.filter((option) => spread(option) < maxSize);
+		if (fitting.length === 0) {
+			continue;
+		}
 		const score = (option) => option.crossings * 4 - spread(option);
-		const best = Math.max(...options.map(score));
-		const choices = options.filter((option) => score(option) === best);
+		const best = Math.max(...fitting.map(score));
+		const choices = fitting.filter((option) => score(option) === best);
 		const choice = choices[Math.floor(Math.random() * choices.length)];
 		put(word, choice.row, choice.col, choice.across);
 	}
@@ -100,9 +101,6 @@ function wordGridLayout(words, count, maxSize) {
 	const left = Math.min(...cols);
 	const height = Math.max(...rows) - top + 1;
 	const width = Math.max(...cols) - left + 1;
-	if (height > maxSize || width > maxSize) {
-		return null;
-	}
 	return {
 		width,
 		height,

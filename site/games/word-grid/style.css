@@ -82,6 +82,16 @@
 	}
 }
 
+@media (max-width: 899px) and (max-height: 700px) {
+	.word-list {
+		gap: 4px;
+	}
+
+	.word-list button {
+		padding: 2px 8px;
+	}
+}
+
 .word-list button.used {
 	border-color: var(--game);
 	background: var(--game);

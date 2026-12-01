@@ -852,11 +852,29 @@ for (const id of ["secret-picture", "all-around"]) {
 	});
 }
 
-test("word-grid: every hard game has all ten words", async ({ page }) => {
+test("word-grid: every hard game has all twelve words", async ({ page }) => {
 	await open(page, "/games/word-grid/index.html", "de", { "kopfnuss.word-grid.settings": settings("hard") });
 	for (let game = 0; game < 10; game++) {
-		await expect(page.locator("[data-zone=side] button")).toHaveCount(10);
+		await expect(page.locator("[data-zone=side] button")).toHaveCount(12);
 		await page.locator(".game-bar").getByRole("button", { name: "Neues Spiel", exact: true }).click();
+	}
+});
+
+test("word-grid: the generator fits twelve words into 12×12 at the first try", async ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	let seed = 1;
+	const context = { Math: Object.assign(Object.create(Math), { random: () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296 }) };
+	evaluate("games/letter-soup/words.js", "", context);
+	const { WORDS, pickWordForms, generateWordGrid } = evaluate("games/word-grid/generator.js", "({ WORDS, pickWordForms, generateWordGrid })", context);
+	for (const language of ["de", "en"]) {
+		const themes = Object.values(WORDS[language]);
+		let found = 0;
+		for (let run = 0; run < 50; run++) {
+			if (generateWordGrid(pickWordForms(themes[run % themes.length].words, 12), 12, 12)) {
+				found++;
+			}
+		}
+		expect(found, `${language}: a layout that grows past the board must not throw away the whole attempt`).toBeGreaterThanOrEqual(45);
 	}
 });
 
