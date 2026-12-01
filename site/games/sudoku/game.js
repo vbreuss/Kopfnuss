@@ -170,6 +170,23 @@
 		cell.append(grid);
 	}
 
+	/** The solved grid for the start page, with the given symbols in bold. */
+	function pictureSvg() {
+		const size = puzzle.size;
+		const [boxRows, boxCols] = sudokuBox(size);
+		const width = size * 20;
+		let thin = "";
+		let thick = "";
+		for (let k = 1; k < size; k++) {
+			const across = "M0 " + k * 20 + "H" + width;
+			const down = "M" + k * 20 + " 0V" + width;
+			thin += (k % boxRows ? across : "") + (k % boxCols ? down : "");
+			thick += (k % boxRows ? "" : across) + (k % boxCols ? "" : down);
+		}
+		return '<svg viewBox="-1.5 -1.5 ' + (width + 3) + " " + (width + 3) + '"><rect class="cell" width="' + width + '" height="' + width + '"/><path class="cell" d="' + thin + '"/><path class="frame" d="' + thick + '" stroke-width="2"/><rect class="frame" width="' + width + '" height="' + width + '" stroke-width="2.5"/><g font-size="13" font-weight="900" text-anchor="middle">'
+			+ values.map((value, index) => '<text class="' + (puzzle.givens[index] ? "ink" : 'pick" font-weight="700') + '" x="' + (index % size * 20 + 10) + '" y="' + (Math.floor(index / size) * 20 + 14.5) + '">' + symbol(value) + "</text>").join("") + "</g></svg>";
+	}
+
 	function update() {
 		const size = puzzle.size;
 		const selectedValue = selected === null ? 0 : values[selected];
@@ -196,7 +213,7 @@
 		if (solved && !wasSolved) {
 			selected = null;
 			cellElements.forEach((cell) => cell.classList.remove("selected", "peer", "same"));
-			frame.finish({ won: true, cells: cellElements, columns: size, stats: [[text("hints"), hints]] });
+			frame.finish({ won: true, cells: cellElements, columns: size, stats: [[text("hints"), hints]], picture: pictureSvg() });
 		}
 	}
 

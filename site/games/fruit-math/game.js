@@ -160,6 +160,21 @@
 		}
 	}
 
+	/** Every fruit with its value on a solved answer tile, for the start page. */
+	function pictureSvg() {
+		const safe = (value) => String(value).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+		const count = puzzle.fruits.length;
+		const columns = count > 2 ? 2 : 1;
+		const rows = Math.ceil(count / columns);
+		const tiles = puzzle.fruits.map((fruit, index) => {
+			const row = Math.floor(index / columns);
+			const x = (index % columns) * 108 + (index === count - 1 && count % columns ? (columns - 1) * 54 : 0);
+			const y = row * 48;
+			return '<rect class="ok" x="' + x + '" y="' + y + '" width="100" height="40" rx="12"/><text x="' + (x + 22) + '" y="' + (y + 29) + '" font-size="24">' + safe(fruit) + '</text><text x="' + (x + 50) + '" y="' + (y + 27) + '" fill="#fff">=</text><text x="' + (x + 77) + '" y="' + (y + 28) + '" fill="#fff">' + safe(puzzle.values[index]) + "</text>";
+		}).join("");
+		return '<svg viewBox="0 0 ' + (columns * 108 - 8) + " " + (rows * 48 - 8) + '"><g font-size="20" font-weight="900" text-anchor="middle">' + tiles + "</g></svg>";
+	}
+
 	function update() {
 		answerElements.forEach((button, index) => {
 			button.querySelector(".value").textContent = correct[index] ? puzzle.values[index] : answers[index];
@@ -173,7 +188,7 @@
 		frame.progress(done + " / " + puzzle.fruits.length + " " + text("fruits"));
 		frame.tool("hint", !solved);
 		if (solved && !wasSolved) {
-			frame.finish({ won: true, cells: answerElements, stats: [[text("tries"), tries], [text("hints"), hints]] });
+			frame.finish({ won: true, cells: answerElements, stats: [[text("tries"), tries], [text("hints"), hints]], picture: pictureSvg() });
 		}
 	}
 

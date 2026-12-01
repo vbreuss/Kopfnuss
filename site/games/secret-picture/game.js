@@ -276,7 +276,7 @@
 				paths[c] = (paths[c] || "") + "M" + column + " " + r + "h1v1h-1z";
 			}
 		}));
-		return '<svg viewBox="-0.5 -0.5 ' + (size + 1) + " " + (size + 1) + '" shape-rendering="crispEdges"><rect class="cell" width="' + size + '" height="' + size + '" stroke-width="0.15"/>'
+		return '<svg viewBox="-0.5 -0.5 ' + (size + 1) + " " + (size + 1) + '" shape-rendering="crispEdges"><rect class="picture" width="' + size + '" height="' + size + '" stroke-width="0.15"/>'
 			+ Object.entries(paths).map(([c, d]) => '<path fill="' + PALETTE[c] + '" d="' + d + '"/>').join("") + "</svg>";
 	}
 

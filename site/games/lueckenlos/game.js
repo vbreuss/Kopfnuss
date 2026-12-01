@@ -162,6 +162,22 @@
 		cell.append(grid);
 	}
 
+	/** The solved grid for the start page, with the black cells and their clues. */
+	function pictureSvg() {
+		const size = puzzle.size;
+		const width = size * 20;
+		let lines = "";
+		for (let k = 1; k < size; k++) {
+			lines += "M0 " + k * 20 + "H" + width + "M" + k * 20 + " 0V" + width;
+		}
+		const at = (index) => ' x="' + (index % size * 20 + 10) + '" y="' + (Math.floor(index / size) * 20 + 14.5) + '"';
+		const black = puzzle.black.map((isBlack, index) => isBlack ? "M" + index % size * 20 + " " + Math.floor(index / size) * 20 + "h20v20h-20z" : "").join("");
+		const numbers = puzzle.black.map((isBlack, index) => isBlack
+			? puzzle.clues[index] ? '<text class="block-text"' + at(index) + ">" + puzzle.clues[index] + "</text>" : ""
+			: '<text class="' + (puzzle.givens[index] ? "ink" : 'pick" font-weight="700') + '"' + at(index) + ">" + values[index] + "</text>").join("");
+		return '<svg viewBox="-1.5 -1.5 ' + (width + 3) + " " + (width + 3) + '"><rect class="cell" width="' + width + '" height="' + width + '"/><path class="cell" d="' + lines + '"/><path class="block" d="' + black + '"/><rect class="frame" width="' + width + '" height="' + width + '" stroke-width="2.5"/><g font-size="13" font-weight="900" text-anchor="middle">' + numbers + "</g></svg>";
+	}
+
 	function lineValue(index) {
 		return puzzle.black[index] ? puzzle.clues[index] : values[index];
 	}
@@ -230,7 +246,7 @@
 		if (solved && !wasSolved) {
 			selected = null;
 			cellElements.forEach((cell) => cell.classList.remove("selected", "peer", "section", "same"));
-			frame.finish({ won: true, cells: cellElements, columns: size, stats: [[text("hints"), hints]] });
+			frame.finish({ won: true, cells: cellElements, columns: size, stats: [[text("hints"), hints]], picture: pictureSvg() });
 		}
 	}
 

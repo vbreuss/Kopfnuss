@@ -175,6 +175,28 @@
 		}
 	}
 
+	/** The letter grid with every found word marked in its color, for the start page. */
+	function pictureSvg() {
+		const size = game.size;
+		const safe = (value) => value.replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+		const center = (index) => [index % size * 10 + 5, Math.floor(index / size) * 10 + 5];
+		const inWord = new Set(game.words.flatMap((word) => word.cells));
+		const marks = game.words.map((word) => {
+			const [x1, y1] = center(word.cells[0]);
+			const [x2, y2] = center(word.cells.at(-1));
+			return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + word.color + '"/>';
+		}).join("");
+		let letters = "";
+		for (let row = 0; row < size; row++) {
+			for (const found of [false, true]) {
+				const columns = [...Array(size).keys()].filter((column) => inWord.has(row * size + column) === found);
+				letters += columns.length === 0 ? "" : (found ? "<text" : '<text class="ink"') + ' x="' + columns.map((column) => column * 10 + 5).join(" ") + '" y="' + (row * 10 + 7.4) + '">' + columns.map((column) => safe(game.letters[row * size + column])).join("") + "</text>";
+			}
+		}
+		return '<svg viewBox="-3 -3 ' + (size * 10 + 6) + " " + (size * 10 + 6) + '"><rect class="cell" x="-2" y="-2" width="' + (size * 10 + 4) + '" height="' + (size * 10 + 4) + '" rx="4" stroke-width="1"/>'
+			+ '<g stroke-width="8.4" stroke-linecap="round">' + marks + '</g><g font-size="6.6" font-weight="800" text-anchor="middle" fill="#1d2742">' + letters + "</g></svg>";
+	}
+
 	function renderWords() {
 		wordListElement.innerHTML = "";
 		for (const word of game.words) {
@@ -238,7 +260,7 @@
 		markFound(word);
 		renderWords();
 		if (solved()) {
-			frame.finish({ won: true, cells: cellElements, columns: game.size, stats: [[text("wordsTitle"), game.words.length]] });
+			frame.finish({ won: true, cells: cellElements, columns: game.size, stats: [[text("wordsTitle"), game.words.length]], picture: pictureSvg() });
 			return;
 		}
 		frame.pulse(word.cells.map((index) => cellElements[index]));

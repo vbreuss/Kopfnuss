@@ -1,5 +1,7 @@
+const fs = require("fs");
+const path = require("path");
 const { test, expect } = require("@playwright/test");
-const { GAMES, PLAYABLE, levelsOf, open } = require("./site");
+const { SITE, GAMES, PLAYABLE, levelsOf, open } = require("./site");
 
 const LEVELS = { easy: { de: "Leicht", en: "Easy" }, medium: { de: "Mittel", en: "Medium" }, hard: { de: "Schwer", en: "Hard" }, expert: { de: "Profi", en: "Expert" } };
 const OTHER = { de: "en", en: "de" };
@@ -21,6 +23,14 @@ async function expectNoHorizontalScroll(page) {
 	const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 	expect(overflow, "the page must not scroll sideways").toBeLessThanOrEqual(0);
 }
+
+test("every game hands the start page a picture of its solved board", ({ isMobile }) => {
+	test.skip(isMobile, "checks the source once");
+	for (const game of PLAYABLE) {
+		const source = fs.readFileSync(path.join(SITE, "games", game.id, "game.js"), "utf8");
+		expect(source, `${game.id} must pass picture to frame.finish, the reward after the daily puzzle`).toMatch(/picture: pictureSvg\(\)/);
+	}
+});
 
 for (const language of ["de", "en"]) {
 	test(`start page lists every game (${language})`, async ({ page }) => {

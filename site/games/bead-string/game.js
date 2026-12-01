@@ -175,6 +175,18 @@
 		return (index % size + 0.5) + "," + (Math.floor(index / size) + 0.5);
 	}
 
+	/** The picture the strings uncover, for the start page, one path per color. */
+	function pictureSvg() {
+		const paths = {};
+		colors.forEach((c, index) => {
+			if (c) {
+				paths[c] = (paths[c] || "") + "M" + index % size + " " + Math.floor(index / size) + "h1v1h-1z";
+			}
+		});
+		return '<svg viewBox="-0.5 -0.5 ' + (size + 1) + " " + (size + 1) + '" shape-rendering="crispEdges"><rect class="picture" width="' + size + '" height="' + size + '" stroke-width="0.15"/>'
+			+ Object.entries(paths).map(([c, d]) => '<path fill="' + PALETTE[c] + '" d="' + d + '"/>').join("") + "</svg>";
+	}
+
 	function update() {
 		const owner = new Map();
 		strings.forEach((string, s) => string.forEach((cell) => owner.set(cell, s)));
@@ -211,6 +223,7 @@
 				cells: cellElements,
 				columns: size,
 				stats: [[text("picture"), picture.name[Kopfnuss.language]], [text("hints"), hints]],
+				picture: pictureSvg(),
 			});
 		}
 	}

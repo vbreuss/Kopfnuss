@@ -132,6 +132,30 @@
 		});
 	}
 
+	/** The solved board for the start page, with the given cells shaded and the = and × signs. */
+	function pictureSvg() {
+		const { size, givens, signs } = puzzle;
+		const width = size * 20;
+		const define = (value, look) => SYMBOLS[value].replace(/<svg class="(\w+)"/, '<symbol id="fire-and-ice-$1"' + look).replace('class="inner"', 'style="fill:var(--orange)"').replace("</svg>", "</symbol>");
+		const square = (index) => "M" + index % size * 20 + " " + Math.floor(index / size) * 20 + "h20v20h-20z";
+		let lines = "";
+		for (let k = 1; k < size; k++) {
+			lines += "M0 " + k * 20 + "H" + width + "M" + k * 20 + " 0V" + width;
+		}
+		let marks = "";
+		const circles = signs.map(({ a, b, same }) => {
+			const across = b === a + 1;
+			const x = (a % size + (across ? 1 : 0.5)) * 20;
+			const y = (Math.floor(a / size) + (across ? 0.5 : 1)) * 20;
+			marks += same ? "M" + (x - 2.2) + " " + (y - 1.3) + "h4.4m-4.4 2.6h4.4" : "M" + (x - 1.8) + " " + (y - 1.8) + "l3.6 3.6m0-3.6l-3.6 3.6";
+			return '<circle cx="' + x + '" cy="' + y + '" r="4.5"/>';
+		}).join("");
+		return '<svg viewBox="-1.5 -1.5 ' + (width + 3) + " " + (width + 3) + '"><defs>' + define(FIRE, ' style="fill:var(--red)"') + define(ICE, ' fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--cyan)"') + "</defs>"
+			+ '<rect class="cell" width="' + width + '" height="' + width + '"/><path class="ink" fill-opacity="0.08" d="' + givens.map((given, index) => given ? square(index) : "").join("") + '"/><path class="cell" d="' + lines + '"/><rect class="frame" width="' + width + '" height="' + width + '" stroke-width="2.5"/>'
+			+ cells.map((value, index) => '<use href="#fire-and-ice-' + (value === FIRE ? "fire" : "ice") + '" x="' + (index % size * 20 + 4) + '" y="' + (Math.floor(index / size) * 20 + 4) + '" width="12" height="12"/>').join("")
+			+ '<g class="cell" stroke-width="1.5">' + circles + '</g><path class="frame" stroke-width="1.3" stroke-linecap="round" d="' + marks + '"/></svg>';
+	}
+
 	function conflicts() {
 		const { size, signs } = puzzle;
 		const cellSet = new Set();
@@ -175,7 +199,7 @@
 		frame.tool("reset", !solved && cells.some((value, index) => value !== puzzle.givens[index]));
 		frame.tool("hint", !solved);
 		if (solved && !wasSolved) {
-			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[STRINGS[Kopfnuss.language].cellsTitle, cells.length], [STRINGS[Kopfnuss.language].hints, hints]] });
+			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[STRINGS[Kopfnuss.language].cellsTitle, cells.length], [STRINGS[Kopfnuss.language].hints, hints]], picture: pictureSvg() });
 		}
 	}
 

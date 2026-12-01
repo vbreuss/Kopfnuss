@@ -160,8 +160,37 @@
 		const wasSolved = solved;
 		solved = done;
 		if (solved && !wasSolved) {
-			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[text("moves"), moves], [text("hints"), hints]] });
+			frame.finish({ won: true, cells: cellElements, columns: puzzle.size, stats: [[text("moves"), moves], [text("hints"), hints]], picture: pictureSvg() });
 		}
+	}
+
+	/** The connected pipes with the source and the houses, for the start page. */
+	function pictureSvg() {
+		const size = puzzle.size;
+		const full = size * 100;
+		let grid = "";
+		for (let i = 1; i < size; i++) {
+			grid += "M0 " + i * 100 + "H" + full + "M" + i * 100 + " 0V" + full;
+		}
+		let pipes = "";
+		let marks = "";
+		masks().forEach((mask, index) => {
+			const x = index % size * 100;
+			const y = Math.floor(index / size) * 100;
+			if (mask & 2) {
+				pipes += "M" + (x + 50) + " " + (y + 50) + "h100";
+			}
+			if (mask & 4) {
+				pipes += "M" + (x + 50) + " " + (y + 50) + "v100";
+			}
+			if (index === puzzle.source) {
+				marks += '<g transform="translate(' + x + " " + y + ')"><circle class="pick" cx="50" cy="50" r="36"/><path class="cell" stroke-width="0" d="M50 27c8 10 14 18 14 25a14 14 0 0 1-28 0c0-7 6-15 14-25z"/></g>';
+			} else if (houses.includes(index)) {
+				marks += '<g transform="translate(' + x + " " + y + ')"><path class="pick" d="M50 20 80 46V80H20V46Z"/><rect class="cell" stroke-width="0" x="41" y="52" width="18" height="18" rx="2"/></g>';
+			}
+		});
+		return '<svg viewBox="-4 -4 ' + (full + 8) + " " + (full + 8) + '"><rect class="cell" width="' + full + '" height="' + full + '" rx="12" stroke-width="6"/><path class="cell" d="' + grid + '" stroke-width="3"/>'
+			+ '<path class="line" d="' + pipes + '" stroke-width="26" stroke-linecap="round"/>' + marks + "</svg>";
 	}
 
 	function turnTo(index, target) {
