@@ -157,6 +157,38 @@ test.describe("pointer and timing", () => {
 		await page.mouse.up();
 	});
 
+	test("bead-string: the progress counts the beads while dragging and a short string says how long it was", async ({ page }) => {
+		await open(page, "/games/bead-string/index.html", "de", { "kopfnuss.bead-string.settings": settings("easy") });
+		const { from, to, value } = await page.evaluate(() => {
+			const cells = [...document.querySelectorAll("[data-zone=board] .cell")];
+			const size = Math.sqrt(cells.length);
+			const free = (index) => cells[index] && !cells[index].matches(".wall, :has(.number)");
+			for (const [index, cell] of cells.entries()) {
+				const value = Number(cell.querySelector(".number")?.textContent);
+				const next = [index + 1, index - 1, index + size, index - size].find((n) => Math.abs(n % size - index % size) <= 1 && free(n));
+				if (value >= 3 && next !== undefined) {
+					return { from: index, to: next, value };
+				}
+			}
+			return {};
+		});
+		expect(value, "an easy board has a number of at least 3 next to a free cell").toBeGreaterThanOrEqual(3);
+		const boardCells = page.locator("[data-zone=board] .cell");
+		const progress = page.locator(".level-line .status");
+		const [fromX, fromY] = await centerOf(boardCells.nth(from));
+		const [toX, toY] = await centerOf(boardCells.nth(to));
+
+		await page.mouse.move(fromX, fromY);
+		await page.mouse.down();
+		await expect(progress, "pressing a number starts the count at its own bead").toContainText(`1 / ${value} Perlen`);
+		await page.mouse.move(toX, toY, { steps: 4 });
+		await expect(progress, "the count follows the string while dragging").toContainText(`2 / ${value} Perlen`);
+		await page.mouse.up();
+
+		await expect(page.locator(".toast"), "a string that stops early says how many beads it had").toHaveText(`Diese Schnur hat 2 Perlen, die ${value} braucht aber ${value} Perlen.`);
+		await expect(progress, "after the drag the progress counts the strings again").toContainText("Schnüre");
+	});
+
 	test("fire-and-ice: a right click puts ice and clears it again", async ({ page }) => {
 		await open(page, "/games/fire-and-ice/index.html", "de", { "kopfnuss.fire-and-ice.settings": settings("easy") });
 		const cell = page.locator("[data-zone=board] .cell:not(.given)").first();
