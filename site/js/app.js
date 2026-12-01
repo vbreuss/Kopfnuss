@@ -214,6 +214,7 @@
 	let sound = readText("kopfnuss.sound", ["on", "off"], "off");
 	let audio = null;
 	let frame = null;
+	let homeSettings = null;
 
 	function audioContext() {
 		if (sound !== "on") {
@@ -422,6 +423,57 @@
 		document.documentElement.dataset.theme = theme;
 	}
 
+	function generalSettings(refill) {
+		const languageRow = el("div", "setting general");
+		languageRow.append(el("span", "", t("language")), segmented(LANGUAGES.map((code) => [code, code.toUpperCase()]), language, setLanguage, t("language")));
+		const themeRow = el("div", "setting general");
+		themeRow.append(el("span", "", t("theme")), segmented(THEMES.map((value) => [value, t(value)]), theme, (value) => {
+			setTheme(value);
+			refill();
+		}, t("theme")));
+		const soundRow = el("label", "setting general");
+		const soundSwitch = el("input", "switch");
+		soundSwitch.type = "checkbox";
+		soundSwitch.checked = sound === "on";
+		soundSwitch.addEventListener("change", () => {
+			sound = soundSwitch.checked ? "on" : "off";
+			write("kopfnuss.sound", sound);
+		});
+		soundRow.append(el("span", "", t("sound")), soundSwitch);
+		return [languageRow, themeRow, soundRow];
+	}
+
+	function dialogActions(dialog) {
+		const done = button("button", t("done"), () => dialog.close());
+		done.autofocus = true;
+		const actions = el("div", "dialog-actions");
+		actions.append(done);
+		return actions;
+	}
+
+	function closeOnBackdrop(dialog) {
+		dialog.addEventListener("click", (event) => {
+			const box = dialog.getBoundingClientRect();
+			if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) {
+				dialog.close();
+			}
+		});
+	}
+
+	function openHomeSettings() {
+		if (!homeSettings) {
+			homeSettings = el("dialog");
+			closeOnBackdrop(homeSettings);
+			document.body.append(homeSettings);
+		}
+		fillHomeSettings();
+		homeSettings.showModal();
+	}
+
+	function fillHomeSettings() {
+		homeSettings.replaceChildren(el("h2", "", t("settings")), ...generalSettings(fillHomeSettings), dialogActions(homeSettings));
+	}
+
 	function renderHeader() {
 		const header = document.querySelector(".site-header");
 		header.innerHTML = "";
@@ -438,7 +490,14 @@
 		if (days > 0) {
 			side.append(el("span", "streak", days === 1 ? t("streakOne") : t("streak", days)));
 		}
-		side.append(segmented(LANGUAGES.map((code) => [code, code.toUpperCase()]), language, setLanguage, t("language")));
+		const settingsButton = button("icon-button", undefined, openHomeSettings);
+		settingsButton.append(strokeIcon(ICONS.settings));
+		settingsButton.setAttribute("aria-label", t("settings"));
+		settingsButton.title = t("settings");
+		side.append(settingsButton);
+		if (homeSettings && homeSettings.open) {
+			fillHomeSettings();
+		}
 		header.append(logo, title, el("p", "tagline", t("greeting")), side);
 	}
 
@@ -960,27 +1019,7 @@
 					settingsDialog.append(el("p", "note", t("nextGame")));
 				}
 			}
-			const languageRow = el("div", "setting general");
-			languageRow.append(el("span", "", t("language")), segmented(LANGUAGES.map((code) => [code, code.toUpperCase()]), language, setLanguage, t("language")));
-			const themeRow = el("div", "setting general");
-			themeRow.append(el("span", "", t("theme")), segmented(THEMES.map((value) => [value, t(value)]), theme, (value) => {
-				setTheme(value);
-				fillSettings();
-			}, t("theme")));
-			const soundRow = el("label", "setting general");
-			const soundSwitch = el("input", "switch");
-			soundSwitch.type = "checkbox";
-			soundSwitch.checked = sound === "on";
-			soundSwitch.addEventListener("change", () => {
-				sound = soundSwitch.checked ? "on" : "off";
-				write("kopfnuss.sound", sound);
-			});
-			soundRow.append(el("span", "", t("sound")), soundSwitch);
-			const done = button("button", t("done"), () => settingsDialog.close());
-			done.autofocus = true;
-			const actions = el("div", "dialog-actions");
-			actions.append(done);
-			settingsDialog.append(el("h3", "", t("general")), languageRow, themeRow, soundRow, actions);
+			settingsDialog.append(el("h3", "", t("general")), ...generalSettings(fillSettings), dialogActions(settingsDialog));
 		}
 
 		/** The game's settings in a share link: the language of word games, then one character per option that is fixed for a game. */
@@ -1554,12 +1593,7 @@
 		};
 
 		for (const dialog of [rulesDialog, settingsDialog, shareDialog]) {
-			dialog.addEventListener("click", (event) => {
-				const box = dialog.getBoundingClientRect();
-				if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) {
-					dialog.close();
-				}
-			});
+			closeOnBackdrop(dialog);
 		}
 
 		rulesDialog.addEventListener("close", () => {

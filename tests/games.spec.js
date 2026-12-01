@@ -44,7 +44,8 @@ for (const language of ["de", "en"]) {
 		await expect(page.locator(`.legal article[lang=${language}]`)).toContainText("6800 Feldkirch");
 		await expect(page.locator(`.legal article[lang=${OTHER[language]}]`)).toBeHidden();
 
-		await page.getByRole("button", { name: OTHER[language].toUpperCase(), exact: true }).click();
+		await page.locator(".site-header").getByRole("button", { name: SETTINGS[language], exact: true }).click();
+		await page.getByRole("dialog").getByRole("button", { name: OTHER[language].toUpperCase(), exact: true }).click();
 		await expect(page.locator(`.legal article[lang=${OTHER[language]}]`)).toBeVisible();
 		await expect(page.locator(`.legal article[lang=${language}]`)).toBeHidden();
 		await expectNoHorizontalScroll(page);

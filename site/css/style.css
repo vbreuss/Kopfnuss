@@ -238,7 +238,6 @@ main {
 	gap: 8px;
 }
 
-.header-side .segmented,
 .setting.general .segmented {
 	--game: var(--brand);
 	--on-color: var(--on-brand);
