@@ -1,6 +1,6 @@
 # Kopfnuss Agent Guide
 
-Kopfnuss is an ad-free puzzle site for kids aged 10 and up, in German and English. It is plain HTML, CSS and JavaScript without a build step, deployed to GitHub Pages from `site/`.
+Kopfnuss is an ad-free puzzle site for kids aged 10 and up, in German and English. It is plain HTML, CSS and JavaScript without a build step, deployed to GitHub Pages from `site/` once the tests on `main` pass.
 
 ## Structure
 
