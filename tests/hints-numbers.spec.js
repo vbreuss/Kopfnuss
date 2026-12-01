@@ -41,14 +41,14 @@ test("lueckenlos: following only the hints solves the puzzle without a wrong ste
 	const seeded = Object.assign(Object.create(Math), { random: evaluate("js/share.js", "seededRandom")(1) });
 	const generator = evaluate("games/lueckenlos/generator.js", "({ generateLueckenlos, lueckenlosHint })", { Math: seeded });
 	let reveals = 0;
-	for (const [size, density, givens] of [[5, 0.2, 6], [7, 0.24, 9], [9, 0.34, 13]]) {
+	for (const [size, density, givens] of [[5, 0.2, 6], [7, 0.24, 9], [9, 0.34, 9]]) {
 		for (let game = 0; game < 10; game++) {
 			const puzzle = generator.generateLueckenlos(size, density, givens);
 			const values = puzzle.givens.map((value, index) => puzzle.black[index] ? 0 : value);
 			reveals += solveByHints(values, puzzle.solution, (index) => !puzzle.black[index], (state) => generator.lueckenlosHint(size, puzzle.black, puzzle.clues, state));
 		}
 	}
-	expect(reveals, "revealing a number without a reason must stay rare; the seed keeps the same 30 puzzles in every run, since about 2% of random sets need a fourth reveal").toBeLessThanOrEqual(3);
+	expect(reveals, "revealing a number without a reason must stay rare; the seed keeps the same 30 puzzles in every run, since some random sets need a fourth reveal").toBeLessThanOrEqual(3);
 });
 
 test("sudoku: a hint clears a wrong value first and explains it", async ({ page }) => {
