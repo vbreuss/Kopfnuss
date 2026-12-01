@@ -558,8 +558,24 @@ test("levels: a game that opts in shows the fourth level", async ({ page }) => {
 	await expect(page.getByRole("button", { name: "Profi", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("levels: a game without the fourth level keeps three", async ({ page }) => {
+test("sudoku: Profi is a 9×9 board with far fewer givens than Schwer", async ({ page }) => {
 	await open(page, "/games/sudoku/index.html", "de", { "kopfnuss.sudoku.settings": settings("expert") });
+
+	await expect(page.locator(".level-switch button")).toHaveCount(4);
+	await expect(page.getByRole("button", { name: "Profi", exact: true })).toHaveAttribute("aria-pressed", "true");
+	await expect(page.locator("[data-zone=board] .cell")).toHaveCount(81);
+	expect(await page.locator("[data-zone=board] .cell.given").count(), "the generator stops at about 24 to 28 givens on Profi").toBeLessThanOrEqual(28);
+
+	await page.evaluate(() => {
+		localStorage.setItem("kopfnuss.sudoku.settings", JSON.stringify({ difficulty: "hard", seenRules: true }));
+		localStorage.removeItem("kopfnuss.sudoku.game");
+	});
+	await page.goto("/games/sudoku/index.html");
+	await expect(page.locator("[data-zone=board] .cell.given"), "Schwer keeps more givens, so the step up from Mittel stays small").toHaveCount(34);
+});
+
+test("levels: a game without the fourth level keeps three", async ({ page }) => {
+	await open(page, "/games/lueckenlos/index.html", "de", { "kopfnuss.lueckenlos.settings": settings("expert") });
 
 	await expect(page.locator(".level-switch button")).toHaveCount(3);
 	await expect(page.getByRole("button", { name: "Leicht", exact: true }), "a stored expert level falls back to easy where the game has none").toHaveAttribute("aria-pressed", "true");

@@ -2,7 +2,8 @@
 	const LEVELS = {
 		easy: { size: 4, givens: 6 },
 		medium: { size: 6, givens: 14 },
-		hard: { size: 9, givens: 30 },
+		hard: { size: 9, givens: 34 },
+		expert: { size: 9, givens: 24 },
 	};
 	const ANIMALS = ["🐶", "🐱", "🐭", "🐰", "🦊", "🐻", "🐼", "🐸", "🐵"];
 	const STRINGS = {
@@ -323,6 +324,7 @@
 			easy: { de: "4×4", en: "4×4" },
 			medium: { de: "6×6", en: "6×6" },
 			hard: { de: "9×9", en: "9×9" },
+			expert: { de: "9×9 mit sehr wenigen Vorgaben, manchmal musst du etwas ausprobieren", en: "9×9 with very few givens, sometimes you need to try something out" },
 		},
 		options: [
 			{

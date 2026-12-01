@@ -26,12 +26,14 @@ function solveByHints(values, solution, isOpen, hint) {
 
 test("sudoku: following only the hints solves the puzzle without a wrong step", ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
-	for (const [size, givens] of [[4, 6], [6, 14], [9, 30]]) {
+	const seeded = Object.assign(Object.create(Math), { random: evaluate("js/share.js", "seededRandom")(1) });
+	const generator = evaluate("games/sudoku/generator.js", "({ generateSudoku, sudokuPeers, sudokuHint })", { Math: seeded });
+	for (const [size, givens] of [[4, 6], [6, 14], [9, 34], [9, 24]]) {
 		for (let game = 0; game < 10; game++) {
-			const puzzle = sudoku.generateSudoku(size, givens);
-			const peers = sudoku.sudokuPeers(size);
-			const reveals = solveByHints([...puzzle.givens], puzzle.solution, () => true, (values) => sudoku.sudokuHint(size, values, peers));
-			expect(reveals, `${size}×${size} must be solved by reasoning alone`).toBe(0);
+			const puzzle = generator.generateSudoku(size, givens);
+			const peers = generator.sudokuPeers(size);
+			const reveals = solveByHints([...puzzle.givens], puzzle.solution, () => true, (values) => generator.sudokuHint(size, values, peers));
+			expect(reveals, `${size}×${size} with ${givens} givens must be solved by reasoning alone; the seed keeps the same puzzles in every run`).toBe(0);
 		}
 	}
 });
