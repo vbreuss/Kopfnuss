@@ -1786,7 +1786,7 @@
 					toolButtons[name].disabled = true;
 				}
 				write(keys.game, null);
-				const seconds = Math.round(current.elapsed);
+				const seconds = Math.floor(current.elapsed);
 				current.won = result.won;
 				current.seconds = seconds;
 				const stats = read(keys.stats) || {};
