@@ -1,5 +1,5 @@
 (function () {
-	const LEVELS = { easy: { count: 6, maxSize: 9 }, medium: { count: 8, maxSize: 11 }, hard: { count: 10, maxSize: 12 } };
+	const LEVELS = { easy: { count: 6, maxSize: 9 }, medium: { count: 8, maxSize: 11 }, hard: { count: 12, maxSize: 12 } };
 	const STRINGS = {
 		de: {
 			random: "Zufall",
@@ -287,7 +287,7 @@
 		levels: {
 			easy: { de: "6 Wörter", en: "6 words" },
 			medium: { de: "8 Wörter", en: "8 words" },
-			hard: { de: "10 Wörter", en: "10 words" },
+			hard: { de: "12 Wörter", en: "12 words" },
 		},
 		options: [
 			{
