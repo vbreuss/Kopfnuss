@@ -21,6 +21,10 @@ Ad-free puzzle games for kids, in German and English. Plain HTML, CSS and JavaSc
 - **Obstrechnen / Fruit Math**: find the value of each fruit from picture equations.
 - **Feuer und Eis / Fire and Ice**: fill the grid with fire and ice, half and half in every row and column, never three of a kind side by side.
 
+## Daily puzzle
+
+Every day one game is the "Tagesrätsel", the same puzzle for everyone, picked from the date without a server. Solving it keeps the streak going and lets kids challenge friends with their time.
+
 ## Local use
 
 Open `site/index.html` in a browser. The word check in Codeword and offline play only work when the site is served over HTTP, as on GitHub Pages.

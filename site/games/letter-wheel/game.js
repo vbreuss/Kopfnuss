@@ -147,7 +147,7 @@
 		} else {
 			const recent = readRecent();
 			const fresh = entries.filter((entry) => !recent.includes(entry.split(":")[0]));
-			const pool = fresh.length > 0 ? fresh : entries;
+			const pool = fresh.length > 0 && !frame.daily ? fresh : entries;
 			puzzle = parse(entries.find((entry) => entry.startsWith(frame.linked + ":")) || pool[Math.floor(Math.random() * pool.length)]);
 			remember(puzzle.base);
 			frame.share(puzzle.base);
@@ -234,6 +234,23 @@
 		});
 	}
 
+	/** The wheel with the long word traced through it, for the start page. */
+	function pictureSvg() {
+		const points = letters.map((letter, index) => {
+			const angle = (index / letters.length) * 2 * Math.PI - Math.PI / 2;
+			return [50 + 36 * Math.cos(angle), 50 + 36 * Math.sin(angle)].map((value) => value.toFixed(1));
+		});
+		const used = new Set();
+		const path = [...puzzle.base].map((letter) => {
+			const index = letters.findIndex((candidate, i) => candidate === letter && !used.has(i));
+			used.add(index);
+			return points[index].join(",");
+		}).join(" ");
+		return '<svg viewBox="0 0 100 122"><circle class="mark" cx="50" cy="50" r="48"/><polyline class="line" points="' + path + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+			+ letters.map((letter, i) => '<circle class="cell" cx="' + points[i][0] + '" cy="' + points[i][1] + '" r="11"/><text class="ink" x="' + points[i][0] + '" y="' + (Number(points[i][1]) + 4.5) + '" font-size="13" font-weight="900" text-anchor="middle">' + letter + "</text>").join("")
+			+ '<text class="pick" x="50" y="118" font-size="15" font-weight="900" text-anchor="middle" letter-spacing="2">' + puzzle.base + "</text></svg>";
+	}
+
 	function renderSlots() {
 		slotsElement.innerHTML = "";
 		const hinting = longFound();
@@ -285,6 +302,7 @@
 				won: true,
 				cells: [...listElement.children],
 				stats: [[text("words"), count + " / " + puzzle.words.size], [text("hints"), hints]],
+				picture: pictureSvg(),
 			});
 		}
 	}

@@ -6,8 +6,8 @@ Kopfnuss is an ad-free puzzle site for kids aged 10 and up, in German and Englis
 
 - `site/index.html`: the start page, rendered by `site/js/app.js`.
 - `site/impressum.html`: the legal notice (Austrian ECG and MedienG) and privacy note in both languages, linked from the footer. Update it when the site starts storing or sending data differently.
-- `site/js/games.js`: the list of games (`GAMES`), with id, category, color, icon, name and description.
-- `site/js/app.js`: the shared game frame, the start page, translations of shared texts, theme, language, saving and the streak.
+- `site/js/games.js`: the list of games (`GAMES`), with id, category, color, icon, name, description and, for games added after the launch, the date they were `added`.
+- `site/js/app.js`: the shared game frame, the start page with the daily puzzle, translations of shared texts, theme, language, saving and the streak.
 - `site/js/share.js`: share links (seed, scrambled key and time) and the seeded `Math.random`. `site/js/qr.js`: the QR code in the share dialog.
 - `site/css/style.css`: colors, the frame and the start page. Every color is a token on `:root`.
 - `site/games/<id>/`: one folder per game with `index.html`, `game.js`, `style.css` and its own data (word lists, generators).
@@ -19,7 +19,7 @@ Kopfnuss is an ad-free puzzle site for kids aged 10 and up, in German and Englis
 Every game runs inside the shared game frame and follows the same layout, controls, texts and end. Read [Docs/agents/game-frame.md](Docs/agents/game-frame.md) before adding or changing a game. In short:
 
 - A game only draws its board (and its input or side panel). The frame owns the game bar, difficulty, progress, timer, tools, rules, settings, messages, the success animation, the end card and saving.
-- Every game has the three levels `easy`, `medium` and `hard`. A game may add a fourth, `expert`, when its hardest level is too easy (Königreiche does); it then sets `levels: 4` in `site/js/games.js`, so the start page shows four walnuts. New players start on `easy`, and the last chosen level is remembered per game.
+- Every game has the three levels `easy`, `medium` and `hard`. A game may add a fourth, `expert`, when its hardest level is too easy (Königreiche does); it then sets `levels: 4` in `site/js/games.js`, so the start page shows four walnuts. New games start on the level chosen under "Schwierigkeit" in ⚙ (`easy` by default), which is also the level of the daily puzzle; a level the player picks inside a game is remembered for that game.
 - Rules use the same template in every game: goal, steps, controls, then levels and options, which the frame adds.
 - Every text exists in German and English.
 - Words for people in the themed word lists (`site/games/letter-soup/words.js`) list both forms, like `"Lehrer/Lehrerin"`. Games pick one form per word and game with `pickWordForms`, which also drops words with a form too long for the board, so both forms come up equally often. Characters with a fixed gender (Prinzessin, König, Hexe) keep one form.
@@ -41,7 +41,7 @@ Every game runs inside the shared game frame and follows the same layout, contro
 
 ## Adding a game
 
-1. Add an entry to `site/js/games.js` with a category (`words`, `numbers` or `logic`), a game color chosen as described in [Game colors](#game-colors), an `icon` and a `preview` for the start page tile. Use `status: "soon"` to show a dimmed tile before the game is ready.
+1. Add an entry to `site/js/games.js` with a category (`words`, `numbers` or `logic`), a game color chosen as described in [Game colors](#game-colors), an `icon` and a `preview` for the start page tile, and the date it goes live as `added` (`"YYYY-MM-DD"`), so the tile shows "Neu" for four weeks. Use `status: "soon"` to show a dimmed tile before the game is ready. A new game also joins the daily puzzle; pass the solved board as `picture` to `frame.finish` (see [Docs/agents/game-frame.md](Docs/agents/game-frame.md#daily-puzzle)).
 2. Create `site/games/<id>/` from an existing game. Keep the page markup: a `.play` element with a `data-zone="board"` element, plus optional `data-zone="side"` and `data-zone="input"`.
 3. Register the game with the frame as described in [Docs/agents/game-frame.md](Docs/agents/game-frame.md).
 4. Add every new file to `FILES` in `site/sw.js` and bump `CACHE`.
