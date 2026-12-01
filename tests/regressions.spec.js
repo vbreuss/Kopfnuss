@@ -1007,6 +1007,25 @@ test("kingdoms: following only the hints solves the puzzle without a wrong step"
 	}
 });
 
+test("kingdoms: easy and medium need no step over several units or try-out, hard needs one", ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const seeded = Object.assign(Object.create(Math), { random: evaluate("js/share.js", "seededRandom")(1) });
+	const kingdoms = evaluate("games/kingdoms/generator.js", "({ generateKingdoms, kingdomsHint })", { Math: seeded });
+	for (const [size, advanced, games] of [[8, false, 15], [10, false, 15], [12, true, 10]]) {
+		for (let game = 0; game < games; game++) {
+			const { regions } = kingdoms.generateKingdoms(size, advanced);
+			const cells = new Array(size * size).fill(0);
+			let needed = false;
+			while (cells.filter((state) => state === 2).length < size) {
+				const hint = kingdoms.kingdomsHint(size, regions, cells);
+				needed ||= hint.count > 1 || hint.reason === "tryOut";
+				cells[hint.index] = hint.crown ? 2 : 1;
+			}
+			expect(needed, `easy took up to 38 hint steps and medium asked for the same reasoning as easy, so ${size}×${size} must fit its level`).toBe(advanced);
+		}
+	}
+});
+
 async function openKingdomsWithWrongCrown(page) {
 	const kingdoms = evaluate("games/kingdoms/generator.js", "({ generateKingdoms })", { Math });
 	const puzzle = kingdoms.generateKingdoms(8);
