@@ -127,7 +127,7 @@
 	}
 
 	function goal() {
-		return Math.min(LEVELS[frame.level].goal, puzzle.words.size);
+		return Math.max(3, Math.min(LEVELS[frame.level].goal, Math.round(0.3 * puzzle.words.size)));
 	}
 
 	function start(saved) {
@@ -449,9 +449,9 @@
 
 	const frame = Kopfnuss.registerGame({
 		levels: {
-			easy: { de: "6 Buchstaben, 8 Wörter", en: "6 letters, 8 words" },
-			medium: { de: "7 Buchstaben, 12 Wörter", en: "7 letters, 12 words" },
-			hard: { de: "8 Buchstaben, 16 Wörter", en: "8 letters, 16 words" },
+			easy: { de: "6 Buchstaben, bis zu 8 Wörter", en: "6 letters, up to 8 words" },
+			medium: { de: "7 Buchstaben, bis zu 12 Wörter", en: "7 letters, up to 12 words" },
+			hard: { de: "8 Buchstaben, bis zu 16 Wörter", en: "8 letters, up to 16 words" },
 		},
 		tools: ["hint"],
 		rules: RULES,

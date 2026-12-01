@@ -762,6 +762,19 @@ test("letter-wheel: no puzzle accepts an offensive word", ({ isMobile }) => {
 	}
 });
 
+test("letter-wheel: a puzzle with few words asks for fewer words", async ({ page }) => {
+	await open(page, "/games/letter-wheel/index.html", "de", {
+		"kopfnuss.letter-wheel.settings": settings("easy"),
+		"kopfnuss.letter-wheel.game": savedGame("easy", {}, { language: "de", base: "HIRSCH", letters: [..."SCHIRH"], found: ["HIRSCH", "ICH", "SICH"], revealed: 0, hints: 0 }),
+	});
+
+	await expect(page.locator(".level-line .status"), "HIRSCH has only 13 words, so 30 % of them is the goal").toContainText("3 / 4 Wörter");
+	await page.keyboard.type("IHR");
+	await page.keyboard.press("Enter");
+
+	await expect(page.locator(".end-card")).toBeVisible();
+});
+
 for (const id of ["letter-wheel", "codeword"]) {
 	test(`${id}: Enter on a focused game bar button presses it`, async ({ page }) => {
 		await open(page, `/games/${id}/index.html`, "de", { [`kopfnuss.${id}.settings`]: settings("easy") });
