@@ -2,7 +2,7 @@
 	display: grid;
 	grid-template-columns: repeat(var(--length), 1fr);
 	gap: 6px;
-	width: min(100%, calc(var(--length) * 72px),max(calc(var(--length) * 32px), calc((100svh - 440px) * var(--length) / 6)));
+	width: min(100%, calc(var(--length) * 72px),max(calc(var(--length) * 32px), calc((100svh - 440px) * var(--length) / var(--rows))));
 	container-type: inline-size;
 }
 

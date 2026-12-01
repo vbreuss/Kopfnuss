@@ -1,5 +1,5 @@
 (function () {
-	const MAX_GUESSES = 6;
+	const GUESSES = { easy: 7, medium: 6, hard: 6 };
 	const LENGTHS = { easy: 4, medium: 5, hard: 6 };
 	const ENTER = "ENTER";
 	const BACK = "BACK";
@@ -40,7 +40,7 @@
 	};
 	const RULES = {
 		de: {
-			goal: "Errate das geheime Wort in 6 Versuchen.",
+			goal: "Errate das geheime Wort, bevor alle Zeilen voll sind.",
 			steps: [
 				"Tippe ein Wort mit der richtigen Länge und prüfe es mit ↵.",
 				"Grün: Der Buchstabe steht an der richtigen Stelle.",
@@ -55,7 +55,7 @@
 			],
 		},
 		en: {
-			goal: "Guess the secret word in 6 tries.",
+			goal: "Guess the secret word before all rows are full.",
 			steps: [
 				"Type a word of the right length and check it with ↵.",
 				"Green: the letter is in the right spot.",
@@ -162,6 +162,7 @@
 				over: false,
 			};
 		}
+		game.rows = GUESSES[frame.level];
 		frame.share(game.answer);
 		loadDictionary(language, game.length);
 		render();
@@ -175,13 +176,14 @@
 		renderBoard();
 		renderKeyboard();
 		const won = game.guesses.some((guess) => guess.word === game.answer);
-		frame.progress(text("attempt", Math.min(game.guesses.length + (won ? 0 : 1), MAX_GUESSES), MAX_GUESSES));
+		frame.progress(text("attempt", Math.min(game.guesses.length + (won ? 0 : 1), game.rows), game.rows));
 	}
 
 	function renderBoard() {
 		boardElement.style.setProperty("--length", game.length);
+		boardElement.style.setProperty("--rows", game.rows);
 		boardElement.innerHTML = "";
-		for (let row = 0; row < MAX_GUESSES; row++) {
+		for (let row = 0; row < game.rows; row++) {
 			const guess = game.guesses[row];
 			const editing = row === game.guesses.length && !game.over;
 			const word = guess ? guess.word : editing ? game.current : "";
@@ -212,7 +214,7 @@
 		const classes = { correct: "ok", present: "near", absent: "miss" };
 		const safe = (value) => value.replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
 		let tiles = "";
-		for (let row = 0; row < MAX_GUESSES; row++) {
+		for (let row = 0; row < game.rows; row++) {
 			const guess = game.guesses[row];
 			for (let i = 0; i < game.length; i++) {
 				tiles += guess
@@ -220,7 +222,7 @@
 					: '<rect class="cell" x="' + (i * 26 + 1) + '" y="' + (row * 26 + 1) + '" width="20" height="20" rx="5" stroke-width="2"/>';
 			}
 		}
-		return '<svg viewBox="-1 -1 ' + (game.length * 26 - 2) + " " + (MAX_GUESSES * 26 - 2) + '"><g font-size="14" font-weight="900" text-anchor="middle" fill="#fff">' + tiles + "</g></svg>";
+		return '<svg viewBox="-1 -1 ' + (game.length * 26 - 2) + " " + (game.rows * 26 - 2) + '"><g font-size="14" font-weight="900" text-anchor="middle" fill="#fff">' + tiles + "</g></svg>";
 	}
 
 	function renderKeyboard() {
@@ -302,15 +304,15 @@
 		});
 		game.current = new Array(game.length).fill("");
 		game.cursor = 0;
-		if (word === game.answer || game.guesses.length === MAX_GUESSES) {
+		if (word === game.answer || game.guesses.length === game.rows) {
 			game.over = true;
 		}
 		render();
-		const stats = [[text("tries"), game.guesses.length + "/" + MAX_GUESSES]];
+		const stats = [[text("tries"), game.guesses.length + "/" + game.rows]];
 		if (word === game.answer) {
 			const row = [...boardElement.children].slice((game.guesses.length - 1) * game.length, game.guesses.length * game.length);
 			frame.finish({ won: true, cells: row, stats, picture: pictureSvg() });
-		} else if (game.guesses.length === MAX_GUESSES) {
+		} else if (game.guesses.length === game.rows) {
 			frame.finish({ won: false, solution: game.answer, stats });
 		} else {
 			save();
@@ -338,9 +340,9 @@
 
 	const frame = Kopfnuss.registerGame({
 		levels: {
-			easy: { de: "4 Buchstaben", en: "4 letters" },
-			medium: { de: "5 Buchstaben", en: "5 letters" },
-			hard: { de: "6 Buchstaben", en: "6 letters" },
+			easy: { de: "4 Buchstaben, 7 Versuche", en: "4 letters, 7 tries" },
+			medium: { de: "5 Buchstaben, 6 Versuche", en: "5 letters, 6 tries" },
+			hard: { de: "6 Buchstaben, 6 Versuche", en: "6 letters, 6 tries" },
 		},
 		options: [
 			{
@@ -360,7 +362,7 @@
 		onTool() {
 			game.over = true;
 			renderBoard();
-			frame.finish({ won: false, solution: game.answer, stats: [[text("tries"), game.guesses.length + "/" + MAX_GUESSES]] });
+			frame.finish({ won: false, solution: game.answer, stats: [[text("tries"), game.guesses.length + "/" + game.rows]] });
 		},
 		onLanguage() {
 			frame.restart();
