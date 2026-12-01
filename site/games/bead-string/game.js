@@ -282,7 +282,7 @@
 		const endClue = clueAt.has(end) ? clues[clueAt.get(end)] : null;
 		if (draft.length === start.value && end !== draft[0] && endClue && endClue.value === start.value && endClue.color === start.color) {
 			commit([...strings, [...draft]]);
-		} else if (draft.length > 1 && (!endClue || (endClue.value === start.value && endClue.color === start.color))) {
+		} else if (draft.length > 1 && draft.length < start.value && (!endClue || (endClue.value === start.value && endClue.color === start.color))) {
 			frame.message(text("short", start.value).replace("{1}", draft.length));
 		} else if (draft.length > 1) {
 			frame.message(text("mismatch", start.value));
