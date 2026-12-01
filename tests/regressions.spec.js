@@ -115,6 +115,18 @@ test.describe("pointer and timing", () => {
 		await expect(page.locator(".end-card"), "the streak belongs to the daily puzzle only").not.toContainText("in Folge");
 	});
 
+	test("end card shows the same time as the game bar", async ({ page }) => {
+		const { picture, target, cells } = almostSolvedPicture(NONOGRAMS.easy);
+		await open(page, "/games/secret-picture/index.html", "de", {
+			"kopfnuss.secret-picture.settings": settings("easy"),
+			"kopfnuss.secret-picture.game": { ...savedGame("easy", {}, { pictureId: picture.id, cells, history: [], hints: 0 }), elapsed: 32.7 },
+		});
+		await page.locator("[data-zone=board] .cell").nth(target).click();
+
+		const barTime = await page.locator(".level-line").getByText(/^\d+:\d\d$/).textContent();
+		await expect(page.locator(".end-card .stats strong").first(), "a time past the half second must not round up only on the end card").toHaveText(barTime);
+	});
+
 	for (const id of ["secret-picture", "all-around"]) {
 		test(`${id}: a right click marks a cell as empty without the switch`, async ({ page }) => {
 			await open(page, `/games/${id}/index.html`, "de", { [`kopfnuss.${id}.settings`]: settings("easy") });
