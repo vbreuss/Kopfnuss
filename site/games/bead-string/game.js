@@ -102,7 +102,7 @@
 		if (linked) {
 			picture = linked;
 		} else {
-			const pool = unseenPictures(fitting);
+			const pool = frame.daily ? fitting : unseenPictures(fitting);
 			picture = pool[Math.floor(Math.random() * pool.length)];
 		}
 		frame.share(picture.id);

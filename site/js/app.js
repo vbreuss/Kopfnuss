@@ -20,6 +20,7 @@
 		newGame: '<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5V9h-5.5"/>',
 		reply: '<path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>',
 		share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
+		close: '<path d="M7 7l10 10M17 7L7 17"/>',
 	};
 	const WALNUT = '<path d="M8 1.5C11.6 1.5 13.5 4.6 13.5 8.3C13.5 12 11.3 14.5 8 14.5C4.7 14.5 2.5 12 2.5 8.3C2.5 4.6 4.4 1.5 8 1.5Z"/><path class="seam" d="M8 3.5V12.5"/>';
 	const RAYS = Array.from({ length: 12 }, (_, i) => {
@@ -44,23 +45,35 @@
 		+ '<path d="M32 12L51 15V25" fill="none" stroke="#ffc93c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 24H53L54 30H48Z" fill="#ffc93c"/></g>'
 		+ "</svg>";
 	const MEDAL = '<svg class="end-medal" viewBox="0 0 40 56" aria-hidden="true"><path class="strap" d="M12 0h7l-3 22h-6z"/><path class="strap other" d="M21 0h7l2 22h-6z"/><circle class="disc" cx="20" cy="38" r="15"/><circle class="ring" cx="20" cy="38" r="10.5"/><g class="bulb" transform="translate(12 30) scale(0.66)">' + TOOLS.hint + "</g></svg>";
-	const FLAME = '<svg viewBox="0 0 24 28" aria-hidden="true"><path class="flame-outer" d="M12 1C14 7 21 10 21 18A9 9 0 0 1 3 18C3 13 6 11 7 7C9 10 10 11 11 11C11 7 10 4 12 1Z"/><path class="flame-inner" d="M12 13C13 16 16 17 16 20A4 4 0 0 1 8 20C8 18 9 17 10 15C11 17 12 17 12 13Z"/></svg>';
+	const DAILY_MEDAL = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="strap" d="M18 2h11l7 22H25z"/><path class="strap other" d="M46 2H35l-7 22h11z"/><circle class="disc" cx="32" cy="40" r="20"/><circle class="face" cx="32" cy="40" r="13.5"/><path class="star" d="M32 31L34.2 36.9L40.6 37.2L35.6 41.2L37.3 47.3L32 43.8L26.7 47.3L28.4 41.2L23.4 37.2L29.8 36.9Z"/></svg>';
+	const FLAME ='<svg viewBox="0 0 24 28" aria-hidden="true"><path class="flame-outer" d="M12 1C14 7 21 10 21 18A9 9 0 0 1 3 18C3 13 6 11 7 7C9 10 10 11 11 11C11 7 10 4 12 1Z"/><path class="flame-inner" d="M12 13C13 16 16 17 16 20A4 4 0 0 1 8 20C8 18 9 17 10 15C11 17 12 17 12 13Z"/></svg>';
 	const STRINGS = {
 		de: {
 			pageTitle: "Kopfnuss · Rätsel für Kinder",
-			greeting: "Hallo! Was knacken wir heute?",
+			greeting: "Was knacken wir heute?",
 			moreRules: "Mehr Regeln und Bedienung",
 			scrollBack: "Zurückblättern",
 			scrollForward: "Weiterblättern",
 			continue: "Weiterspielen",
-			go: "Weiter",
+			deleteGame: "{0} löschen",
+			deleted: "{0} gelöscht",
+			restore: "Zurückholen",
+			daily: "Tagesrätsel",
+			dailySame: "Heute rätseln alle dasselbe",
+			streakKeep: "Lös es heute, dann sind es {0} Tage in Folge!",
+			streakStart: "Lös es heute und starte deine Serie!",
+			solved: "Gelöst",
+			solvedClean: "Ohne Tipp gelöst!",
+			solvedHint: "Mit 1 Tipp gelöst",
+			solvedHints: "Mit {0} Tipps gelöst",
+			challengeFriends: "Freunde herausfordern",
+			challengeNote: "Sie bekommen dasselbe Rätsel und müssen {0} schlagen.",
 			streak: "{0} Tage in Folge",
 			streakOne: "1 Tag in Folge",
 			words: "Wörter",
 			numbers: "Zahlen",
 			logic: "Logik",
 			new: "Neu",
-			running: "Läuft",
 			solvedToday: "Heute gelöst",
 			soon: "Bald",
 			last: "Zuletzt: {0}",
@@ -127,19 +140,30 @@
 		},
 		en: {
 			pageTitle: "Kopfnuss · Puzzles for kids",
-			greeting: "Hi! Ready for a brain teaser?",
+			greeting: "Ready for a brain teaser?",
 			moreRules: "More rules and controls",
 			scrollBack: "Scroll back",
 			scrollForward: "Scroll forward",
 			continue: "Keep playing",
-			go: "Go",
+			deleteGame: "Delete {0}",
+			deleted: "{0} deleted",
+			restore: "Bring back",
+			daily: "Puzzle of the day",
+			dailySame: "Everyone gets the same puzzle today",
+			streakKeep: "Solve it today to make it {0} days in a row!",
+			streakStart: "Solve it today to start your streak!",
+			solved: "Solved",
+			solvedClean: "Solved without hints!",
+			solvedHint: "Solved with 1 hint",
+			solvedHints: "Solved with {0} hints",
+			challengeFriends: "Challenge friends",
+			challengeNote: "They get the same puzzle and have to beat {0}.",
 			streak: "{0} days in a row",
 			streakOne: "1 day in a row",
 			words: "Words",
 			numbers: "Numbers",
 			logic: "Logic",
 			new: "New",
-			running: "In progress",
 			solvedToday: "Solved today",
 			soon: "Soon",
 			last: "Last: {0}",
@@ -212,9 +236,11 @@
 	let language = readText("kopfnuss.language", LANGUAGES, navigator.language.toLowerCase().startsWith("de") ? "de" : "en");
 	let theme = readText("kopfnuss.theme", THEMES, "light");
 	let sound = readText("kopfnuss.sound", ["on", "off"], "off");
+	let globalLevel = readText("kopfnuss.level", LEVELS.slice(0, 3), "easy");
 	let audio = null;
 	let frame = null;
 	let homeSettings = null;
+	let homeShare = null;
 
 	function audioContext() {
 		if (sound !== "on") {
@@ -406,6 +432,30 @@
 		return days;
 	}
 
+	function roundOrder(round, games) {
+		const random = seededRandom(round * 7919 + 17);
+		const order = games.map((game) => game.id);
+		for (let i = order.length - 1; i > 0; i--) {
+			const j = Math.floor(random() * (i + 1));
+			[order[i], order[j]] = [order[j], order[i]];
+		}
+		return order;
+	}
+
+	/** Today's puzzle, the same on every device: each playable game once per round in a seeded order, and a seed from the date. */
+	function dailyPuzzle() {
+		const date = dateString(0);
+		const [year, month, day] = date.split("-").map(Number);
+		const number = Math.round(Date.UTC(year, month - 1, day) / 86400000);
+		const games = GAMES.filter((game) => game.status !== "soon");
+		const round = Math.floor(number / games.length);
+		const order = roundOrder(round, games);
+		if (order[0] === roundOrder(round - 1, games).at(-1)) {
+			[order[0], order[1]] = [order[1], order[0]];
+		}
+		return { date, id: order[number % games.length], seed: Math.floor(seededRandom(number)() * SHARE_SEEDS) };
+	}
+
 	function formatTime(seconds) {
 		const whole = Math.floor(seconds);
 		return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
@@ -440,7 +490,13 @@
 			write("kopfnuss.sound", sound);
 		});
 		soundRow.append(el("span", "", t("sound")), soundSwitch);
-		return [languageRow, themeRow, soundRow];
+		const levelRow = el("div", "setting general");
+		levelRow.append(el("span", "", t("level")), segmented(LEVELS.slice(0, 3).map((level) => [level, t(level)]), globalLevel, (value) => {
+			globalLevel = value;
+			write("kopfnuss.level", value);
+			render();
+		}, t("level")));
+		return [languageRow, themeRow, soundRow, levelRow];
 	}
 
 	function dialogActions(dialog) {
@@ -470,6 +526,47 @@
 		homeSettings.showModal();
 	}
 
+	/** Fills a share dialog with the link, its QR code and the share and copy buttons. Returns a function that shows another link. */
+	function fillShareDialog(dialog, name, url, extra = []) {
+		dialog.innerHTML = "";
+		const code = el("div", "qr");
+		const link = el("input", "share-link");
+		link.readOnly = true;
+		link.setAttribute("aria-label", t("shareTitle"));
+		const update = (value) => {
+			link.value = value;
+			code.innerHTML = qrSvg(value);
+		};
+		dialog.append(el("h2", "", t("shareTitle")), el("p", "", t("shareText")), code, link, ...extra);
+		update(url);
+		const actions = el("div", "dialog-actions");
+		if (navigator.share) {
+			actions.append(button("button", t("share"), () => navigator.share({ title: name, url: link.value }).catch(() => {
+			})));
+		}
+		const copy = button(navigator.share ? "button secondary" : "button", t("copyLink"), () => {
+			link.select();
+			navigator.clipboard.writeText(link.value).then(() => {
+				copy.textContent = t("copied");
+			}, () => {
+			});
+		});
+		const done = button("button secondary", t("done"), () => dialog.close());
+		actions.append(copy, done);
+		dialog.append(actions);
+		return update;
+	}
+
+	function openHomeShare(game, url) {
+		if (!homeShare) {
+			homeShare = el("dialog", "share");
+			closeOnBackdrop(homeShare);
+			document.body.append(homeShare);
+		}
+		fillShareDialog(homeShare, local(game.name), url);
+		homeShare.showModal();
+	}
+
 	function fillHomeSettings() {
 		homeSettings.replaceChildren(el("h2", "", t("settings")), ...generalSettings(fillHomeSettings), dialogActions(homeSettings));
 	}
@@ -486,10 +583,6 @@
 		link.append(el("span", "nut", "nuss"));
 		title.append(link);
 		const side = el("div", "header-side");
-		const days = streak();
-		if (days > 0) {
-			side.append(el("span", "streak", days === 1 ? t("streakOne") : t("streak", days)));
-		}
 		const settingsButton = button("icon-button", undefined, openHomeSettings);
 		settingsButton.append(strokeIcon(ICONS.settings));
 		settingsButton.setAttribute("aria-label", t("settings"));
@@ -512,20 +605,19 @@
 		const main = document.getElementById("home");
 		main.innerHTML = "";
 
-		const latest = GAMES
+		const today = dailyPuzzle();
+		const stored = read("kopfnuss.daily");
+		const result = stored && stored.date === today.date ? stored : null;
+		const running = GAMES
 			.map((game) => ({ game, saved: read(storageKey(game.id, "game")) }))
 			.filter((entry) => entry.saved && LEVELS.includes(entry.saved.level))
-			.sort((a, b) => (b.saved.savedAt || 0) - (a.saved.savedAt || 0))[0];
-		if (latest) {
-			const link = el("a", "continue");
-			link.href = "games/" + latest.game.id + "/index.html";
-			const icon = gameIcon(latest.game);
-			setGameColor(icon, latest.game);
-			const label = el("span");
-			label.append(el("small", "", t("continue")), el("strong", "", local(latest.game.name)), el("small", "", t(latest.saved.level)));
-			link.append(icon, label, el("span", "go", t("go") + " ›"));
-			main.append(link);
+			.sort((a, b) => (b.saved.savedAt || 0) - (a.saved.savedAt || 0));
+		const daily = running.find((entry) => entry.saved.daily === today.date) || null;
+		const others = running.filter((entry) => entry !== daily);
+		if (others.length > 0) {
+			main.append(resumeSection(others));
 		}
+		main.append(dailyCard(today, result, daily));
 
 		const groups = el("div", "groups");
 		for (const category of CATEGORIES) {
@@ -548,6 +640,133 @@
 		renderFooter();
 	}
 
+	function resumeSection(entries) {
+		const section = el("section", "resume");
+		const items = el("div", "chips");
+		for (const { game, saved } of entries.slice(0, 4)) {
+			const chip = el("div", "chip");
+			setGameColor(chip, game);
+			const link = el("a");
+			link.href = "games/" + game.id + "/index.html";
+			const level = levelIcon(saved.level, game.levels || 3);
+			level.setAttribute("role", "img");
+			level.setAttribute("aria-label", t(saved.level));
+			link.append(gameIcon(game), el("span", "", local(game.name)), level);
+			const remove = button("chip-delete", undefined, () => deleteGame(game, saved, chip, section));
+			remove.append(strokeIcon(ICONS.close));
+			remove.setAttribute("aria-label", t("deleteGame", local(game.name)));
+			chip.append(link, remove);
+			items.append(chip);
+		}
+		if (entries.length > 4) {
+			items.append(el("span", "chip more", "+" + (entries.length - 4)));
+		}
+		section.append(el("h2", "", t("continue")), gameRow(items));
+		return section;
+	}
+
+	function deleteGame(game, saved, chip, section) {
+		const key = storageKey(game.id, "game");
+		write(key, null);
+		const leaving = section.querySelectorAll(".chip:not(.more)").length === 1 ? section : chip;
+		const size = leaving === section ? "height" : "maxWidth";
+		leaving.style[size] = (leaving === section ? leaving.offsetHeight : leaving.offsetWidth) + "px";
+		void leaving.offsetWidth;
+		leaving.style[size] = "0px";
+		leaving.classList.add("leaving");
+		setTimeout(() => {
+			renderHome();
+			showUndo(t("deleted", local(game.name)), () => {
+				write(key, saved);
+				renderHome();
+			});
+		}, reducedMotion.matches ? 0 : 250);
+	}
+
+	let undoTimeout = null;
+
+	function showUndo(text, undo) {
+		document.querySelector(".undo")?.remove();
+		clearTimeout(undoTimeout);
+		const bar = el("div", "undo");
+		bar.setAttribute("role", "status");
+		bar.append(el("span", "", text), button("button", t("restore"), () => {
+			clearTimeout(undoTimeout);
+			bar.remove();
+			undo();
+		}));
+		document.body.append(bar);
+		undoTimeout = setTimeout(() => bar.remove(), 8000);
+	}
+
+	function dailyCard(today, result, running) {
+		const game = GAMES.find((entry) => entry.id === (result ? result.id : today.id));
+		const level = result ? result.level : running ? running.saved.level : globalLevel;
+		const days = streak();
+		const card = el("section", result ? "daily" : "daily plain");
+		setGameColor(card, game);
+		const eyebrow = el("div", "daily-eyebrow");
+		const label = el("span", "daily-label");
+		label.append(el("span", "daily-star", "★"), t("daily"));
+		eyebrow.append(label);
+		if (result) {
+			eyebrow.append(el("span", "pill solved", "✓ " + t("solved")));
+		} else if (days > 0) {
+			const pill = el("span", "pill streak-pill");
+			pill.innerHTML = FLAME;
+			pill.append(String(days));
+			pill.setAttribute("role", "img");
+			pill.setAttribute("aria-label", days === 1 ? t("streakOne") : t("streak", days));
+			pill.title = pill.getAttribute("aria-label");
+			eyebrow.append(pill);
+		}
+		const title = el("h2", "daily-title");
+		title.append(gameIcon(game), el("span", "", local(game.name)));
+		const nuts = levelIcon(level, game.levels || 3);
+		nuts.setAttribute("role", "img");
+		nuts.setAttribute("aria-label", t(level));
+		const levelRow = el("div", "daily-level");
+		levelRow.append(nuts, el("span", "", t("dailySame")));
+		const head = el("div", "daily-head");
+		head.append(eyebrow, title, levelRow);
+		const foot = el("div", "daily-foot");
+		if (result) {
+			const picture = el("div", "daily-picture game-preview");
+			picture.innerHTML = result.picture || gamePreview(game).innerHTML;
+			const medal = el("span", result.hints === 0 ? "daily-medal" : "daily-medal silver");
+			medal.innerHTML = DAILY_MEDAL;
+			if (result.hints === 0) {
+				for (let i = 0; i < 3; i++) {
+					medal.append(el("span", "spark", "✦"));
+				}
+			}
+			const time = el("div", "reward-time");
+			time.append(el("strong", "", formatTime(result.seconds)), el("span", "", result.hints === 0 ? t("solvedClean") : result.hints === 1 ? t("solvedHint") : t("solvedHints", result.hints)));
+			const text = el("div", "reward-text");
+			text.append(time);
+			if (days > 0) {
+				const line = el("span", "reward-streak");
+				line.innerHTML = FLAME;
+				line.append(days === 1 ? t("streakOne") : t("streak", days));
+				text.append(line);
+			}
+			const reward = el("div", "reward");
+			reward.append(medal, text);
+			const challenge = button("daily-go challenge", undefined, () => openHomeShare(game, result.link));
+			challenge.append(strokeIcon(ICONS.share), t("challengeFriends"));
+			foot.append(reward, challenge, el("p", "daily-note quiet", t("challengeNote", formatTime(result.seconds))));
+			card.append(picture);
+		} else {
+			head.append(el("p", "daily-description", local(game.description)));
+			const go = el("a", "daily-go");
+			go.href = "games/" + game.id + "/index.html#daily";
+			go.append(t(running ? "continue" : "start"), strokeIcon(ICONS.forward));
+			foot.append(go, el("p", "daily-note", days > 0 ? t("streakKeep", days + 1) : t("streakStart")));
+		}
+		card.append(head, foot);
+		return card;
+	}
+
 	function lastPlayed(game) {
 		const stats = read(storageKey(game.id, "stats")) || {};
 		const saved = read(storageKey(game.id, "game"));
@@ -566,6 +785,8 @@
 		const update = () => {
 			prev.hidden = items.scrollLeft <= 4;
 			next.hidden = items.scrollLeft >= items.scrollWidth - items.clientWidth - 4;
+			items.classList.toggle("more-before", !prev.hidden);
+			items.classList.toggle("more-after", !next.hidden);
 		};
 		items.addEventListener("scroll", update, { passive: true });
 		new ResizeObserver(update).observe(items);
@@ -587,24 +808,24 @@
 		const head = el("span", "game-head");
 		head.append(gameIcon(game), el("span", "game-name", local(game.name)));
 		const played = stats.played || stats.lastPlayed || running;
-		if (!soon && played && LEVELS.includes(settings.difficulty)) {
-			const level = levelIcon(settings.difficulty, game.levels || 3);
+		const last = LEVELS.includes(settings.difficulty) ? settings.difficulty : globalLevel;
+		if (!soon && played) {
+			const level = levelIcon(last, game.levels || 3);
 			level.setAttribute("role", "img");
-			level.setAttribute("aria-label", t("last", t(settings.difficulty)));
-			level.title = t("last", t(settings.difficulty));
+			level.setAttribute("aria-label", t("last", t(last)));
+			level.title = t("last", t(last));
 			head.append(level);
 		}
 		const body = el("span", "game-body");
 		body.append(head, el("span", "game-description", local(game.description)));
 		tile.append(preview, body);
+		const recent = game.added && Date.now() - new Date(game.added + "T00:00").getTime() < 28 * 86400000;
 		const badge = soon ? "soon"
 			: stats.lastWon === dateString(0) ? "solvedToday"
-				: running ? "running"
-					: played ? null : "new";
+				: recent ? "new" : null;
 		if (badge) {
-			const label = el("span", "badge " + badge, badge === "solvedToday" ? "✓" : t(badge));
+			const label = el("span", "badge " + badge, badge === "solvedToday" ? "✓ " + t("solved") : t(badge));
 			if (badge === "solvedToday") {
-				label.setAttribute("aria-label", t(badge));
 				label.title = t(badge);
 			}
 			tile.append(label);
@@ -681,13 +902,13 @@
 		document.body.append(rulesDialog, settingsDialog, shareDialog, endDialog);
 
 		function loadSettings() {
-			const result = { difficulty: "easy" };
+			const result = {};
 			for (const option of options) {
 				result[option.id] = option.default;
 			}
 			Object.assign(result, read(keys.settings));
 			if (!gameLevels.includes(result.difficulty)) {
-				result.difficulty = "easy";
+				delete result.difficulty;
 			}
 			return result;
 		}
@@ -727,8 +948,8 @@
 
 		function begin(saved, link = null) {
 			current = saved
-				? { level: saved.level, options: saved.options || chosenOptions(), elapsed: saved.elapsed || 0, hints: saved.hints || 0, started: true, over: false, seed: saved.seed ?? null, key: saved.key ?? null, target: saved.target ?? null }
-				: { level: link ? link.level : settings.difficulty, options: link ? link.options : chosenOptions(), elapsed: 0, hints: 0, started: false, over: false, seed: link ? link.seed : Math.floor(Math.random() * SHARE_SEEDS), key: null, target: link ? link.time : null };
+				? { level: saved.level, options: saved.options || chosenOptions(), elapsed: saved.elapsed || 0, hints: saved.hints || 0, started: true, over: false, seed: saved.seed ?? null, key: saved.key ?? null, target: saved.target ?? null, daily: saved.daily ?? null }
+				: { level: link ? link.level : settings.difficulty || globalLevel, options: link ? link.options : chosenOptions(), elapsed: 0, hints: 0, started: false, over: false, seed: link ? link.seed : Math.floor(Math.random() * SHARE_SEEDS), key: null, target: link ? link.time : null, daily: link?.daily ?? null };
 			for (const option of options.filter((option) => option.live)) {
 				current.options[option.id] = settings[option.id];
 			}
@@ -1030,8 +1251,25 @@
 			return (gameInfo.category === "words" ? String(LANGUAGES.indexOf(language)) : "") + fixed.join("");
 		}
 
+		/** Today's puzzle with the level from ⚙ and the default options, so everyone at that level gets the same one. */
+		function dailyLink() {
+			const today = dailyPuzzle();
+			const solved = read("kopfnuss.daily");
+			if (today.id !== gameInfo.id || (solved && solved.date === today.date)) {
+				return null;
+			}
+			const defaults = {};
+			for (const option of options) {
+				defaults[option.id] = option.default;
+			}
+			return { level: globalLevel, seed: today.seed, key: null, time: null, language: null, options: defaults, daily: today.date };
+		}
+
 		function readLink() {
 			const code = location.hash.slice(1);
+			if (code === "daily") {
+				return dailyLink();
+			}
 			if (!code) {
 				return null;
 			}
@@ -1061,6 +1299,9 @@
 		}
 
 		function isCurrent(link) {
+			if (link.daily) {
+				return current.daily === link.daily;
+			}
 			return link.level === current.level && link.seed === current.seed && link.key === current.key && link.settings === shareSettings();
 		}
 
@@ -1070,16 +1311,7 @@
 		}
 
 		function fillShare(withTime) {
-			shareDialog.innerHTML = "";
-			const code = el("div", "qr");
-			const link = el("input", "share-link");
-			link.readOnly = true;
-			link.setAttribute("aria-label", t("shareTitle"));
-			const update = () => {
-				link.value = shareLink(withTime);
-				code.innerHTML = qrSvg(link.value);
-			};
-			shareDialog.append(el("h2", "", t("shareTitle")), el("p", "", t("shareText")), code, link);
+			const extra = [];
 			if (current.over && current.won) {
 				const row = el("label", "setting");
 				const input = el("input", "switch");
@@ -1087,27 +1319,12 @@
 				input.checked = withTime;
 				input.addEventListener("change", () => {
 					withTime = input.checked;
-					update();
+					update(shareLink(withTime));
 				});
 				row.append(el("span", "", t("shareTime", formatTime(current.seconds))), input);
-				shareDialog.append(row);
+				extra.push(row);
 			}
-			update();
-			const actions = el("div", "dialog-actions");
-			if (navigator.share) {
-				actions.append(button("button", t("share"), () => navigator.share({ title: local(gameInfo.name), url: link.value }).catch(() => {
-				})));
-			}
-			const copy = button(navigator.share ? "button secondary" : "button", t("copyLink"), () => {
-				link.select();
-				navigator.clipboard.writeText(link.value).then(() => {
-					copy.textContent = t("copied");
-				}, () => {
-				});
-			});
-			const done = button("button secondary", t("done"), () => shareDialog.close());
-			actions.append(copy, done);
-			shareDialog.append(actions);
+			const update = fillShareDialog(shareDialog, local(gameInfo.name), shareLink(withTime), extra);
 		}
 
 		function showHint(cells, text, reasons = []) {
@@ -1362,7 +1579,9 @@
 			streakValue.append(daysValue);
 			const streakItem = el("div");
 			streakItem.append(streakValue, t(days === 1 ? "day" : "days"));
-			stats.append(streakItem);
+			if (current.daily) {
+				stats.append(streakItem);
+			}
 			const home = el("a", "button secondary", t("allGames"));
 			home.href = root + "index.html";
 			const again = button("button", t("newGame"), () => startNew());
@@ -1505,6 +1724,10 @@
 			get linked() {
 				return linkKey;
 			},
+			/** True for today's puzzle, which must not depend on what this device has seen before. */
+			get daily() {
+				return Boolean(current.daily);
+			},
 			/** Puts what the game picked (a picture id, a word) into its share link. What the game makes afterwards depends only on the seed, not on how the key was picked. */
 			share(key) {
 				current.key = String(key);
@@ -1518,7 +1741,7 @@
 				}
 				current.started = true;
 				clearHint();
-				write(keys.game, { level: current.level, options: current.options, elapsed: elapsed(), hints: current.hints, savedAt: Date.now(), seed: current.seed, key: current.key, target: current.target, state });
+				write(keys.game, { level: current.level, options: current.options, elapsed: elapsed(), hints: current.hints, savedAt: Date.now(), seed: current.seed, key: current.key, target: current.target, daily: current.daily, state });
 				const stats = read(keys.stats) || {};
 				stats.lastPlayed = Date.now();
 				write(keys.stats, stats);
@@ -1581,7 +1804,10 @@
 					if (best === undefined || seconds < best) {
 						stats.best[current.level] = seconds;
 					}
-					days = recordWin();
+					if (current.daily === dateString(0)) {
+						days = recordWin();
+						write("kopfnuss.daily", { date: current.daily, id: gameInfo.id, level: current.level, seconds, hints: current.hints, link: shareLink(true), picture: result.picture || null });
+					}
 				}
 				write(keys.stats, stats);
 				const delay = result.won ? wave(result.cells || [], result.columns) : 0;

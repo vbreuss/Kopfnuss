@@ -106,7 +106,7 @@
 	}
 
 	function pickPicture() {
-		const pool = unseenPictures(NONOGRAMS[frame.level]);
+		const pool = frame.daily ? NONOGRAMS[frame.level] : unseenPictures(NONOGRAMS[frame.level]);
 		return pool[Math.floor(Math.random() * pool.length)];
 	}
 
@@ -268,6 +268,18 @@
 		[...element.children].forEach((number, i) => number.classList.toggle("done", complete || settled[i]));
 	}
 
+	/** The uncovered picture for the start page, one path per color. */
+	function pictureSvg() {
+		const paths = {};
+		picture.rows.forEach((line, r) => [...line].forEach((c, column) => {
+			if (c !== ".") {
+				paths[c] = (paths[c] || "") + "M" + column + " " + r + "h1v1h-1z";
+			}
+		}));
+		return '<svg viewBox="-0.5 -0.5 ' + (size + 1) + " " + (size + 1) + '" shape-rendering="crispEdges"><rect class="cell" width="' + size + '" height="' + size + '" stroke-width="0.15"/>'
+			+ Object.entries(paths).map(([c, d]) => '<path fill="' + PALETTE[c] + '" d="' + d + '"/>').join("") + "</svg>";
+	}
+
 	function reveal() {
 		gesture = null;
 		const colors = picture.rows.join("");
@@ -285,6 +297,7 @@
 			cells: cellElements,
 			columns: size,
 			stats: [[text("picture"), picture.name[Kopfnuss.language]], [text("hints"), hints]],
+			picture: pictureSvg(),
 		});
 	}
 

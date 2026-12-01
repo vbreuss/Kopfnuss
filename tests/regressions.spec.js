@@ -14,6 +14,22 @@ function settings(level) {
 	return { difficulty: level, seenRules: true };
 }
 
+function today() {
+	const date = new Date();
+	return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+}
+
+async function dayOfDaily(page, id) {
+	for (let day = 0; day < 2 * PLAYABLE.length; day++) {
+		await page.clock.setFixedTime(new Date(2027, 0, 1 + day, 12));
+		await page.goto("/index.html");
+		if ((await page.locator(".daily-go").getAttribute("href")).startsWith(`games/${id}/`)) {
+			return;
+		}
+	}
+	throw new Error(`${id} is never the daily puzzle`);
+}
+
 function almostSolvedPicture(pictures) {
 	for (const picture of pictures) {
 		const size = picture.rows.length;
@@ -26,14 +42,14 @@ function almostSolvedPicture(pictures) {
 	throw new Error("no picture with a filled cell before an empty one");
 }
 
-async function openAlmostSolvedPicture(page, id) {
+async function openAlmostSolvedPicture(page, id, daily = null) {
 	const { picture, solution, target, cells } = almostSolvedPicture(id === "secret-picture" ? NONOGRAMS.easy : PICTURES.easy);
 	const state = id === "secret-picture"
 		? { pictureId: picture.id, cells, history: [], hints: 0 }
 		: { pictureId: picture.id, clues: cells.map(() => null), cells, history: [], hints: 0 };
 	await open(page, `/games/${id}/index.html`, "de", {
 		[`kopfnuss.${id}.settings`]: settings("easy"),
-		[`kopfnuss.${id}.game`]: savedGame("easy", {}, state),
+		[`kopfnuss.${id}.game`]: { ...savedGame("easy", {}, state), daily, seed: daily ? 1234 : undefined, key: daily ? picture.id : undefined },
 	});
 	return { solution, target };
 }
@@ -77,6 +93,27 @@ test.describe("pointer and timing", () => {
 			await expect(boardCells.nth(target + 1)).not.toHaveClass(/filled/);
 		});
 	}
+
+	test("daily puzzle: winning it records the time, the picture and the streak", async ({ page }) => {
+		const { target } = await openAlmostSolvedPicture(page, "secret-picture", today());
+		await page.locator("[data-zone=board] .cell").nth(target).click();
+		await expect(page.locator(".end-card")).toBeVisible();
+
+		const stored = await page.evaluate(() => ({ daily: JSON.parse(localStorage.getItem("kopfnuss.daily")), streak: JSON.parse(localStorage.getItem("kopfnuss.streak")) }));
+		expect(stored.daily.picture, "the start page shows the uncovered picture").toContain("<path");
+		expect(stored.daily.link).toContain("/games/secret-picture/index.html#");
+		expect(stored.streak.days).toBe(1);
+	});
+
+	test("daily puzzle: other wins don't grow the streak", async ({ page }) => {
+		const { target } = await openAlmostSolvedPicture(page, "secret-picture");
+		await page.locator("[data-zone=board] .cell").nth(target).click();
+		await expect(page.locator(".end-card")).toBeVisible();
+
+		const stored = await page.evaluate(() => [localStorage.getItem("kopfnuss.daily"), localStorage.getItem("kopfnuss.streak")]);
+		expect(stored, "only the daily puzzle keeps the streak alive").toEqual([null, null]);
+		await expect(page.locator(".end-card"), "the streak belongs to the daily puzzle only").not.toContainText("in Folge");
+	});
 
 	for (const id of ["secret-picture", "all-around"]) {
 		test(`${id}: a right click marks a cell as empty without the switch`, async ({ page }) => {
@@ -371,7 +408,7 @@ test.describe("pointer and timing", () => {
 test("codeword: the progress and the end card count a win correctly", async ({ page }) => {
 	await open(page, "/games/codeword/index.html", "de", {
 		"kopfnuss.codeword.settings": settings("easy"),
-		"kopfnuss.codeword.game": savedGame("easy", { strict: false }, { answer: ANSWER, language: "de", length: 4, guesses: [], keys: {} }),
+		"kopfnuss.codeword.game": { ...savedGame("easy", { strict: false }, { answer: ANSWER, language: "de", length: 4, guesses: [], keys: {} }), daily: today(), seed: 1234 },
 	});
 	await winCodeword(page);
 
@@ -531,6 +568,88 @@ test("start page: the theme can be switched in the settings", async ({ page }) =
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 	await expect(page.getByRole("dialog").getByRole("button", { name: "Dunkel", exact: true })).toHaveAttribute("aria-pressed", "true");
 	expect(await page.evaluate(() => localStorage.getItem("kopfnuss.theme"))).toContain("dark");
+});
+
+for (const [id, pictures] of [["secret-picture", NONOGRAMS.easy], ["all-around", PICTURES.easy], ["bead-string", PICTURES.easy]]) {
+	test(`daily puzzle: ${id} doesn't depend on the pictures this device has seen`, async ({ page }) => {
+		const links = [];
+		await open(page, "/index.html", "de");
+		for (const seen of [[], pictures.slice(1).map((picture) => picture.id)]) {
+			await page.evaluate((seen) => {
+				localStorage.clear();
+				localStorage.setItem("kopfnuss.language", "de");
+				localStorage.setItem("kopfnuss.pictures.seen", JSON.stringify(seen));
+			}, seen);
+			await dayOfDaily(page, id);
+			await page.locator(".daily-go").click();
+			await expect(page).toHaveURL(/#(?!daily)\w+$/);
+			links.push(new URL(page.url()).hash);
+		}
+		expect(links[1], "everyone must get the same puzzle").toBe(links[0]);
+	});
+}
+
+test("settings: a game without a chosen level starts at the level from ⚙, a chosen level wins", async ({ page }) => {
+	await open(page, "/index.html", "de", { "kopfnuss.lights-off.settings": settings("easy") });
+	await page.locator(".site-header").getByRole("button", { name: "Einstellungen", exact: true }).click();
+	await page.getByRole("dialog").getByRole("button", { name: "Mittel", exact: true }).click();
+	expect(await page.evaluate(() => localStorage.getItem("kopfnuss.level"))).toBe("medium");
+
+	await page.goto("/games/sudoku/index.html");
+	await expect(page.locator(".level-switch [aria-pressed=true]")).toHaveAttribute("aria-label", "Mittel");
+	await page.goto("/games/lights-off/index.html");
+	await expect(page.locator(".level-switch [aria-pressed=true]")).toHaveAttribute("aria-label", "Leicht");
+});
+
+test("start page: a started daily puzzle continues on its card and not as a chip", async ({ page }) => {
+	await open(page, "/index.html", "de");
+	const id = (await page.locator(".daily-go").getAttribute("href")).split("/")[1];
+	await page.evaluate(({ id, saved }) => localStorage.setItem(`kopfnuss.${id}.game`, JSON.stringify(saved)), { id, saved: { ...savedGame("easy", {}, {}), daily: today() } });
+	await page.reload();
+
+	await expect(page.locator(".daily-go")).toHaveText("Weiterspielen");
+	await expect(page.locator(".resume")).toHaveCount(0);
+});
+
+test("start page: a solved daily puzzle shows the medal and challenges friends with the time", async ({ page }) => {
+	const link = "http://127.0.0.1/games/sudoku/index.html#m0abc";
+	await open(page, "/index.html", "de", {
+		"kopfnuss.daily": { date: today(), id: "sudoku", level: "medium", seconds: 221, hints: 0, link, picture: null },
+		"kopfnuss.streak": { last: today(), days: 4 },
+	});
+	const card = page.locator(".daily");
+	await expect(card.locator(".pill.solved")).toHaveText("✓ Gelöst");
+	await expect(card.locator(".reward-time")).toHaveText("3:41Ohne Tipp gelöst!");
+	await expect(card.locator(".daily-medal")).not.toHaveClass(/silver/);
+	await expect(card).toContainText("4 Tage in Folge");
+
+	await card.getByRole("button", { name: "Freunde herausfordern" }).click();
+	await expect(page.locator("dialog.share .share-link")).toHaveValue(link);
+});
+
+test("start page: × deletes a running game, and Zurückholen brings it back", async ({ page }) => {
+	await open(page, "/index.html", "de", { "kopfnuss.sudoku.game": savedGame("easy", {}, {}), "kopfnuss.codeword.game": savedGame("easy", {}, {}) });
+	const chips = page.locator(".resume .chip");
+	await expect(chips).toHaveCount(2);
+
+	await page.getByRole("button", { name: "Sudoku löschen" }).click();
+	await expect(chips).toHaveCount(1);
+	expect(await page.evaluate(() => localStorage.getItem("kopfnuss.sudoku.game"))).toBeNull();
+
+	await page.getByRole("button", { name: "Zurückholen" }).click();
+	await expect(chips).toHaveCount(2);
+	expect(await page.evaluate(() => localStorage.getItem("kopfnuss.sudoku.game"))).not.toBeNull();
+});
+
+test("start page: only games added in the last four weeks are marked new", async ({ page }) => {
+	await page.clock.setFixedTime(new Date(2026, 11, 1, 12));
+	await open(page, "/index.html", "de");
+	await expect(page.locator(".badge.new")).toHaveCount(1);
+	await expect(page.locator('a.game-tile[href="games/fire-and-ice/index.html"] .badge.new')).toBeVisible();
+
+	await page.clock.setFixedTime(new Date(2027, 1, 1, 12));
+	await page.reload();
+	await expect(page.locator(".badge.new")).toHaveCount(0);
 });
 
 test("start page: the last level shows as many walnuts as the game has levels", async ({ page }) => {
