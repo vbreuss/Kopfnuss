@@ -15,7 +15,13 @@ function generateKingdoms(size, advanced) {
 				}
 				break;
 			}
-			if (!others.some((other) => breakSolution(size, regions, crowns, other))) {
+			let broken = false;
+			for (const other of others) {
+				if (new Set(other.map((col, row) => regions[row * size + col])).size === size && breakSolution(size, regions, crowns, other)) {
+					broken = true;
+				}
+			}
+			if (!broken) {
 				break;
 			}
 		}
@@ -145,65 +151,94 @@ function breakSolution(size, regions, crowns, other) {
 }
 
 function findSolutions(size, regions, limit) {
-	const units = Array.from({ length: 3 * size }, () => []);
-	regions.forEach((region, index) => {
-		units[Math.floor(index / size)].push(index);
-		units[size + index % size].push(index);
-		units[2 * size + region].push(index);
-	});
-	const blocks = regions.map((region, index) => {
-		const row = Math.floor(index / size);
-		const col = index % size;
-		const result = [...units[row], ...units[size + col], ...units[2 * size + region]];
-		for (let r = Math.max(0, row - 1); r <= Math.min(size - 1, row + 1); r++) {
-			for (let c = Math.max(0, col - 1); c <= Math.min(size - 1, col + 1); c++) {
-				result.push(r * size + c);
-			}
+	const area = size * size;
+	const unitCount = 3 * size;
+	const starts = new Int32Array(unitCount + 1);
+	for (let i = 0; i < size; i++) {
+		starts[i + 1] = size;
+		starts[size + i + 1] = size;
+	}
+	for (let cell = 0; cell < area; cell++) {
+		starts[2 * size + regions[cell] + 1]++;
+	}
+	for (let unit = 0; unit < unitCount; unit++) {
+		starts[unit + 1] += starts[unit];
+	}
+	const unitCells = new Int32Array(3 * area);
+	const unitsOf = new Int32Array(3 * area);
+	const next = starts.slice(0, unitCount);
+	for (let cell = 0; cell < area; cell++) {
+		const row = Math.floor(cell / size);
+		unitsOf[3 * cell] = row;
+		unitsOf[3 * cell + 1] = size + cell - row * size;
+		unitsOf[3 * cell + 2] = 2 * size + regions[cell];
+		for (let k = 3 * cell; k < 3 * cell + 3; k++) {
+			unitCells[next[unitsOf[k]]++] = cell;
 		}
-		return result;
-	});
-	const blocked = new Uint8Array(size * size);
-	const done = new Uint8Array(3 * size);
+	}
+	const blocked = new Uint8Array(area);
+	const free = new Int32Array(unitCount);
+	for (let unit = 0; unit < unitCount; unit++) {
+		free[unit] = starts[unit + 1] - starts[unit];
+	}
+	const done = new Uint8Array(unitCount);
 	const current = new Array(size);
 	const solutions = [];
+	function change(cell, delta) {
+		if (delta > 0 ? blocked[cell]++ === 0 : --blocked[cell] === 0) {
+			free[unitsOf[3 * cell]] -= delta;
+			free[unitsOf[3 * cell + 1]] -= delta;
+			free[unitsOf[3 * cell + 2]] -= delta;
+		}
+	}
+	function blockUnit(unit, delta) {
+		for (let k = starts[unit]; k < starts[unit + 1]; k++) {
+			change(unitCells[k], delta);
+		}
+	}
+	function block(cell, delta) {
+		const row = unitsOf[3 * cell];
+		const col = unitsOf[3 * cell + 1] - size;
+		blockUnit(row, delta);
+		blockUnit(size + col, delta);
+		blockUnit(unitsOf[3 * cell + 2], delta);
+		for (let r = row > 0 ? row - 1 : 0; r <= row + 1 && r < size; r++) {
+			for (let c = col > 0 ? col - 1 : 0; c <= col + 1 && c < size; c++) {
+				change(r * size + c, delta);
+			}
+		}
+	}
 	function place(placed) {
 		if (placed === size) {
 			solutions.push([...current]);
 			return solutions.length >= limit;
 		}
-		let best = null;
-		let bestCount = Infinity;
-		for (let unit = 0; unit < units.length && bestCount > 1; unit++) {
+		let best = -1;
+		let bestCount = area + 1;
+		for (let unit = 0; unit < unitCount && bestCount > 1; unit++) {
 			if (done[unit]) {
 				continue;
 			}
-			let count = 0;
-			for (const cell of units[unit]) {
-				if (!blocked[cell]) {
-					count++;
-				}
-			}
-			if (count === 0) {
+			if (free[unit] === 0) {
 				return false;
 			}
-			if (count < bestCount) {
-				best = units[unit];
-				bestCount = count;
+			if (free[unit] < bestCount) {
+				best = unit;
+				bestCount = free[unit];
 			}
 		}
-		for (const cell of best) {
+		for (let k = starts[best]; k < starts[best + 1]; k++) {
+			const cell = unitCells[k];
 			if (blocked[cell]) {
 				continue;
 			}
-			const row = Math.floor(cell / size);
-			const col = cell % size;
-			const own = [row, size + col, 2 * size + regions[cell]];
-			blocks[cell].forEach((other) => blocked[other]++);
-			own.forEach((unit) => done[unit] = 1);
-			current[row] = col;
+			const row = unitsOf[3 * cell];
+			block(cell, 1);
+			done[row] = done[unitsOf[3 * cell + 1]] = done[unitsOf[3 * cell + 2]] = 1;
+			current[row] = unitsOf[3 * cell + 1] - size;
 			const stop = place(placed + 1);
-			own.forEach((unit) => done[unit] = 0);
-			blocks[cell].forEach((other) => blocked[other]--);
+			done[row] = done[unitsOf[3 * cell + 1]] = done[unitsOf[3 * cell + 2]] = 0;
+			block(cell, -1);
 			if (stop) {
 				return true;
 			}
@@ -323,19 +358,54 @@ function kingdomsHint(size, regions, cells) {
 	return tried < 0 ? null : { index: tried, crown: false, reason: "tryOut", refs: [] };
 }
 
+/**
+ * Applies the basic steps in any order until none is left, which gives the same answer as following kingdomsHint, because a basic step that applies keeps applying until its cell is known.
+ */
 function kingdomsNeedAdvanced(size, regions) {
-	const cells = new Array(size * size).fill(0);
-	for (let placed = 0; placed < size;) {
-		const hint = kingdomsHint(size, regions, cells);
-		if (!hint || hint.count > 1 || hint.reason === "tryOut") {
-			return true;
+	const units = Array.from({ length: 3 * size }, () => []);
+	const unitOf = [(index) => Math.floor(index / size), (index) => size + index % size, (index) => 2 * size + regions[index]];
+	regions.forEach((_, index) => unitOf.forEach((of) => units[of(index)].push(index)));
+	const free = regions.map(() => true);
+	const open = units.map(() => true);
+	let placed = 0;
+	for (let changed = true; changed;) {
+		changed = false;
+		units.forEach((cells, unit) => {
+			const inside = cells.filter((index) => free[index]);
+			if (!open[unit] || inside.length === 0) {
+				return;
+			}
+			if (inside.length === 1) {
+				const crown = inside[0];
+				placed++;
+				unitOf.forEach((of) => open[of(crown)] = false);
+				free.forEach((isFree, index) => free[index] = isFree && index !== crown && !blocks(size, regions, crown, index));
+				changed = true;
+				return;
+			}
+			for (const keyOf of unit < 2 * size ? [unitOf[2]] : [unitOf[0], unitOf[1]]) {
+				const other = keyOf(inside[0]);
+				if (inside.every((index) => keyOf(index) === other)) {
+					for (const index of units[other]) {
+						if (free[index] && !cells.includes(index)) {
+							free[index] = false;
+							changed = true;
+						}
+					}
+				}
+			}
+		});
+		if (changed) {
+			continue;
 		}
-		cells[hint.index] = hint.crown ? 2 : 1;
-		if (hint.crown) {
-			placed++;
-		}
+		free.forEach((isFree, index) => {
+			if (isFree && units.some((cells, unit) => open[unit] && !cells.includes(index) && cells.every((other) => !free[other] || blocks(size, regions, index, other)))) {
+				free[index] = false;
+				changed = true;
+			}
+		});
 	}
-	return false;
+	return placed < size;
 }
 
 function pickUnits(units, count, check, start = 0, chosen = []) {
