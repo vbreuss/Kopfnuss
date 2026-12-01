@@ -1,5 +1,5 @@
 (function () {
-	const LEVELS = { easy: 8, medium: 10, hard: 12, expert: 14 };
+	const LEVELS = { easy: { size: 8, advanced: false }, medium: { size: 10, advanced: false }, hard: { size: 12, advanced: true }, expert: { size: 14 } };
 	const COLORS = ["#f2c4c0", "#f5d9b8", "#efe7b4", "#d9eac2", "#bfe0c9", "#bfe2e0", "#c8d7f1", "#dccdf0", "#f1d0e0", "#dddcd8", "#bfe0ef", "#ebc6ea", "#e5d0a0", "#d0d0f2"];
 	const EMPTY = 0;
 	const MARK = 1;
@@ -106,7 +106,7 @@
 			auto = saved.auto || cells.map(() => false);
 			hints = saved.hints || 0;
 		} else {
-			puzzle = generateKingdoms(LEVELS[frame.level]);
+			puzzle = generateKingdoms(LEVELS[frame.level].size, LEVELS[frame.level].advanced);
 			colors = shuffled(COLORS);
 			cells = new Array(puzzle.size * puzzle.size).fill(EMPTY);
 			auto = cells.map(() => false);

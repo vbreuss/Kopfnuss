@@ -1,11 +1,19 @@
-function generateKingdoms(size) {
+/**
+ * advanced true asks for a puzzle whose hints need a step over several units, a try-out or a reveal, false for one without; leaving it out accepts both.
+ * After 10 puzzles that don't match it returns the last one.
+ */
+function generateKingdoms(size, advanced) {
+	let tries = 0;
 	for (;;) {
 		const crowns = placeCrowns(size);
 		const regions = growRegions(size, crowns);
 		for (let step = 0; step < size * size; step++) {
 			const others = findSolutions(size, regions, 8).filter((solution) => solution.some((col, row) => col !== crowns[row]));
 			if (others.length === 0) {
-				return { size, regions, crowns };
+				if (advanced === undefined || kingdomsNeedAdvanced(size, regions) === advanced || ++tries >= 10) {
+					return { size, regions, crowns };
+				}
+				break;
 			}
 			if (!others.some((other) => breakSolution(size, regions, crowns, other))) {
 				break;
@@ -313,6 +321,21 @@ function kingdomsHint(size, regions, cells) {
 
 	const tried = free.findIndex((isFree, index) => isFree && failsAfterTrying(index));
 	return tried < 0 ? null : { index: tried, crown: false, reason: "tryOut", refs: [] };
+}
+
+function kingdomsNeedAdvanced(size, regions) {
+	const cells = new Array(size * size).fill(0);
+	for (let placed = 0; placed < size;) {
+		const hint = kingdomsHint(size, regions, cells);
+		if (!hint || hint.count > 1 || hint.reason === "tryOut") {
+			return true;
+		}
+		cells[hint.index] = hint.crown ? 2 : 1;
+		if (hint.crown) {
+			placed++;
+		}
+	}
+	return false;
 }
 
 function pickUnits(units, count, check, start = 0, chosen = []) {
