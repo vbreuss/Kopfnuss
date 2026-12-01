@@ -1,16 +1,22 @@
 const FIRE = 1;
 const ICE = 2;
 
-function generateHalves(size, tryOut) {
+function generateHalves(size, tryOut, keep = 0) {
 	const solution = fillHalves(size);
 	const givens = [...solution];
 	const signs = shuffled(halvesEdges(size)).slice(0, Math.round(size * size / 3)).map(([a, b]) => ({ a, b, same: solution[a] === solution[b] }));
 	const clues = [...shuffled([...givens.keys()]), ...signs];
+	let shown = givens.length;
 	for (const clue of clues) {
 		if (typeof clue === "number") {
+			if (shown <= Math.round(givens.length * keep)) {
+				continue;
+			}
 			givens[clue] = 0;
+			shown--;
 			if (!halvesSolve(size, givens, signs.filter((sign) => !sign.removed), tryOut)) {
 				givens[clue] = solution[clue];
+				shown++;
 			}
 		} else {
 			clue.removed = true;

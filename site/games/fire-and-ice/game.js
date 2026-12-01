@@ -1,5 +1,5 @@
 (function () {
-	const LEVELS = { easy: [6, false], medium: [8, false], hard: [10, true] };
+	const LEVELS = { easy: [6, false, 0.4], medium: [6, false], hard: [8, false], expert: [10, true] };
 	const SYMBOLS = [
 		"",
 		'<svg class="fire" viewBox="0 0 24 24" aria-hidden="true"><path class="outer" d="M12 1.8c.6 3.6 3.4 5.4 5 8.2 2 3.4 1.6 7.6-1.2 10.1-2.1 1.9-5.5 2.2-7.9.7C4.6 18.5 3.9 14.4 6 11c.6 1.7 1.6 2.8 3 3.2-.9-4.6.4-9.5 3-12.4z"/><path class="inner" d="M12.4 11.5c.4 2 2.6 2.9 2.6 5.4a3 3 0 0 1-6 0c0-1.4.7-2.4 1.6-3.2.1.8.5 1.3 1 1.5-.2-1.4.2-2.7.8-3.7z"/></svg>',
@@ -93,8 +93,8 @@
 		if (saved) {
 			({ puzzle, cells, history, hints } = saved);
 		} else {
-			const [size, tryOut] = LEVELS[frame.level];
-			puzzle = generateHalves(size, tryOut);
+			const [size, tryOut, keep] = LEVELS[frame.level];
+			puzzle = generateHalves(size, tryOut, keep);
 			cells = [...puzzle.givens];
 			history = [];
 			hints = 0;
@@ -273,9 +273,10 @@
 
 	const frame = Kopfnuss.registerGame({
 		levels: {
-			easy: { de: "6×6", en: "6×6" },
-			medium: { de: "8×8", en: "8×8" },
-			hard: { de: "10×10, manchmal musst du etwas ausprobieren", en: "10×10, sometimes you need to try something out" },
+			easy: { de: "6×6, viele Felder sind schon da", en: "6×6, many cells are already there" },
+			medium: { de: "6×6", en: "6×6" },
+			hard: { de: "8×8", en: "8×8" },
+			expert: { de: "10×10, manchmal musst du etwas ausprobieren", en: "10×10, sometimes you need to try something out" },
 		},
 		tools: ["undo", "reset", "hint"],
 		rules: RULES,

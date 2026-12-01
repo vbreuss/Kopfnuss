@@ -5,9 +5,9 @@ const halves = evaluate("games/fire-and-ice/generator.js", "({ generateHalves, h
 
 test("fire-and-ice: following only the hints solves every level without a wrong step", ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
-	for (const [size, tryOut] of [[6, false], [8, false], [10, true]]) {
+	for (const [size, tryOut, keep] of [[6, false, 0.4], [6, false], [8, false], [10, true]]) {
 		for (let game = 0; game < 10; game++) {
-			const puzzle = halves.generateHalves(size, tryOut);
+			const puzzle = halves.generateHalves(size, tryOut, keep);
 			const cells = [...puzzle.givens];
 			while (cells.some((value) => !value)) {
 				const hint = halves.halvesHint(size, puzzle.signs, cells, tryOut);

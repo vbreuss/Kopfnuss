@@ -1103,3 +1103,14 @@ test("sudoku: new players see numbers, not animals", async ({ page }) => {
 	const given = page.locator("[data-zone=board] .given").first();
 	await expect(given, "numbers are the default, animals stay an option").toHaveText(/^[1-9]$/);
 });
+
+test("fire-and-ice: the easy level keeps many cells, the others stay as sparse as before", ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const { generateHalves } = evaluate("games/fire-and-ice/generator.js", "({ generateHalves })", { Math });
+	for (let game = 0; game < 10; game++) {
+		const easy = generateHalves(6, false, 0.4).givens.filter(Boolean).length;
+		const medium = generateHalves(6, false).givens.filter(Boolean).length;
+		expect(easy, "the old easy level was too hard, so the new one starts with 40% of the cells filled").toBeGreaterThanOrEqual(14);
+		expect(medium, "medium is the old easy level, with as few givens as the puzzle allows").toBeLessThan(easy);
+	}
+});
