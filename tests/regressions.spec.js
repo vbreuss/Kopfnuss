@@ -513,12 +513,24 @@ test("start page: word previews switch to English words", async ({ page }) => {
 	const preview = (id) => page.locator(`a.game-tile[href="games/${id}/index.html"] .game-preview`);
 	await expect(preview("letter-wheel")).toContainText("BLUME");
 
-	await page.getByRole("button", { name: "EN", exact: true }).click();
+	await page.locator(".site-header").getByRole("button", { name: "Einstellungen", exact: true }).click();
+	await page.getByRole("dialog").getByRole("button", { name: "EN", exact: true }).click();
 
+	await expect(page.getByRole("dialog").getByRole("heading", { name: "Settings" })).toBeVisible();
 	await expect(preview("codeword")).toHaveText("BEAR");
 	await expect(preview("letter-soup")).toContainText("MTIGERP");
 	await expect(preview("letter-wheel")).toContainText("PLANE");
 	await expect(preview("word-grid")).toHaveText("FTIGERSHAT");
+});
+
+test("start page: the theme can be switched in the settings", async ({ page }) => {
+	await open(page, "/index.html", "de");
+	await page.locator(".site-header").getByRole("button", { name: "Einstellungen", exact: true }).click();
+	await page.getByRole("dialog").getByRole("button", { name: "Dunkel", exact: true }).click();
+
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+	await expect(page.getByRole("dialog").getByRole("button", { name: "Dunkel", exact: true })).toHaveAttribute("aria-pressed", "true");
+	expect(await page.evaluate(() => localStorage.getItem("kopfnuss.theme"))).toContain("dark");
 });
 
 test("start page: the last level shows as many walnuts as the game has levels", async ({ page }) => {
