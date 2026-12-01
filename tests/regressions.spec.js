@@ -899,6 +899,21 @@ test("lights-off: following only the hints switches every light off", async ({ i
 	}
 });
 
+test("lights-off: chasing the lights down solves every medium puzzle without the top-row trick", ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const seeded = Object.assign(Object.create(Math), { random: evaluate("js/share.js", "seededRandom")(1) });
+	const lights = { Math: seeded };
+	const generateLights = evaluate("games/lights-off/generator.js", "generateLights", lights);
+	for (let game = 0; game < 30; game++) {
+		const state = generateLights(5, 8, true).lights;
+		while (state.some(Boolean)) {
+			const { index, reason } = lights.lightsHint(5, state);
+			expect(reason, "kids don't know the top-row trick, so medium must not need it").toBe("chase");
+			lights.lightsToggle(5, state, index);
+		}
+	}
+});
+
 test("kingdoms: following only the hints solves the puzzle without a wrong step", async ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
 	const kingdoms = evaluate("games/kingdoms/generator.js", "({ generateKingdoms, kingdomsHint })", { Math });

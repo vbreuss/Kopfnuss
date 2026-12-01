@@ -46,9 +46,12 @@ function lightsHint(size, lights) {
 	return { index: best[0], reason: "top" };
 }
 
-function generateLights(size, presses) {
+/**
+ * With chaseOnly it never presses the top row, so chasing the lights down row by row solves the puzzle without a top-row trick.
+ */
+function generateLights(size, presses, chaseOnly) {
 	for (;;) {
-		const order = [...Array(size * size).keys()];
+		const order = [...Array(size * size).keys()].slice(chaseOnly ? size : 0);
 		for (let i = order.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1));
 			[order[i], order[j]] = [order[j], order[i]];
