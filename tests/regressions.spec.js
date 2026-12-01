@@ -263,7 +263,7 @@ test.describe("pointer and timing", () => {
 
 		await page.waitForTimeout(2500);
 		await expect(page.locator(".end-card")).toBeHidden();
-		await expect(page.locator(".level-line .status")).toContainText("Versuch 1/6");
+		await expect(page.locator(".level-line .status")).toContainText("Versuch 1/7");
 	});
 
 	test("codeword: winning while the new-game question is shown closes the question", async ({ page }) => {
@@ -312,6 +312,22 @@ test.describe("pointer and timing", () => {
 		await page.keyboard.type(ANSWER.slice(0, 2));
 		await page.keyboard.press("Enter");
 
+		await expect(page.locator(".end-card")).toBeVisible();
+	});
+
+	test("codeword: easy gives 7 tries and ends only after the seventh", async ({ page }) => {
+		const wrong = CODEWORDS.de[4].find((word) => word !== ANSWER && /^[A-Z]+$/.test(word));
+		const guesses = Array.from({ length: 6 }, () => ({ word: wrong, result: Array(4).fill("absent") }));
+		await open(page, "/games/codeword/index.html", "de", {
+			"kopfnuss.codeword.settings": settings("easy"),
+			"kopfnuss.codeword.game": savedGame("easy", { strict: false }, { answer: ANSWER, language: "de", length: 4, guesses, keys: {} }),
+		});
+		await expect(page.locator("[data-zone=board] .tile"), "4-letter words have many one-letter neighbours, so easy needs a seventh row").toHaveCount(28);
+		await expect(page.locator(".level-line .status")).toContainText("Versuch 7/7");
+		await expect(page.locator(".end-card")).toBeHidden();
+
+		await page.keyboard.type(wrong);
+		await page.keyboard.press("Enter");
 		await expect(page.locator(".end-card")).toBeVisible();
 	});
 
@@ -456,7 +472,7 @@ test("codeword: the progress and the end card count a win correctly", async ({ p
 	});
 	await winCodeword(page);
 
-	await expect(page.locator(".level-line .status")).toContainText("Versuch 1/6");
+	await expect(page.locator(".level-line .status")).toContainText("Versuch 1/7");
 	await expect(page.locator(".end-card")).toContainText("1Tag in Folge");
 });
 
