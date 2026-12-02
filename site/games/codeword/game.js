@@ -21,6 +21,8 @@
 			mustContain: "Das Wort muss ein {0} enthalten",
 			mustContainTimes: "Das Wort muss {1}× {0} enthalten",
 			notInWord: "{0} kommt nicht im Wort vor",
+			onlyOnce: "{0} kommt nur einmal im Wort vor",
+			onlyTimes: "{0} kommt nur {1}× im Wort vor",
 			attempt: "Versuch {0}/{1}",
 			tries: "Versuche",
 		},
@@ -34,6 +36,8 @@
 			mustContain: "The word must contain {0}",
 			mustContainTimes: "The word must contain {0} {1} times",
 			notInWord: "{0} is not in the word",
+			onlyOnce: "{0} is in the word only once",
+			onlyTimes: "{0} is in the word only {1} times",
 			attempt: "Try {0}/{1}",
 			tries: "Tries",
 		},
@@ -111,6 +115,7 @@
 
 	function strictViolation(word) {
 		const required = {};
+		const limit = {};
 		for (const guess of game.guesses) {
 			const counts = {};
 			for (let i = 0; i < word.length; i++) {
@@ -118,7 +123,7 @@
 				if (guess.result[i] === "correct" && word[i] !== letter) {
 					return text("mustBe", i + 1, letter);
 				}
-				if (guess.result[i] === "present" && word[i] === letter) {
+				if (guess.result[i] !== "correct" && word[i] === letter) {
 					return text("notHere", letter, i + 1);
 				}
 				if (guess.result[i] !== "absent") {
@@ -128,6 +133,11 @@
 			for (const letter in counts) {
 				required[letter] = Math.max(required[letter] || 0, counts[letter]);
 			}
+			for (let i = 0; i < word.length; i++) {
+				if (guess.result[i] === "absent") {
+					limit[guess.word[i]] = counts[guess.word[i]] || 0;
+				}
+			}
 		}
 		for (const letter in required) {
 			const count = [...word].filter((l) => l === letter).length;
@@ -135,8 +145,13 @@
 				return required[letter] === 1 ? text("mustContain", letter) : text("mustContainTimes", letter, required[letter]);
 			}
 		}
-		const excluded = [...word].find((letter) => game.keys[letter] === "absent");
-		return excluded ? text("notInWord", excluded) : null;
+		for (const letter in limit) {
+			const count = [...word].filter((l) => l === letter).length;
+			if (count > limit[letter]) {
+				return limit[letter] === 0 ? text("notInWord", letter) : limit[letter] === 1 ? text("onlyOnce", letter) : text("onlyTimes", letter, limit[letter]);
+			}
+		}
+		return null;
 	}
 
 	function start(saved) {
