@@ -476,6 +476,25 @@ test("codeword: the progress and the end card count a win correctly", async ({ p
 	await expect(page.locator(".end-card")).toContainText("1Tag in Folge");
 });
 
+test("codeword: strict mode refuses a gray letter that is green elsewhere in the row", async ({ page }) => {
+	const guesses = [{ word: "WELL", result: ["absent", "correct", "correct", "absent"] }];
+	await open(page, "/games/codeword/index.html", "de", {
+		"kopfnuss.codeword.settings": settings("easy"),
+		"kopfnuss.codeword.game": savedGame("easy", { strict: true }, { answer: "HELD", language: "de", length: 4, guesses, keys: { W: "absent", E: "correct", L: "correct" } }),
+	});
+
+	await page.keyboard.type("HELL");
+	await page.keyboard.press("Enter");
+	await expect(page.locator(".toast"), "the gray L ruled out spot 4").toHaveText("L kann nicht an Stelle 4 stehen");
+
+	for (let i = 0; i < 4; i++) {
+		await page.keyboard.press("Backspace");
+	}
+	await page.keyboard.type("LELA");
+	await page.keyboard.press("Enter");
+	await expect(page.locator(".toast"), "the gray L says the word has only one L").toHaveText("L kommt nur einmal im Wort vor");
+});
+
 test("codeword: giving up asks first and then shows the solution", async ({ page }) => {
 	await open(page, "/games/codeword/index.html", "de", {
 		"kopfnuss.codeword.settings": settings("easy"),
