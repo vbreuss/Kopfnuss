@@ -971,6 +971,46 @@ test("word-grid: the generator fits twelve words into 12×12 at the first try", 
 	}
 });
 
+test("word-grid: on medium and hard, length alone settles at most one word, and the hints explain every word", async ({ isMobile }) => {
+	test.skip(isMobile, "runs without a browser");
+	const context = { Math: Object.assign(Object.create(Math), { random: evaluate("js/share.js", "seededRandom")(1) }) };
+	evaluate("games/letter-soup/words.js", "", context);
+	const { WORDS, pickWordForms, generateWordGrid, wordGridHint } = evaluate("games/word-grid/generator.js", "({ WORDS, pickWordForms, generateWordGrid, wordGridHint })", context);
+	for (const language of ["de", "en"]) {
+		const themes = Object.values(WORDS[language]);
+		for (const [level, count, maxSize, unique] of [["medium", 8, 11, 1], ["hard", 12, 12, 0]]) {
+			for (let game = 0; game < 10; game++) {
+				let puzzle = null;
+				for (let attempt = 0; !puzzle; attempt++) {
+					puzzle = generateWordGrid(pickWordForms(themes[(game + attempt) % themes.length].words, maxSize), count, maxSize, 4, unique);
+				}
+				const words = puzzle.slots.map((slot) => slot.word).sort();
+				const sizes = words.map((word) => word.length);
+				expect(sizes.filter((size) => sizes.indexOf(size) === sizes.lastIndexOf(size)).length, `${language} ${level}: ${words.join(" ")}`).toBeLessThanOrEqual(unique);
+				const placed = new Array(words.length).fill(-1);
+				while (placed.includes(-1)) {
+					const hint = wordGridHint(puzzle, words, placed);
+					expect(hint.reason, `${language} ${level}: every hint must say why`).not.toBe("reveal");
+					placed[hint.slot] = hint.word;
+				}
+			}
+		}
+	}
+});
+
+for (const [level, red] of [["easy", 1], ["medium", 0], ["hard", 0]]) {
+	test(`word-grid: ${level} ${red ? "marks" : "doesn't mark"} a wrong crossing in red, and a full grid that doesn't match says so`, async ({ page }) => {
+		const puzzle = { width: 3, height: 3, slots: [{ word: "CAT", across: true, cells: [0, 1, 2] }, { word: "ANT", across: false, cells: [1, 4, 7] }], revealed: [] };
+		await open(page, "/games/word-grid/index.html", "de", {
+			"kopfnuss.word-grid.settings": { difficulty: level, seenRules: true },
+			"kopfnuss.word-grid.game": { level, options: {}, elapsed: 0, savedAt: Date.now(), state: { language: "de", puzzle, placed: [0, -1], history: [], hints: 0 } },
+		});
+		await page.locator("[data-zone=side] button", { hasText: "CAT" }).click();
+		await expect(page.getByText("Noch passt nicht jede Kreuzung zusammen.")).toBeVisible();
+		await expect(page.locator(".cell.conflict"), "ANT across and CAT down clash in the middle of the top row").toHaveCount(red);
+	});
+}
+
 test("bead-string: every picture of every level gets a puzzle with exactly one solution", async ({ isMobile }) => {
 	test.skip(isMobile, "runs without a browser");
 	test.setTimeout(240000);
