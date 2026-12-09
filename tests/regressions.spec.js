@@ -609,6 +609,35 @@ test("sudoku: Profi is a 9×9 board with far fewer givens than Schwer", async ({
 	await expect(page.locator("[data-zone=board] .cell.given"), "Schwer keeps more givens, so the step up from Mittel stays small").toHaveCount(34);
 });
 
+test("zigzag: Profi hides four inner numbers until the line reaches them", async ({ page }) => {
+	const { generateZigzag } = evaluate("games/zigzag/generator.js", "({ generateZigzag })", { Math });
+	const puzzle = generateZigzag(9, 12, true, 4);
+	expect(puzzle.hidden, "four numbers are hidden").toHaveLength(4);
+	for (const cell of puzzle.hidden) {
+		expect([2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "1 and the last number stay visible so the line has a start and an end").toContain(puzzle.checkpoints[cell]);
+	}
+
+	await open(page, "/games/zigzag/index.html", "de", { "kopfnuss.zigzag.settings": settings("expert") });
+	await expect(page.locator(".level-switch button")).toHaveCount(4);
+	await expect(page.locator("[data-zone=board] .number")).toHaveCount(12);
+	await expect(page.locator("[data-zone=board] .number.hidden")).toHaveCount(4);
+	await expect(page.locator("[data-zone=board] .number.hidden").first()).toHaveText("");
+});
+
+test("zigzag: a hidden number appears once the line reaches it", async ({ page }) => {
+	const { generateZigzag } = evaluate("games/zigzag/generator.js", "({ generateZigzag })", { Math });
+	const puzzle = generateZigzag(9, 12, true, 4);
+	const first = puzzle.path.findIndex((cell) => puzzle.hidden.includes(cell));
+	await open(page, "/games/zigzag/index.html", "de", {
+		"kopfnuss.zigzag.settings": settings("expert"),
+		"kopfnuss.zigzag.game": savedGame("expert", {}, { puzzle, path: puzzle.path.slice(0, first + 1) }),
+	});
+	const revealed = page.locator("[data-zone=board] .cell").nth(puzzle.path[first]).locator(".number");
+	await expect(page.locator("[data-zone=board] .number.hidden")).toHaveCount(3);
+	await expect(revealed).not.toHaveClass(/hidden/);
+	await expect(revealed).toHaveText(String(puzzle.checkpoints[puzzle.path[first]]));
+});
+
 test("levels: a game without the fourth level keeps three", async ({ page }) => {
 	await open(page, "/games/lueckenlos/index.html", "de", { "kopfnuss.lueckenlos.settings": settings("expert") });
 
