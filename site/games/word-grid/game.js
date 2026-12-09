@@ -1,5 +1,5 @@
 (function () {
-	const LEVELS = { easy: { count: 6, maxSize: 9 }, medium: { count: 8, maxSize: 11 }, hard: { count: 12, maxSize: 12 } };
+	const LEVELS = { easy: { count: 6, maxSize: 9, conflicts: true }, medium: { count: 8, maxSize: 11, lengths: 4, unique: 1 }, hard: { count: 12, maxSize: 12, lengths: 4, unique: 0 } };
 	const STRINGS = {
 		de: {
 			random: "Zufall",
@@ -9,6 +9,7 @@
 			length: "Das Wort hat {0} Buchstaben, die Lücke {1}.",
 			wrong: "Diese Wörter lagen falsch und sind wieder in der Liste.",
 			wrongOne: "Dieses Wort lag falsch und ist wieder in der Liste.",
+			mismatch: "Noch passt nicht jede Kreuzung zusammen.",
 			onlyLength: "Nur [{0}] hat {1} Buchstaben. Es gehört in diese Lücke.",
 			onlyPattern: "Nur [{0}] hat {1} Buchstaben und passt zu [{2}].",
 			onlySlot: "[{0}] passt nur in diese Lücke: {1} Buchstaben und [{2}].",
@@ -22,6 +23,7 @@
 			length: "The word has {0} letters, the gap {1}.",
 			wrong: "These words were in the wrong place and are back in the list.",
 			wrongOne: "This word was in the wrong place and is back in the list.",
+			mismatch: "Not every crossing matches yet.",
 			onlyLength: "Only [{0}] has {1} letters. It goes in this gap.",
 			onlyPattern: "Only [{0}] has {1} letters and matches [{2}].",
 			onlySlot: "[{0}] only fits this gap: {1} letters and [{2}].",
@@ -36,7 +38,7 @@
 				"Wo sich zwei Wörter kreuzen, teilen sie sich einen Buchstaben.",
 				"Die Länge der Lücke und die Kreuzungen verraten, welches Wort wohin gehört.",
 				"Jedes Wort kommt genau einmal vor, und vorgegebene Buchstaben helfen beim Start.",
-				"Passen zwei Wörter an einer Kreuzung nicht zusammen, wird das Feld rot.",
+				"Ist das Gitter voll und passt eine Kreuzung nicht, sagt dir das Spiel Bescheid. Auf Leicht wird das Feld gleich rot.",
 			],
 			controls: [
 				"Tippst du noch einmal auf eine Kreuzung, wechselt die Richtung.",
@@ -51,7 +53,7 @@
 				"Where two words cross, they share a letter.",
 				"The length of a gap and the crossings tell which word goes where.",
 				"Every word is used exactly once, and given letters help you start.",
-				"If two words don't match at a crossing, the cell turns red.",
+				"When the grid is full and a crossing doesn't match, the game tells you. On Easy the cell turns red right away.",
 			],
 			controls: [
 				"Tap a crossing again to switch direction.",
@@ -91,11 +93,11 @@
 		} else {
 			const ids = Object.keys(themes());
 			let theme = frame.options.theme in themes() ? frame.options.theme : ids[Math.floor(Math.random() * ids.length)];
-			const { count, maxSize } = LEVELS[frame.level];
+			const { count, maxSize, lengths, unique } = LEVELS[frame.level];
 			puzzle = null;
 			for (let attempt = 0; !puzzle; attempt++) {
 				const wanted = Math.max(4, count - Math.floor(attempt / 40));
-				puzzle = generateWordGrid(pickWordForms(themes()[theme].words, maxSize), wanted, maxSize);
+				puzzle = generateWordGrid(pickWordForms(themes()[theme].words, maxSize), wanted, maxSize, lengths, unique);
 				if (!puzzle && (frame.options.theme === "random" || wanted === 4)) {
 					theme = ids[Math.floor(Math.random() * ids.length)];
 				}
@@ -175,7 +177,7 @@
 			}
 			cell.textContent = shown;
 			cell.classList.toggle("given", Boolean(given));
-			cell.classList.toggle("conflict", conflict);
+			cell.classList.toggle("conflict", conflict && Boolean(LEVELS[frame.level].conflicts));
 			cell.classList.toggle("selected", selectedCells.includes(index));
 		});
 		listElement.innerHTML = "";
@@ -237,6 +239,9 @@
 		const free = next.findIndex((word) => word < 0);
 		selected = free < 0 ? null : free;
 		update();
+		if (!solved && free < 0) {
+			frame.message(text("mismatch"));
+		}
 	}
 
 	function giveHint() {
@@ -285,9 +290,9 @@
 
 	const frame = Kopfnuss.registerGame({
 		levels: {
-			easy: { de: "6 Wörter", en: "6 words" },
-			medium: { de: "8 Wörter", en: "8 words" },
-			hard: { de: "12 Wörter", en: "12 words" },
+			easy: { de: "6 Wörter, Fehler an Kreuzungen werden gleich rot", en: "6 words, mistakes at crossings turn red right away" },
+			medium: { de: "8 Wörter, kaum eine Länge kommt nur einmal vor", en: "8 words, hardly any length comes up only once" },
+			hard: { de: "12 Wörter, jede Länge kommt mehrmals vor", en: "12 words, every length comes up more than once" },
 		},
 		options: [
 			{

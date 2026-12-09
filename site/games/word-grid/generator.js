@@ -195,12 +195,17 @@ function wordGridHint(puzzle, words, placed) {
 	return { slot: s, word: words.indexOf(puzzle.slots[s].word), reason: "reveal", pattern: pattern(s) };
 }
 
-function generateWordGrid(pool, count, maxSize) {
+/** With lengths set, uses words of that many lengths only and allows at most unique words whose length no other word has, so length alone settles few words. */
+function generateWordGrid(pool, count, maxSize, lengths, unique) {
 	for (let attempt = 0; attempt < 60; attempt++) {
-		const words = [...new Set(pool.map((word) => word.toUpperCase()))].filter((word) => word.length >= 3 && word.length <= maxSize);
+		let words = [...new Set(pool.map((word) => word.toUpperCase()))].filter((word) => word.length >= 3 && word.length <= maxSize);
 		for (let i = words.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1));
 			[words[i], words[j]] = [words[j], words[i]];
+		}
+		if (lengths) {
+			const kept = [...new Set(words.map((word) => word.length))].slice(0, lengths);
+			words = words.filter((word) => kept.includes(word.length));
 		}
 		const start = words.findIndex((word) => word.length >= 5);
 		if (start > 0) {
@@ -208,6 +213,10 @@ function generateWordGrid(pool, count, maxSize) {
 		}
 		const layout = wordGridLayout(words, count, maxSize);
 		if (!layout) {
+			continue;
+		}
+		const sizes = layout.slots.map((slot) => slot.word.length);
+		if (lengths && sizes.filter((size) => sizes.indexOf(size) === sizes.lastIndexOf(size)).length > unique) {
 			continue;
 		}
 		const solution = new Map();
@@ -224,7 +233,21 @@ function generateWordGrid(pool, count, maxSize) {
 			const cell = differing[Math.floor(Math.random() * differing.length)];
 			revealed.push([cell, solution.get(cell)]);
 		}
-		return { width: layout.width, height: layout.height, slots: layout.slots, revealed };
+		const puzzle = { width: layout.width, height: layout.height, slots: layout.slots, revealed };
+		if (lengths) {
+			const sorted = [...list].sort();
+			const placed = new Array(list.length).fill(-1);
+			let explained = true;
+			while (explained && placed.includes(-1)) {
+				const hint = wordGridHint(puzzle, sorted, placed);
+				placed[hint.slot] = hint.word;
+				explained = hint.reason !== "reveal";
+			}
+			if (!explained) {
+				continue;
+			}
+		}
+		return puzzle;
 	}
 	return null;
 }
