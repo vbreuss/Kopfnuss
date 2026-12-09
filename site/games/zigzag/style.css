@@ -63,3 +63,8 @@
 	font-size: calc(100cqw / var(--size) * 0.32);
 	font-weight: 900;
 }
+
+.number.hidden {
+	border: calc(100cqw / var(--size) * 0.06) solid var(--text);
+	background: var(--surface);
+}

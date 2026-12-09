@@ -48,6 +48,7 @@ const GAMES = [
 		id: "zigzag",
 		category: "numbers",
 		color: "teal",
+		levels: 4,
 		preview: '<g class="cell"><rect x="28" y="6" width="26" height="26"/><rect x="54" y="6" width="26" height="26"/><rect x="80" y="6" width="26" height="26"/><rect x="106" y="6" width="26" height="26"/><rect x="28" y="32" width="26" height="26"/><rect x="54" y="32" width="26" height="26"/><rect x="80" y="32" width="26" height="26"/><rect x="106" y="32" width="26" height="26"/><rect x="28" y="58" width="26" height="26"/><rect x="54" y="58" width="26" height="26"/><rect x="80" y="58" width="26" height="26"/><rect x="106" y="58" width="26" height="26"/></g><polyline class="line" points="41,19 67,19 67,45 41,45 41,71 67,71 93,71 93,45 93,19 119,19 119,45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g font-size="11" font-weight="900" text-anchor="middle"><circle class="dot" cx="41" cy="19" r="9"/><text class="dot-text" x="41" y="23">1</text><circle class="dot" cx="93" cy="71" r="9"/><text class="dot-text" x="93" y="75">2</text><circle class="dot" cx="119" cy="71" r="9"/><text class="dot-text" x="119" y="75">3</text></g>',
 		icon: '<polyline points="6,31 13,11 21,27 28,9 34,20" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="31" r="3.5" fill="#fff"/>',
 		name: { de: "Zickzack", en: "Zigzag" },

@@ -3,6 +3,7 @@
 		easy: { size: 5, count: 7, unique: false },
 		medium: { size: 7, count: 9, unique: true },
 		hard: { size: 9, count: 12, unique: true },
+		expert: { size: 9, count: 12, unique: true, hidden: 4 },
 	};
 	const SVG = "http://www.w3.org/2000/svg";
 	const STRINGS = {
@@ -25,6 +26,7 @@
 				"Sie läuft waagrecht oder senkrecht von Feld zu Feld, nie schräg.",
 				"Dicke Striche sind Mauern, die Linie kommt nicht durch sie hindurch. Mit ihnen gibt es nur eine Lösung.",
 				"Jedes Feld wird genau einmal benutzt.",
+				"Auf Profi sind manche Zahlen leere Kreise. Die Linie kommt nur hinein, wenn diese Zahl als Nächstes dran ist, und dann erscheint sie.",
 			],
 			controls: [
 				"Zieh die Linie mit dem Finger oder der Maus.",
@@ -40,6 +42,7 @@
 				"It moves across or down from cell to cell, never diagonally.",
 				"Thick lines are walls the line can't cross. With them there is only one solution.",
 				"Every cell is used exactly once.",
+				"On Expert some numbers are empty circles. The line only gets in when that number is next, and then it appears.",
 			],
 			controls: [
 				"Draw the line with your finger or the mouse.",
@@ -59,6 +62,7 @@
 	let line = null;
 	let drawing = false;
 	let pathBefore = null;
+	let hiddenBefore = 0;
 	let lastTap = { index: null, time: 0 };
 
 	function text(key) {
@@ -69,8 +73,8 @@
 		if (saved) {
 			({ puzzle, path } = saved);
 		} else {
-			const { size, count, unique } = LEVELS[frame.level];
-			puzzle = generateZigzag(size, count, unique);
+			const { size, count, unique, hidden } = LEVELS[frame.level];
+			puzzle = generateZigzag(size, count, unique, hidden);
 			path = [];
 		}
 		solved = false;
@@ -90,7 +94,6 @@
 			if (index in checkpoints) {
 				const number = document.createElement("span");
 				number.className = "number";
-				number.textContent = checkpoints[index];
 				cell.append(number);
 			}
 			boardElement.append(cell);
@@ -117,10 +120,21 @@
 		boardElement.append(svg);
 	}
 
+	function reveal() {
+		puzzle.hidden = (puzzle.hidden || []).filter((index) => !path.includes(index));
+	}
+
 	function update() {
 		const size = puzzle.size;
 		const inPath = new Set(path);
+		reveal();
 		cellElements.forEach((cell, index) => cell.classList.toggle("visited", inPath.has(index)));
+		for (const index in puzzle.checkpoints) {
+			const hidden = puzzle.hidden.includes(Number(index));
+			const number = cellElements[index].firstChild;
+			number.textContent = hidden ? "" : puzzle.checkpoints[index];
+			number.classList.toggle("hidden", hidden);
+		}
 		line.setAttribute("points", path.map((index) => (index % size + 0.5) + "," + (Math.floor(index / size) + 0.5)).join(" "));
 		const wasSolved = solved;
 		solved = path.length === size * size;
@@ -224,6 +238,7 @@
 			}
 			path.push(route[path.length]);
 		}
+		reveal();
 		frame.save({ puzzle, path });
 		update();
 		if (path.length > 0) {
@@ -242,7 +257,7 @@
 			return;
 		}
 		drawing = false;
-		if (path.length !== pathBefore.length || path.some((index, i) => index !== pathBefore[i])) {
+		if (path.length !== pathBefore.length || path.some((index, i) => index !== pathBefore[i]) || puzzle.hidden.length !== hiddenBefore) {
 			frame.save({ puzzle, path });
 		}
 	}
@@ -255,6 +270,7 @@
 		const doubleTap = index === lastTap.index && event.timeStamp - lastTap.time < 400;
 		lastTap = { index, time: event.timeStamp };
 		pathBefore = [...path];
+		hiddenBefore = puzzle.hidden.length;
 		if (path.length === 0) {
 			if (puzzle.checkpoints[index] !== 1) {
 				return;
@@ -297,6 +313,7 @@
 			easy: { de: "5×5", en: "5×5" },
 			medium: { de: "7×7, mit Mauern", en: "7×7, with walls" },
 			hard: { de: "9×9, mit Mauern", en: "9×9, with walls" },
+			expert: { de: "9×9, mit Mauern und versteckten Zahlen", en: "9×9, with walls and hidden numbers" },
 		},
 		tools: ["reset", "hint"],
 		rules: RULES,

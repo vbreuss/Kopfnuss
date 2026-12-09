@@ -1,4 +1,4 @@
-function generateZigzag(size, count, unique) {
+function generateZigzag(size, count, unique, hiddenCount = 0) {
 	const path = [];
 	for (let row = 0; row < size; row++) {
 		for (let i = 0; i < size; i++) {
@@ -19,7 +19,12 @@ function generateZigzag(size, count, unique) {
 	const checkpoints = {};
 	indices.forEach((pathIndex, i) => checkpoints[path[pathIndex]] = i + 1);
 	const walls = unique ? zigzagWalls(size, path, checkpoints, count) : [];
-	return { size, path, checkpoints, count, walls };
+	const inner = indices.slice(1, -1).map((pathIndex) => path[pathIndex]);
+	const hidden = [];
+	while (hidden.length < hiddenCount) {
+		hidden.push(...inner.splice(Math.floor(Math.random() * inner.length), 1));
+	}
+	return { size, path, checkpoints, count, walls, hidden };
 }
 
 function zigzagEdge(a, b) {
